@@ -53,7 +53,7 @@ internal static class DashboardHtml
   <div class="brand">
     <span class="status-dot" id="connDot"></span>
     <span>BOULDER</span>
-    <span class="badge" id="verBadge">v0.2.0</span>
+    <span class="badge" id="verBadge">v0.3.0</span>
   </div>
   <div class="auth">
     <input id="tokenInput" type="password" placeholder="Paste WebAdmin ApiToken from boulder.json" style="width:300px" />

@@ -38,6 +38,10 @@ public interface IBoulderPlayer : ICommandSender
     void Kick(string reason);
     void Heal(int amount);
     void Teleport(int tileX, int tileY);
+    void SendRawPacket(byte[] framedPacket);
+    void SendNpcBuff(int npcIndex, int buffId, int durationTicks);
+    void SendWorldInfoOverride(bool? remixWorld = null, bool? tenthAnniversaryWorld = null);
+    void SyncWorldInfo();
     SscCharacterSnapshot CaptureSscSnapshot();
     void ApplySscSnapshot(SscCharacterSnapshot snapshot);
 }

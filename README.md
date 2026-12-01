@@ -8,13 +8,13 @@
 
 ## Why Boulder vs. TShock?
 
-| Capability | TShock / TSAPI | Boulder v0.2.0 |
+| Capability | TShock / TSAPI | Boulder v0.3.0 |
 | --- | --- | --- |
 | **Plugin Hot-Reload** | Impossible (requires full server restart) | **True collectible `AssemblyLoadContext` hot-reload** with shadow-copied stream loading (zero Windows file locks!) |
 | **Legacy TShock 6.x Plugins** | Native only | **Optional zero-compile-dependency `TShockCompatBridge`** hosting existing `ServerPlugins/*.dll` alongside native Boulder plugins |
 | **TShock Auto-Migration** | Manual | **Non-destructive `TShockMigrator`** imports `tshock/config.json`, `sscconfig.json`, `motd.txt`, and `tshock.sqlite` automatically on first boot |
-| **Plugin Architecture** | Static singletons, manual hook cleanup, no DI | **Isolated DI container per plugin**, `[Command]` attributes, priority `IEventBus`, auto-cleanup on unload |
-| **Packet Handling** | `MemoryStream` + `BinaryReader` allocations | **Zero-allocation `ReadOnlySpan<byte>`** `SpanPacketReader` + ordered `PacketPipeline` middleware |
+| **Plugin Architecture** | Static singletons, manual hook cleanup, no DI | **Isolated DI, `[Command]`, typed `LoadConfig<T>()`, auto-cleaned `RunEvery`/`RunAfter` scheduler, priority `IEventBus`** |
+| **Packet Handling** | `MemoryStream` + `BinaryReader` allocations | **Zero-allocation inbound + outbound `PacketPipeline`**, `SendRawPacket`, `SendNpcBuff`, and per-player `SendWorldInfoOverride` |
 | **Anti-Flood / Security** | Ad-hoc checks scattered across handlers | **Built-in `PacketFirewallMiddleware`** (sliding-window rate limits, tile/projectile spam guards, oversized drop, auto-kick) |
 | **Region Lookups** | O(N) linear scan over every region on every tile edit | **O(1) 32×32 chunk-indexed `SpatialRegionIndex`** with overlapping priority resolution & custom flags |
 | **Storage & Persistence** | Blocking synchronous SQLite/MySQL on main thread | **100% Async SQLite WAL** (`journal_mode=WAL`) with serialized write transactions and concurrent reads |
@@ -40,11 +40,13 @@ Boulder/
 │   ├── Boulder.Engine.Otapi/   # Direct OTAPI 3.3.14 runtime adapter (Zero TSAPI, Zero TShock)
 │   └── Boulder.Server/         # Executable server host (OTAPI mode + --headless / --self-check)
 ├── plugins/
-│   └── Boulder.SamplePlugin/   # Reference hot-reloadable plugin
+│   ├── Boulder.SamplePlugin/      # Reference hot-reloadable plugin
+│   └── Boulder.HappinessRemoval/  # Vanilla 1.4.5 NPC Happiness removal via dialogue-scoped WorldInfo + Lovestruck
 ├── tests/
-│   └── Boulder.Tests/          # Comprehensive xUnit test suite (Protocol, RBAC, Regions, WAL SSC, ALC Hot-Reload, Web API)
+│   └── Boulder.Tests/             # xUnit suite (Protocol, RBAC, Regions, WAL SSC, ALC Hot-Reload, HappinessRemoval, Web API)
 └── docs/
-    └── ARCHITECTURE.md         # Deep architectural overview
+    ├── ARCHITECTURE.md            # Deep architectural overview
+    └── PLUGIN_GUIDE.md            # Developer guide (DI, packets, config, scheduler, hot-reload)
 ```
 
 ---

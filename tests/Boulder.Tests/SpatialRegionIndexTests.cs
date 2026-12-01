@@ -37,6 +37,10 @@ public sealed class SpatialRegionIndexTests
         public void Kick(string reason) { }
         public void Heal(int amount) { }
         public void Teleport(int tileX, int tileY) { }
+        public void SendRawPacket(byte[] framedPacket) { }
+        public void SendNpcBuff(int npcIndex, int buffId, int durationTicks) { }
+        public void SendWorldInfoOverride(bool? remixWorld = null, bool? tenthAnniversaryWorld = null) { }
+        public void SyncWorldInfo() { }
         public SscCharacterSnapshot CaptureSscSnapshot() => throw new NotImplementedException();
         public void ApplySscSnapshot(SscCharacterSnapshot snapshot) { }
     }

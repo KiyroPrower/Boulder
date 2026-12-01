@@ -1,6 +1,8 @@
 using System.Collections.Concurrent;
 using System.Reflection;
 using System.Runtime.CompilerServices;
+using System.Text.Json;
+using Boulder.Core.Scheduling;
 using Boulder.Protocol;
 using Boulder.Sdk;
 using Boulder.Sdk.Commands;
@@ -35,9 +37,11 @@ public sealed class PluginManager : IAsyncDisposable
     private readonly IRegionService _regions;
     private readonly ILoggerFactory _loggerFactory;
     private readonly ILogger<PluginManager> _logger;
+    private readonly PluginScheduler _scheduler;
     private readonly string _pluginsDirectory;
     private readonly ConcurrentDictionary<string, PluginSlot> _slots = new(StringComparer.OrdinalIgnoreCase);
     private readonly SemaphoreSlim _lifecycleLock = new(1, 1);
+    private static readonly JsonSerializerOptions PluginConfigJson = new() { WriteIndented = true, PropertyNameCaseInsensitive = true };
 
     private sealed class PluginSlot
     {
@@ -96,6 +100,32 @@ public sealed class PluginManager : IAsyncDisposable
 
             _manager._packets.Register(middleware);
         }
+
+        public T LoadConfig<T>(string fileName = "config.json") where T : class, new()
+        {
+            string path = Path.Combine(DataDirectory, fileName);
+            if (!File.Exists(path))
+            {
+                var created = new T();
+                SaveConfig(created, fileName);
+                return created;
+            }
+
+            return JsonSerializer.Deserialize<T>(File.ReadAllText(path), PluginConfigJson) ?? new T();
+        }
+
+        public void SaveConfig<T>(T config, string fileName = "config.json") where T : class
+        {
+            Directory.CreateDirectory(DataDirectory);
+            string path = Path.Combine(DataDirectory, fileName);
+            File.WriteAllText(path, JsonSerializer.Serialize(config, PluginConfigJson));
+        }
+
+        public IDisposable RunEvery(TimeSpan interval, Action action) =>
+            _manager._scheduler.RunEvery(Metadata.Id, interval, action);
+
+        public IDisposable RunAfter(TimeSpan delay, Action action) =>
+            _manager._scheduler.RunAfter(Metadata.Id, delay, action);
     }
 
     public PluginManager(
@@ -117,6 +147,7 @@ public sealed class PluginManager : IAsyncDisposable
         _regions = regions;
         _loggerFactory = loggerFactory;
         _logger = loggerFactory.CreateLogger<PluginManager>();
+        _scheduler = new PluginScheduler(server);
         Directory.CreateDirectory(_pluginsDirectory);
     }
 
@@ -371,8 +402,9 @@ public sealed class PluginManager : IAsyncDisposable
         int cmds = _commands.UnregisterOwner(ownerId);
         int evts = _events.UnsubscribeOwner(ownerId);
         int mws = _packets.UnregisterOwner(ownerId);
-        _logger.LogInformation("Cleaned up resources for '{OwnerId}': {Cmds} cmd(s), {Evts} event(s), {Mws} packet middleware(s).",
-            ownerId, cmds, evts, mws);
+        int jobs = _scheduler.CancelOwner(ownerId);
+        _logger.LogInformation("Cleaned up resources for '{OwnerId}': {Cmds} cmd(s), {Evts} event(s), {Mws} packet middleware(s), {Jobs} timer(s).",
+            ownerId, cmds, evts, mws, jobs);
     }
 
     private static bool WaitForAlcCollection(WeakReference weakRef)
@@ -408,6 +440,7 @@ public sealed class PluginManager : IAsyncDisposable
         }
         finally
         {
+            _scheduler.Dispose();
             _lifecycleLock.Release();
             _lifecycleLock.Dispose();
         }

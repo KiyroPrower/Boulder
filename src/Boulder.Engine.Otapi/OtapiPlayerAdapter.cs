@@ -132,6 +132,84 @@ public sealed class OtapiPlayerAdapter : IBoulderPlayer
         });
     }
 
+    public void SendRawPacket(byte[] framedPacket)
+    {
+        if (framedPacket is null || framedPacket.Length < 3)
+        {
+            return;
+        }
+
+        _runOnMainThread(() =>
+        {
+            RemoteClient? client = NativeClient;
+            if (client is not { IsActive: true } || client.Socket is null)
+            {
+                return;
+            }
+
+            try
+            {
+                client.Socket.AsyncSend(framedPacket, 0, framedPacket.Length, client.ServerWriteCallBack);
+            }
+            catch { }
+        });
+    }
+
+    public void SendNpcBuff(int npcIndex, int buffId, int durationTicks)
+    {
+        if (npcIndex < 0 || npcIndex >= Main.maxNPCs || buffId <= 0 || durationTicks <= 0)
+        {
+            return;
+        }
+
+        _runOnMainThread(() =>
+        {
+            if (!IsConnected)
+            {
+                return;
+            }
+
+            // Packet 53 (NpcAddBuff) sent exclusively to this player — zero side effect on other players
+            NetMessage.SendData((int)PacketId.NpcAddBuff, Index, -1, null, npcIndex, buffId, durationTicks);
+        });
+    }
+
+    public void SendWorldInfoOverride(bool? remixWorld = null, bool? tenthAnniversaryWorld = null)
+    {
+        _runOnMainThread(() =>
+        {
+            if (!IsConnected)
+            {
+                return;
+            }
+
+            bool origRemix = Main.remixWorld;
+            bool origAnniv = Main.tenthAnniversaryWorld;
+            try
+            {
+                if (remixWorld.HasValue) Main.remixWorld = remixWorld.Value;
+                if (tenthAnniversaryWorld.HasValue) Main.tenthAnniversaryWorld = tenthAnniversaryWorld.Value;
+                NetMessage.SendData((int)PacketId.WorldInfo, Index);
+            }
+            finally
+            {
+                Main.remixWorld = origRemix;
+                Main.tenthAnniversaryWorld = origAnniv;
+            }
+        });
+    }
+
+    public void SyncWorldInfo()
+    {
+        _runOnMainThread(() =>
+        {
+            if (IsConnected)
+            {
+                NetMessage.SendData((int)PacketId.WorldInfo, Index);
+            }
+        });
+    }
+
     public SscCharacterSnapshot CaptureSscSnapshot()
     {
         Player? p = NativePlayer;

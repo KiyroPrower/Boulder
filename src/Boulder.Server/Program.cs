@@ -27,7 +27,7 @@ public static class Program
 {
     public static async Task<int> Main(string[] args)
     {
-        try { Console.Title = "Boulder v0.2.0 — Next-Gen Terraria 1.4.5 Server"; } catch { }
+        try { Console.Title = "Boulder v0.3.0 — Next-Gen Terraria 1.4.5 Server"; } catch { }
 
         bool headless = args.Any(a => a.Equals("--headless", StringComparison.OrdinalIgnoreCase));
         bool selfCheck = args.Any(a => a.Equals("--self-check", StringComparison.OrdinalIgnoreCase));
@@ -130,6 +130,7 @@ public static class Program
 
         engine = new OtapiServerEngine(
             config,
+            configPath,
             packets,
             firewall,
             profiler,
@@ -271,7 +272,7 @@ public static class Program
     private static void PrintBanner(ILogger logger, BoulderConfig config, bool headless)
     {
         logger.LogInformation("=================================================================");
-        logger.LogInformation("  BOULDER v0.2.0 — Next-Generation Terraria 1.4.5 Server");
+        logger.LogInformation("  BOULDER v0.3.0 — Next-Generation Terraria 1.4.5 Server");
         logger.LogInformation("  Collectible ALC Hot-Reload | Async SQLite WAL | Packet Firewall");
         logger.LogInformation("  Mode: {Mode} | Legacy Bridge: {Bridge} | WebAdmin: {Web}",
             headless ? "Headless Control Plane" : "Direct OTAPI 3.3.14 Dedicated Server",

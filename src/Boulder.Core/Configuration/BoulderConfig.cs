@@ -8,9 +8,18 @@ public sealed class BoulderConfig
     public ServerSettings Server { get; set; } = new();
     public SecuritySettings Security { get; set; } = new();
     public FirewallSettings Firewall { get; set; } = new();
+    public GameplaySettings Gameplay { get; set; } = new();
     public SscSettings Ssc { get; set; } = new();
     public WebAdminSettings WebAdmin { get; set; } = new();
     public CompatSettings Compat { get; set; } = new();
+
+    public sealed class GameplaySettings
+    {
+        public bool DisableEvilBiomeSpread { get; set; } = false;
+        public bool DisableMeteorDrops { get; set; } = false;
+        public float SpawnRateMultiplier { get; set; } = 1.0f;
+        public float MaxSpawnsMultiplier { get; set; } = 1.0f;
+    }
 
     public sealed class CompatSettings
     {
@@ -83,6 +92,8 @@ public sealed class BoulderConfig
         Firewall.MaxProjectilesPerSecond = Math.Clamp(Firewall.MaxProjectilesPerSecond, 5, 500);
         Firewall.MaxPayloadBytes = Math.Clamp(Firewall.MaxPayloadBytes, 1024, 65535);
         Firewall.ViolationsBeforeKick = Math.Clamp(Firewall.ViolationsBeforeKick, 3, 200);
+        Gameplay.SpawnRateMultiplier = Math.Clamp(Gameplay.SpawnRateMultiplier, 0.1f, 20f);
+        Gameplay.MaxSpawnsMultiplier = Math.Clamp(Gameplay.MaxSpawnsMultiplier, 0.1f, 10f);
         Ssc.AutoSaveIntervalSeconds = Math.Clamp(Ssc.AutoSaveIntervalSeconds, 30, 3600);
         Ssc.MaxHistoryBackups = Math.Clamp(Ssc.MaxHistoryBackups, 1, 100);
         WebAdmin.Port = Math.Clamp(WebAdmin.Port, 1, 65535);

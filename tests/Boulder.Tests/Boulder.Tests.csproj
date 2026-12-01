@@ -17,7 +17,8 @@
     <ProjectReference Include="..\..\src\Boulder.Storage\Boulder.Storage.csproj" />
     <ProjectReference Include="..\..\src\Boulder.Core\Boulder.Core.csproj" />
     <ProjectReference Include="..\..\src\Boulder.Web\Boulder.Web.csproj" />
-    <!-- Reference SamplePlugin as a build dependency so its DLL is built for the real Hot-Reload ALC test -->
+    <!-- Reference native plugins as build dependencies for real Hot-Reload ALC tests -->
     <ProjectReference Include="..\..\plugins\Boulder.SamplePlugin\Boulder.SamplePlugin.csproj" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="..\..\plugins\Boulder.HappinessRemoval\Boulder.HappinessRemoval.csproj" ReferenceOutputAssembly="false" />
   </ItemGroup>
 </Project>

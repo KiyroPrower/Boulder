@@ -38,4 +38,24 @@ public interface IPluginContext
     /// Registers a packet middleware owned by this plugin (auto-unregistered on unload).
     /// </summary>
     void UsePacketMiddleware(IPacketMiddleware middleware);
+
+    /// <summary>
+    /// Loads or creates a typed JSON config in plugins/data/&lt;pluginId&gt;/&lt;fileName&gt;.
+    /// </summary>
+    T LoadConfig<T>(string fileName = "config.json") where T : class, new();
+
+    /// <summary>
+    /// Saves a typed JSON config to plugins/data/&lt;pluginId&gt;/&lt;fileName&gt;.
+    /// </summary>
+    void SaveConfig<T>(T config, string fileName = "config.json") where T : class;
+
+    /// <summary>
+    /// Schedules a repeating main-thread task owned by this plugin (auto-cancelled on unload/reload).
+    /// </summary>
+    IDisposable RunEvery(TimeSpan interval, Action action);
+
+    /// <summary>
+    /// Schedules a one-shot delayed main-thread task owned by this plugin (auto-cancelled on unload/reload).
+    /// </summary>
+    IDisposable RunAfter(TimeSpan delay, Action action);
 }

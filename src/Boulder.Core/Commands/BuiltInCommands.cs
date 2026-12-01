@@ -71,9 +71,23 @@ public sealed class BuiltInCommands
         }
     }
 
-    [Command("status", Aliases = new[] { "boulder", "bstatus", "info" }, Permission = "boulder.status", Description = "Shows Boulder server status, TPS, memory, and loaded plugins.", Usage = "/boulder")]
-    public void Status(CommandContext ctx)
+    [Command("status", Aliases = new[] { "boulder", "bstatus", "info" }, Permission = "boulder.status", Description = "Shows Boulder status or reloads boulder.json (/boulder reload).", Usage = "/boulder [reload]")]
+    public async ValueTask StatusAsync(CommandContext ctx)
     {
+        if (ctx.ArgOrDefault(0).Equals("reload", StringComparison.OrdinalIgnoreCase))
+        {
+            if (!ctx.Sender.HasPermission("boulder.admin.reload"))
+            {
+                ctx.ReplyError("Missing permission 'boulder.admin.reload'.");
+                return;
+            }
+
+            bool ok = await _server.ReloadConfigAsync(ctx.CancellationToken).ConfigureAwait(false);
+            if (ok) ctx.ReplySuccess("Reloaded boulder.json successfully.");
+            else ctx.ReplyError("Failed to reload boulder.json.");
+            return;
+        }
+
         ServerMetricsSnapshot m = _server.GetMetricsSnapshot();
         WorldSummary w = _server.GetWorldSummary();
         int nativeCount = _plugins.GetLoadedPlugins().Count;

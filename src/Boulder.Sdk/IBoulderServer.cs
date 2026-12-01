@@ -24,7 +24,9 @@ public interface IBoulderServer
     IBoulderPlayer? FindPlayerByName(string nameOrPartial);
 
     void Broadcast(string message, RgbaColor? color = null);
+    void BroadcastRawPacket(byte[] framedPacket, int excludePlayerIndex = -1) { }
     ValueTask<bool> ExecuteCommandAsync(ICommandSender sender, string rawCommand, CancellationToken cancellationToken = default);
+    ValueTask<bool> ReloadConfigAsync(CancellationToken cancellationToken = default) => ValueTask.FromResult(false);
 
     /// <summary>
     /// Safely marshals work onto the 60 TPS game loop thread.

@@ -33,6 +33,7 @@ namespace Boulder.Engine.Otapi;
 public sealed class OtapiServerEngine : IBoulderServer, IDisposable
 {
     private readonly BoulderConfig _config;
+    private readonly string _configPath;
     private readonly PacketPipeline _packets;
     private readonly PacketFirewallMiddleware _firewall;
     private readonly TickProfiler _profiler;
@@ -63,6 +64,7 @@ public sealed class OtapiServerEngine : IBoulderServer, IDisposable
 
     public OtapiServerEngine(
         BoulderConfig config,
+        string configPath,
         PacketPipeline packets,
         PacketFirewallMiddleware firewall,
         TickProfiler profiler,
@@ -77,6 +79,7 @@ public sealed class OtapiServerEngine : IBoulderServer, IDisposable
         ILogger<OtapiServerEngine> logger)
     {
         _config = config;
+        _configPath = configPath;
         _packets = packets;
         _firewall = firewall;
         _profiler = profiler;
@@ -91,7 +94,7 @@ public sealed class OtapiServerEngine : IBoulderServer, IDisposable
         _logger = logger;
     }
 
-    public string Version => "0.2.0";
+    public string Version => "0.3.0";
     public string EngineName => _headlessMode
         ? "Boulder Control Plane (Headless)"
         : _compatBridge.IsActive
@@ -152,6 +155,43 @@ public sealed class OtapiServerEngine : IBoulderServer, IDisposable
 
         Color xna = OtapiPlayerAdapter.ToXnaColor(color ?? RgbaColor.White);
         RunOnMainThread(() => ChatHelper.BroadcastChatMessage(NetworkText.FromLiteral(message), xna));
+    }
+
+    public void BroadcastRawPacket(byte[] framedPacket, int excludePlayerIndex = -1)
+    {
+        if (framedPacket is null || framedPacket.Length < 3 || _headlessMode)
+        {
+            return;
+        }
+
+        foreach (IBoulderPlayer p in OnlinePlayers)
+        {
+            if (p.Index != excludePlayerIndex)
+            {
+                p.SendRawPacket(framedPacket);
+            }
+        }
+    }
+
+    public ValueTask<bool> ReloadConfigAsync(CancellationToken cancellationToken = default)
+    {
+        try
+        {
+            BoulderConfig fresh = BoulderConfig.LoadOrCreate(_configPath);
+            _config.Server = fresh.Server;
+            _config.Security = fresh.Security;
+            _config.Firewall = fresh.Firewall;
+            _config.Gameplay = fresh.Gameplay;
+            _config.Ssc = fresh.Ssc;
+            ApplyGameplayTweaks();
+            _logger.LogInformation("Reloaded boulder.json cleanly at runtime.");
+            return ValueTask.FromResult(true);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Failed to reload boulder.json.");
+            return ValueTask.FromResult(false);
+        }
     }
 
     public async ValueTask<bool> ExecuteCommandAsync(ICommandSender sender, string rawCommand, CancellationToken cancellationToken = default)
@@ -303,12 +343,17 @@ public sealed class OtapiServerEngine : IBoulderServer, IDisposable
             return;
         }
 
-        // 1. Direct OTAPI packet, UUID, NPC, and Console hooks
+        // 1. Direct OTAPI packet (inbound + outbound), UUID, WorldGen, NPC, and Console hooks
         Hooks.MessageBuffer.GetData += OnOtapiGetData;
+        Hooks.NetMessage.SendBytes += OnOtapiSendBytes;
         Hooks.MessageBuffer.ClientUUIDReceived += OnOtapiClientUuid;
         Hooks.Main.CommandProcess += OnOtapiConsoleCommand;
         Hooks.NPC.Spawn += OnOtapiNpcSpawn;
         Hooks.NPC.Killed += OnOtapiNpcKilled;
+        Hooks.WorldGen.HardmodeTileUpdate += OnOtapiHardmodeTileUpdate;
+        Hooks.WorldGen.Meteor += OnOtapiMeteor;
+
+        ApplyGameplayTweaks();
 
         // 2. Direct OTAPI.Runtime detour hooks for 60 TPS tick, player greet/disconnect, and chat
         On.Terraria.Main.DoUpdate += OnTerrariaDoUpdate;
@@ -329,10 +374,13 @@ public sealed class OtapiServerEngine : IBoulderServer, IDisposable
         }
 
         Hooks.MessageBuffer.GetData -= OnOtapiGetData;
+        Hooks.NetMessage.SendBytes -= OnOtapiSendBytes;
         Hooks.MessageBuffer.ClientUUIDReceived -= OnOtapiClientUuid;
         Hooks.Main.CommandProcess -= OnOtapiConsoleCommand;
         Hooks.NPC.Spawn -= OnOtapiNpcSpawn;
         Hooks.NPC.Killed -= OnOtapiNpcKilled;
+        Hooks.WorldGen.HardmodeTileUpdate -= OnOtapiHardmodeTileUpdate;
+        Hooks.WorldGen.Meteor -= OnOtapiMeteor;
 
         On.Terraria.Main.DoUpdate -= OnTerrariaDoUpdate;
         Main.OnTickForThirdPartySoftwareOnly -= DrainMainThreadQueue;
@@ -654,6 +702,60 @@ public sealed class OtapiServerEngine : IBoulderServer, IDisposable
         }
 
         return false;
+    }
+
+    private void OnOtapiSendBytes(object? sender, Hooks.NetMessage.SendBytesEventArgs args)
+    {
+        if (args.Result == HookResult.Cancel || args.Data is null || args.Size < 3)
+        {
+            return;
+        }
+
+        if (args.Offset < 0 || args.Offset + args.Size > args.Data.Length)
+        {
+            return;
+        }
+
+        byte packetId = args.Data[args.Offset + 2];
+        ReadOnlySpan<byte> payload = args.Data.AsSpan(args.Offset + 3, args.Size - 3);
+        if (!_packets.Execute(args.RemoteClient, PacketDirection.Outbound, packetId, payload, out _))
+        {
+            args.Result = HookResult.Cancel;
+        }
+    }
+
+    private void OnOtapiHardmodeTileUpdate(object? sender, Hooks.WorldGen.HardmodeTileUpdateEventArgs args)
+    {
+        if (_config.Gameplay.DisableEvilBiomeSpread)
+        {
+            args.Result = HookResult.Cancel;
+        }
+    }
+
+    private void OnOtapiMeteor(object? sender, Hooks.WorldGen.MeteorEventArgs args)
+    {
+        if (_config.Gameplay.DisableMeteorDrops)
+        {
+            args.Result = HookResult.Cancel;
+        }
+    }
+
+    private void ApplyGameplayTweaks()
+    {
+        if (_headlessMode)
+        {
+            return;
+        }
+
+        if (Math.Abs(_config.Gameplay.SpawnRateMultiplier - 1.0f) > 0.01f)
+        {
+            NPC.defaultSpawnRate = Math.Max(20, (int)(600 / _config.Gameplay.SpawnRateMultiplier));
+        }
+
+        if (Math.Abs(_config.Gameplay.MaxSpawnsMultiplier - 1.0f) > 0.01f)
+        {
+            NPC.defaultMaxSpawns = Math.Max(1, (int)(5 * _config.Gameplay.MaxSpawnsMultiplier));
+        }
     }
 
     private void OnOtapiNpcSpawn(object? sender, Hooks.NPC.SpawnEventArgs args)
