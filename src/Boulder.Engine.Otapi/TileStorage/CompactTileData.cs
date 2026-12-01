@@ -51,6 +51,51 @@ public struct CompactTileData : IEquatable<CompactTileData>
         target.frameY = FrameY;
     }
 
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static bool IsTheSameAs(in CompactTileData a, in CompactTileData b, bool[]? tileFrameImportant)
+    {
+        if (a.STileHeader != b.STileHeader)
+        {
+            return false;
+        }
+
+        if ((a.STileHeader & 0x20) == 0x20)
+        {
+            if (a.Type != b.Type)
+            {
+                return false;
+            }
+
+            if (tileFrameImportant is not null && a.Type < tileFrameImportant.Length && tileFrameImportant[a.Type] &&
+                (a.FrameX != b.FrameX || a.FrameY != b.FrameY))
+            {
+                return false;
+            }
+        }
+
+        if (a.Wall != b.Wall || a.Liquid != b.Liquid)
+        {
+            return false;
+        }
+
+        if (b.Liquid == 0)
+        {
+            // Compare wallColor (bits 0..4 = 0x1F) and wire4 (bit 7 = 0x80) in one bitwise check.
+            if (((a.BTileHeader ^ b.BTileHeader) & 0x9F) != 0)
+            {
+                return false;
+            }
+        }
+        else if (a.BTileHeader != b.BTileHeader)
+        {
+            return false;
+        }
+
+        // Compare invisibleBlock (bit 5), invisibleWall (bit 6), fullbrightBlock (bit 7).
+        // Note: fullbrightWall (bit 15 of STileHeader) was already verified equal above.
+        return ((a.BTileHeader3 ^ b.BTileHeader3) & 0xE0) == 0;
+    }
+
     public readonly bool Equals(CompactTileData other) =>
         Type == other.Type &&
         Wall == other.Wall &&

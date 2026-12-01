@@ -107,7 +107,7 @@ public sealed class OtapiServerEngine : IBoulderServer, IDisposable
         _worldAdapter = new OtapiWorldAdapter(RunOnMainThread);
     }
 
-    public string Version => "0.5.0-rc2";
+    public string Version => "0.5.0-rc3";
     public IWorld World => _worldAdapter;
     public ILowLevelAccess LowLevel => _worldAdapter;
     public string ActiveTileStorageProvider => _activeTileProvider;
@@ -283,7 +283,23 @@ public sealed class OtapiServerEngine : IBoulderServer, IDisposable
         {
             try
             {
+                long startTs = Stopwatch.GetTimestamp();
+                long allocBefore = GC.GetAllocatedBytesForCurrentThread();
+                int g0Before = GC.CollectionCount(0);
+                int g1Before = GC.CollectionCount(1);
+                int g2Before = GC.CollectionCount(2);
+
                 WorldFile.SaveWorld();
+
+                double elapsedMs = Stopwatch.GetElapsedTime(startTs).TotalMilliseconds;
+                double allocMb = (GC.GetAllocatedBytesForCurrentThread() - allocBefore) / (1024.0 * 1024.0);
+                int dg0 = GC.CollectionCount(0) - g0Before;
+                int dg1 = GC.CollectionCount(1) - g1Before;
+                int dg2 = GC.CollectionCount(2) - g2Before;
+                _logger.LogInformation(
+                    "World saved in {ElapsedMs:F1} ms (alloc={AllocMb:F2} MB, GC gen0=+{G0}/gen1=+{G1}/gen2=+{G2}, tileStorage={Provider}).",
+                    elapsedMs, allocMb, dg0, dg1, dg2, _activeTileProvider);
+
                 tcs.TrySetResult();
             }
             catch (Exception ex)
@@ -540,7 +556,7 @@ public sealed class OtapiServerEngine : IBoulderServer, IDisposable
             Main.tile = compact;
         }
 
-        // 2. Direct OTAPI.Runtime detour hooks for 60 TPS tick, player greet/disconnect, chat, large-stack WorldGen & tile sizing
+        // 2. Direct OTAPI.Runtime detour hooks for 60 TPS tick, player greet/disconnect, chat, large-stack WorldGen & tile sizing/serialization
         On.Terraria.Main.DoUpdate += OnTerrariaDoUpdate;
         Main.OnTickForThirdPartySoftwareOnly += OnThirdPartyTick;
         On.Terraria.NetMessage.greetPlayer += OnTerrariaGreetPlayer;
@@ -548,6 +564,8 @@ public sealed class OtapiServerEngine : IBoulderServer, IDisposable
         On.Terraria.Chat.ChatCommandProcessor.ProcessIncomingMessage += OnTerrariaIncomingChat;
         On.Terraria.WorldGen.serverLoadWorld += OnTerrariaServerLoadWorld;
         On.Terraria.WorldGen.clearWorld += OnTerrariaClearWorld;
+        On.Terraria.IO.WorldFile.SaveWorldTiles += OnTerrariaSaveWorldTiles;
+        On.Terraria.IO.WorldFile.LoadWorldTiles += OnTerrariaLoadWorldTiles;
 
         _hooksInstalled = true;
         _logger.LogInformation("Direct OTAPI {Version} hooks installed (tileStorage={TileStorage}, zero TSAPI/TShock layer).",
@@ -578,6 +596,8 @@ public sealed class OtapiServerEngine : IBoulderServer, IDisposable
         On.Terraria.Chat.ChatCommandProcessor.ProcessIncomingMessage -= OnTerrariaIncomingChat;
         On.Terraria.WorldGen.serverLoadWorld -= OnTerrariaServerLoadWorld;
         On.Terraria.WorldGen.clearWorld -= OnTerrariaClearWorld;
+        On.Terraria.IO.WorldFile.SaveWorldTiles -= OnTerrariaSaveWorldTiles;
+        On.Terraria.IO.WorldFile.LoadWorldTiles -= OnTerrariaLoadWorldTiles;
 
         if (_tileHookInstalled)
         {
@@ -629,6 +649,42 @@ public sealed class OtapiServerEngine : IBoulderServer, IDisposable
         }
 
         orig();
+    }
+
+    private int OnTerrariaSaveWorldTiles(On.Terraria.IO.WorldFile.orig_SaveWorldTiles orig, BinaryWriter writer)
+    {
+        if (!_compatBridge.IsActive && Main.tile is CompactTileStorage compact &&
+            CompactTileWorldSerializer.TrySaveWorldTiles(compact, writer, out int endPosition))
+        {
+            return endPosition;
+        }
+
+        return orig(writer);
+    }
+
+    private void OnTerrariaLoadWorldTiles(On.Terraria.IO.WorldFile.orig_LoadWorldTiles orig, BinaryReader reader, bool[] importance)
+    {
+        long startTs = Stopwatch.GetTimestamp();
+        long allocBefore = GC.GetAllocatedBytesForCurrentThread();
+        int g0Before = GC.CollectionCount(0);
+
+        bool usedFastPath = false;
+        if (!_compatBridge.IsActive && Main.tile is CompactTileStorage compact)
+        {
+            usedFastPath = CompactTileWorldSerializer.TryLoadWorldTiles(compact, reader, importance);
+        }
+
+        if (!usedFastPath)
+        {
+            orig(reader, importance);
+        }
+
+        double elapsedMs = Stopwatch.GetElapsedTime(startTs).TotalMilliseconds;
+        double allocMb = (GC.GetAllocatedBytesForCurrentThread() - allocBefore) / (1024.0 * 1024.0);
+        int dg0 = GC.CollectionCount(0) - g0Before;
+        _logger.LogInformation(
+            "World tiles loaded in {ElapsedMs:F1} ms (alloc={AllocMb:F2} MB, GC gen0=+{G0}, fastPath={FastPath}, tileStorage={Provider}).",
+            elapsedMs, allocMb, dg0, usedFastPath, _activeTileProvider);
     }
 
     /// <summary>

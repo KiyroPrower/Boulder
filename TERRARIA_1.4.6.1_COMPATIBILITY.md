@@ -82,13 +82,13 @@ Executed via `validate_env_b_1461.ps1` on `.NET 10.0.15 LTS` with `CompactTileSt
 
 | Check | Measured Live Output | Status |
 | :--- | :--- | :---: |
-| Full 13-project build (`3.3.15` / `.NET 10.0.15`) | `0` errors, `0` warnings; `31/31` xUnit tests pass (`707 ms`) | **PASS** |
+| Full 13-project build (`3.3.15` / `.NET 10.0.15`) | `0` errors, `0` warnings; `34/34` xUnit tests pass (`rc3`) | **PASS** |
 | Startup `CompactTileStorage` self-validation & right-sizing | `4201×1201 (67.36 MB contiguous struct buffer, 0 GC refs)` | **PASS** |
-| World generation (`-autocreate 1` Small, `1.4.6.1`) | `52,230.6 ms`, header `version=329, magic='relogic'`, `2,959,210` bytes | **PASS** |
+| World generation (`-autocreate 1` Small, `1.4.6.1`) | `44,524 ms` (`rc3`), header `version=329, magic='relogic'`, `2,953,716` bytes | **PASS** |
 | Reject outdated `1.4.5.8` handshake (`"Terraria326"`) | Server replied `initPacketIds=[163, 2]` (`2 = Disconnect`) | **PASS** |
 | Accept `1.4.6.1` handshake (`"Terraria329"`) + WorldInfo | Server replied `initPacketIds=[163, 3]`, `slot=0`, `extra=[7]` (`7 = WorldInfo`) | **PASS** |
-| `IntegrationProbe /probe tiletest` (live read/write/sync/restore) | `PASS: pos=(2102,250) origActive=False setOk=True(type=1) restoreOk=True(active=False)` | **PASS** |
+| `IntegrationProbe /probe tiletest` (live read/write/sync/restore) | `PASS: pos=(2104,290) origActive=False setOk=True(type=1) restoreOk=True(active=False)` | **PASS** |
 | Live Hot-Reload ×2 + SQLite persistence | `load #3`, `duplicates=0` | **PASS** |
-| Live `/save` on `1.4.6.1` + `CompactTileStorage` | **`192.0 ms`** | **PASS** |
-| Clean `/stop` + Boot #2 Reload Saved `1.4.6.1` World | `ExitCode=0`; Reload boot **`4,085.8 ms`**; steady-state RAM **`362.55 MB` WS / `345.50 MB` Private / `272.87 MB` GC Heap** | **PASS** |
+| Live `/save` on `1.4.6.1` + `CompactTileWorldSerializer` (`rc3`) | **`91.5 ms`** (down from `192.0 ms` in `rc2`, `2.10×` faster) | **PASS** |
+| Clean `/stop` + Boot #2 Reload Saved `1.4.6.1` World | `ExitCode=0`; Reload boot **`4,094.8 ms`**; steady-state RAM **`361.28 MB` WS / `344.78 MB` Private / `285.6 MB` GC Heap** | **PASS** |
 | **Graphical Steam Terraria `1.4.6.1` gameplay** | *Pending manual sign-off* (see [VANILLA_CLIENT_ACCEPTANCE.md](VANILLA_CLIENT_ACCEPTANCE.md)) | **PENDING** |

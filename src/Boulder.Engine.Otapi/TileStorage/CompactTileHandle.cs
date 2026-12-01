@@ -192,7 +192,14 @@ public sealed class CompactTileHandle : ITile
             return false;
         }
 
-        ref CompactTileData d = ref _buffer[_index];
+        bool[]? frameImportant = !string.IsNullOrEmpty(Terraria.Program.SavePath) ? Main.tileFrameImportant : null;
+        ref readonly CompactTileData d = ref _buffer[_index];
+
+        if (compTile is CompactTileHandle other)
+        {
+            return CompactTileData.IsTheSameAs(in d, in other._buffer[other._index], frameImportant);
+        }
+
         if (d.STileHeader != compTile.sTileHeader)
         {
             return false;
@@ -205,14 +212,10 @@ public sealed class CompactTileHandle : ITile
                 return false;
             }
 
-            if (!string.IsNullOrEmpty(Terraria.Program.SavePath))
+            if (frameImportant is not null && d.Type < frameImportant.Length && frameImportant[d.Type] &&
+                (d.FrameX != compTile.frameX || d.FrameY != compTile.frameY))
             {
-                bool[]? frameImportant = Main.tileFrameImportant;
-                if (frameImportant is not null && d.Type < frameImportant.Length && frameImportant[d.Type] &&
-                    (d.FrameX != compTile.frameX || d.FrameY != compTile.frameY))
-                {
-                    return false;
-                }
+                return false;
             }
         }
 

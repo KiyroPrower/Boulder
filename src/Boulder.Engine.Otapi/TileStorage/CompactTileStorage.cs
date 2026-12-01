@@ -42,6 +42,27 @@ public sealed class CompactTileStorage : IWorldTileStorage
     public long EstimatedManagedBytes =>
         _buffer is { } buf ? (long)buf.Length * CompactTileData.ByteSize : 0L;
 
+    /// <summary>
+    /// Internal zero-allocation backing-buffer accessor for verified bulk engine operations
+    /// (such as WorldFile tile serialization/deserialization) without exposing mutable aliasing to plugins.
+    /// </summary>
+    internal bool TryGetBackingBuffer(out CompactTileData[] buffer, out int width, out int height)
+    {
+        CompactTileData[]? buf = _buffer;
+        if (buf is not null && !_disposed)
+        {
+            buffer = buf;
+            width = _width;
+            height = _height;
+            return true;
+        }
+
+        buffer = Array.Empty<CompactTileData>();
+        width = 0;
+        height = 0;
+        return false;
+    }
+
     public ITile this[int x, int y]
     {
         [MethodImpl(MethodImplOptions.AggressiveInlining)]

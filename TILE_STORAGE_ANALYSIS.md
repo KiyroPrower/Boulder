@@ -115,8 +115,27 @@ TSAPI/TShock's GPL-3.0 providers (`TileProvider` / `HeapTile` and `Constileation
 
 ---
 
-## 5. Impact on `Boulder.Sdk`
+## 5. Mathematical Reconciliation of Memory, Capacity & Disk File Size
+
+To prevent any confusion between **compressed on-disk `.wld` files**, **logical uncompressed tile grids**, **allocated LOH buffers**, **ephemeral Gen0 handle wrappers**, and **total OS resident process RAM**, every layer is accounted for explicitly below (using both binary `MiB = 1,048,576 B` and decimal `MB = 1,000,000 B`):
+
+| Memory / Size Layer | Small (`4200×1200`) | Medium (`6400×1800`) | Large (`8400×2400`) | Exact Formula / Technical Explanation |
+| :--- | ---: | ---: | ---: | :--- |
+| **1. Logical Tile Grid (`W × H`)** | `5,040,000` tiles | `11,520,000` tiles | `20,160,000` tiles | Playable world coordinates `[0..W-1, 0..H-1]` |
+| **2. Theoretical Dense Capacity (`W × H × 14 B`)** | `70,560,000 B` (`67.29 MiB` / `70.56 MB`) | `161,280,000 B` (`153.81 MiB` / `161.28 MB`) | **`282,240,000 B` (`269.16 MiB` / `282.24 MB`)** | Exact payload of `14 B/tile` across playable coordinates |
+| **3. Allocated Buffer (`(W+1) × (H+1) × 14 B + 24 B`)** | **`70,635,638 B` (`67.36 MiB` / `70.64 MB`)** | **`161,394,838 B` (`153.91 MiB` / `161.39 MB`)** | **`282,391,238 B` (`269.31 MiB` / `282.39 MB`)** | Single LOH `CompactTileData[]` (`+1` Terraria sentinel row/col, `0` GC refs) |
+| **4. Unused / Sentinel Capacity** | `75,614 B` (`0.107%`) sentinel + ~15–20% sky air | `114,814 B` (`0.071%`) sentinel + ~15–20% sky air | **`151,214 B` (`0.054%`) sentinel** + ~15–20% sky air | Uniform dense 14 B/slot layout guarantees branchless O(1) indexing |
+| **5. Lazy Allocation (`Main..cctor()` pre-load)** | **`0 B`** | **`0 B`** | **`0 B`** | Eliminates vanilla OTAPI's `161.37 MB` (`8401×2401×8 B`) pre-load pointer matrix |
+| **6. Ephemeral Wrappers (`CompactTileHandle`, `32 B` x64)** | `0 B` resident (`rc2` save: `~208 MB` Gen0 -> **`rc3` save: `0 B`**) | `0 B` resident | `0 B` resident (`rc2` save: `~834 MB` Gen0 -> **`rc3` save: `0 B`**) | Immutable `(buffer, index)` class; zero-alloc bulk path in `SaveWorldTiles`/`LoadWorldTiles` |
+| **7. Resident Process RAM (`WorkingSet64` / `GC Heap`)** | `~351 MiB` WS / `~262 MiB` GC Heap | *~445 MiB est.* | **`~575 MiB` WS / `~489 MiB` GC Heap** | Tile buffer (`269.31 MiB`) + Terraria engine static tables/NPCs/items/lighting (`~220 MiB`) + `.NET 10`/SQLite/WebAdmin (`~86 MiB`) |
+| **8. Compressed `.wld` Disk File Size (NOT RAM!)** | **`2,948,297 B` (`2.81 MiB` / `2.95 MB`)** | *~6–7 MB typical* | **`11,877,373 B` (`11.33 MiB` / `11.88 MB`)** | RLE + 4-byte bitmask serialized `.wld` file on disk (~23.8× smaller than uncompressed `282.24 MB` RAM tile grid) |
+
+> **Clarification on `269.2 MiB` vs `11.88 MB`:** In `v0.5.0-rc2` reports, `269.31 MiB` (`282,391,214 bytes`) is the **in-memory uncompressed `CompactTileData[]` array** for an `8400×2400` Large world (`20,170,801 × 14 B`), whereas **`11.88 MB` (`11,877,373 bytes`, `11.33 MiB`) is strictly the RLE-compressed `.wld` file size on disk** (`BenchLarge_8400x2400.wld`). They measure completely different layers (RAM tile storage vs compressed disk persistence) and should never be conflated.
+
+---
+
+## 6. Impact on `Boulder.Sdk`
 
 **Zero breaking changes to `Boulder.Sdk`.**
 
-`IWorldTileStorage` and its implementations (`CompactTileStorage`, `DefaultTileStorage`) live cleanly inside `Boulder.Engine.Otapi.TileStorage`, configured via `BoulderConfig.Engine.TileStorage` (`Provider`: `"compact"` | `"default"`, `ValidateOnStartup`: `true`), completely opaque to native Boulder plugins.
+`IWorldTileStorage` and its implementations (`CompactTileStorage`, `DefaultTileStorage`, `CompactTileWorldSerializer`) live cleanly inside `Boulder.Engine.Otapi.TileStorage`, configured via `BoulderConfig.Engine.TileStorage` (`Provider`: `"compact"` | `"default"`, `ValidateOnStartup`: `true`), completely opaque to native Boulder plugins.

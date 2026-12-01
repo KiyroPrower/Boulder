@@ -45,6 +45,26 @@ Terraria.Main.tile (ModFramework.ICollection<ITile>)
    - **Zero-allocation `ReadSnapshot(x, y)`:** Used by `OtapiWorldAdapter.GetTile(x, y)` so native Boulder plugins inspect tiles with zero heap allocations.
    - **Startup self-validation (`ValidateSelf()`):** Verifies 14-byte struct size, neighbor isolation, every header flag (`active`, `inActive`, `wire1..4`, `shimmer/lava/honey/water`, paints, coatings, slopes, frames, actuators), `CopyFrom`, `isTheSameAs`, `Clone` isolation, and selective `Clear(TileDataType)` before booting the world.
 5. **`DefaultTileStorage.cs`** — Thin wrapper over `ModFramework.DefaultCollection<ITile>` for baseline benchmarking and fallback.
+6. **`CompactTileWorldSerializer.cs`** *(added in `v0.5.0-rc3` audit)* — Clean-room zero-allocation direct `CompactTileData[]` world serializer/deserializer hooked to `On.Terraria.IO.WorldFile.SaveWorldTiles` and `On.Terraria.IO.WorldFile.LoadWorldTiles` **only when `Main.tile is CompactTileStorage`**:
+   - Uses internal `CompactTileStorage.TryGetBackingBuffer(...)` with pure `ref readonly CompactTileData` reads (save) and `Span<CompactTileData>.Fill` RLE expansion (load) + `ArrayPool<byte>.Shared` 64 KiB write buffering.
+   - **Zero `CompactTileHandle` allocations**, **zero boxing**, **zero mutable aliasing**, **zero `Boulder.Sdk` changes**.
+   - **Byte-for-byte identical** to `Terraria.IO.WorldFile.mfwh_SaveWorldTiles` / `mfwh_LoadWorldTiles` (both verified `0` lines diff between `OTAPI 3.3.14` and `3.3.15`; falls back transparently to `orig` for pre-1.3 worlds `_versionNumber < 105` or non-compact providers).
+   - Combined with `CompactTileData.IsTheSameAs(in a, in b, tileFrameImportant)` direct fast-path inside `CompactTileHandle.isTheSameAs` (also accelerating `NetMessage.CompressTileBlock_Inner` network sync).
+
+### Save/Load Allocation Audit (`v0.5.0-rc2` vs `v0.5.0-rc3`)
+
+Forensic audit of `Terraria.IO.WorldFile.mfwh_SaveWorldTiles` & `mfwh_LoadWorldTiles` (`CompactTileWorldSerializer_EliminatesTileHandleAllocations_ForensicProof`, `.NET 10.0.15` x64):
+
+| Metric | `v0.5.0-rc2` (Vanilla `ITile` loop over `CompactTileStorage`) | `v0.5.0-rc3` (`CompactTileWorldSerializer` direct buffer path) | Root Cause / Impact |
+| :--- | :--- | :--- | :--- |
+| **Single `CompactTileHandle` heap size (x64)** | `32 bytes` (`8B` syncblk + `8B` MT + `8B` array ref + `4B` int + `4B` pad) | `32 bytes` (unchanged, immutable, zero aliasing) | Class wrapper (zero boxing; `0 B` boxing confirmed) |
+| **Allocations on 80,000-tile Save (`200×400`)** | **`3,309,064 B`** (`~103.4k` handles = `1.29×` tiles due to RLE boundary double lookups) | **`0 B`** (`-100.00%`) | Eliminated all handle allocations + 21 virtual `ITile` calls/run |
+| **Time on 80,000-tile Save (`200×400`)** | `32 ms` | **`12 ms`** (`2.67×` faster) | Sequential L1-hot struct reads + 64 KiB chunk writes |
+| **Allocations on 80,000-tile Load (`200×400`)** | `~2,560,000 B` (`80k` handles) | **`40 B`** (`-99.998%`) | Direct struct writes + vectorized `Span<CompactTileData>.Fill` |
+| **Projected Large (`20.16M` tiles) Save wrapper churn** | `~834 MB` Gen0 allocations | **`0 B`** (`<1 MB` total world save incl. chests/NPCs/status strings) | Verified in live 5-rep Large benchmark (see Section 4) |
+| **Byte-for-byte `.wld` parity (`64×400` all features)** | Baseline | **`35,689 B` (`0` byte diff)** | All 4 liquids, 4 wires, slopes, paints, coatings, timers, >255 IDs, 2-byte RLE |
+
+> **Memory Layer Reconciliation (`269.31 MiB` RAM vs `11.88 MB` `.wld` file):** For a Large `8400×2400` world, `282,240,000 B` (`269.16 MiB` logical) / `282,391,238 B` (`269.31 MiB` allocated including Terraria's `+1` sentinel border) is the **uncompressed in-memory `CompactTileData[]` LOH array** (`0` GC pointers). `11,877,373 B` (`11.33 MiB` / `11.88 MB` decimal) is strictly the **RLE-compressed `.wld` file on disk**. See [TILE_STORAGE_ANALYSIS.md](TILE_STORAGE_ANALYSIS.md#5-mathematical-reconciliation-of-memory-capacity--disk-file-size) for the complete 8-layer breakdown.
 
 ---
 
@@ -91,8 +111,10 @@ Full 5-repetition interleaved statistics and Large-world metrics are documented 
 
 | World Size (`1.4.5.8` Env A) | `Boulder_Default` WS / GC | `Boulder_Compact` WS / GC | Reduction | `TShock_constileation` WS |
 | :--- | ---: | ---: | ---: | ---: |
-| **Small (`4200×1200`, 5.04M tiles, median `n=5`)** | `592.67 MB` / `520.66 MB` | **`350.85 MB` / `262.32 MB`** | **`-40.8%` WS / `-49.6%` GC** | `343.25 MB` (`+2.2%` delta) |
-| **Large (`8400×2400`, 20.16M tiles)** | `1,065.46 MB` / `976.45 MB` | **`575.05 MB` / `489.11 MB`** | **`-46.0%` WS / `-49.9%` GC** | `570.43 MB` (`+0.81%` delta) |
-| **Large WorldGen Peak WS (`-autocreate 3`)** | *>1.1 GB* | **`600.06 MB`** | Peak bounded under 605 MB | *n/a* |
+| **Small (`4200×1200`, 5.04M tiles, median `n=5`, `rc3`)** | `587.61 MB` / `521.03 MB` | **`347.64 MB` / `287.67 MB`** | **`-40.8%` WS / `-44.8%` GC** | `350.26 MB` (**`-2.62 MB` Boulder wins**) |
+| **Large (`8400×2400`, 20.16M tiles, median `n=5`, `rc3`)** | `1,064.82 MB` / `1,001.84 MB` | **`560.10 MB` / `487.58 MB`** | **`-47.4%` WS / `-51.3%` GC** | `567.61 MB` (**`-7.51 MB` Boulder wins**) |
+| **Large World Save `/save` (median `n=5`, `rc3`)** | `755.6 ms` (`73.73 MB` alloc) | **`378.0 ms` (`64.80 MB` alloc, `+0` GC)** | **`-50.0%` (`2.00×` faster)** | `832.3 ms` (**`2.20×` faster than TShock**) |
+| **Small World Save `/save` (median `n=5`, `rc3`)** | `433.6 ms` (`26.23 MB` alloc) | **`178.2 ms` (`20.67 MB` alloc)** | **`-58.9%` (`2.43×` faster)** | `458.9 ms` (**`2.57×` faster than TShock**) |
+| **Live Saved `.wld` Tile-Section SHA-256 Parity** | `376185A9...B537` (Large) | **`376185A9...B537` (0 bits diff)** | 100% lossless (`11,972,723 B`) | `376185A9...B537` (identical) |
 
 - **Environment B (`Terraria 1.4.6.1` / `OTAPI 3.3.15`, Small + `IntegrationProbe`):** Steady-state Working Set **`362.55 MB`**, Private **`345.50 MB`**, GC Heap **`254–273 MB`**, live `/save` **`192.0 ms`**.

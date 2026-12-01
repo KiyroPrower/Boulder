@@ -205,7 +205,14 @@ public sealed class WebAdminHost : IAsyncDisposable
             {
                 world = _server.GetWorldSummary(),
                 metrics = _server.GetMetricsSnapshot(),
-                legacyBridge = _server.HasLegacyBridge
+                legacyBridge = _server.HasLegacyBridge,
+                gc = new
+                {
+                    gen0 = GC.CollectionCount(0),
+                    gen1 = GC.CollectionCount(1),
+                    gen2 = GC.CollectionCount(2),
+                    totalAllocatedBytes = GC.GetTotalAllocatedBytes(precise: false)
+                }
             }, ct).ConfigureAwait(false);
             return;
         }
