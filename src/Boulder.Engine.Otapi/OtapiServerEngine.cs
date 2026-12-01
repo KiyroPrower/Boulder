@@ -1,12 +1,14 @@
 using System.Collections.Concurrent;
 using System.Diagnostics;
 using System.Reflection;
+using System.Runtime.InteropServices;
 using System.Runtime.Loader;
 using Boulder.Core.Configuration;
 using Boulder.Core.Console;
 using Boulder.Core.Firewall;
 using Boulder.Core.Profiler;
 using Boulder.Core.Ssc;
+using Boulder.Engine.Otapi.TileStorage;
 using Boulder.Protocol;
 using Boulder.Protocol.Packets;
 using Boulder.Sdk;
@@ -19,6 +21,7 @@ using Boulder.Storage.Models;
 using Boulder.Storage.Repositories;
 using Microsoft.Extensions.Logging;
 using Microsoft.Xna.Framework;
+using ModFramework;
 using OTAPI;
 using Terraria;
 using Terraria.Chat;
@@ -64,8 +67,11 @@ public sealed class OtapiServerEngine : IBoulderServer, IDisposable
     private long _lastTickTimestamp;
     private bool _inDoUpdate;
     private bool _hooksInstalled;
+    private bool _tileHookInstalled;
     private bool _isRunning;
     private bool _headlessMode;
+    private IWorldTileStorage? _tileStorage;
+    private string _activeTileProvider = "default";
     private static int _embeddedResolverInstalled;
 
     public OtapiServerEngine(
@@ -101,14 +107,16 @@ public sealed class OtapiServerEngine : IBoulderServer, IDisposable
         _worldAdapter = new OtapiWorldAdapter(RunOnMainThread);
     }
 
-    public string Version => "0.5.0";
+    public string Version => "0.5.0-rc2";
     public IWorld World => _worldAdapter;
     public ILowLevelAccess LowLevel => _worldAdapter;
+    public string ActiveTileStorageProvider => _activeTileProvider;
+    public long ActiveTileStorageBytes => _tileStorage?.EstimatedManagedBytes ?? 0L;
     public string EngineName => _headlessMode
         ? "Boulder Control Plane (Headless)"
         : _compatBridge.IsActive
-            ? "OTAPI 3.3.14 + TShock 6.x Compat Bridge (.NET 10)"
-            : "OTAPI 3.3.14 (Terraria 1.4.5.8 / .NET 10)";
+            ? $"OTAPI {typeof(Terraria.Program).Assembly.GetName().Version} + TShock Compat Bridge (.NET {Environment.Version.Major}.{Environment.Version.Minor})"
+            : $"OTAPI {typeof(Terraria.Program).Assembly.GetName().Version} (tile={_activeTileProvider}, .NET {Environment.Version.Major}.{Environment.Version.Minor})";
     public bool IsRunning => _isRunning;
     public int MaxPlayers => _config.Server.MaxPlayers;
     public bool HasLegacyBridge => _compatBridge.IsActive;
@@ -335,8 +343,8 @@ public sealed class OtapiServerEngine : IBoulderServer, IDisposable
         InstallOtapiHooks();
         _isRunning = true;
 
-        _logger.LogInformation("Launching Terraria 1.4.5.8 dedicated server via Boulder OTAPI engine (port={Port}, maxPlayers={Max}, legacyBridge={Bridge})...",
-            _config.Server.Port, _config.Server.MaxPlayers, bridged);
+        _logger.LogInformation("Launching Terraria {Version} (protocol {Protocol}) dedicated server via Boulder OTAPI engine (port={Port}, maxPlayers={Max}, tileStorage={TileStorage}, legacyBridge={Bridge})...",
+            Main.versionNumber, Main.curRelease, _config.Server.Port, _config.Server.MaxPlayers, _activeTileProvider, bridged);
 
         try
         {
@@ -347,6 +355,7 @@ public sealed class OtapiServerEngine : IBoulderServer, IDisposable
             _isRunning = false;
             UninstallOtapiHooks();
             _compatBridge.DeInitialize();
+            _tileStorage?.Dispose();
         }
     }
 
@@ -392,6 +401,8 @@ public sealed class OtapiServerEngine : IBoulderServer, IDisposable
             Terraria.Program.SavePath = resolvedSavePath;
             _logger.LogDebug("Initialized Terraria.Program.SavePath = '{SavePath}'.", resolvedSavePath);
         }
+
+        InstallTileStorageProviderBeforeMainCctor();
     }
 
     private static void InstallOtapiEmbeddedResourceResolver()
@@ -434,6 +445,69 @@ public sealed class OtapiServerEngine : IBoulderServer, IDisposable
         AppDomain.CurrentDomain.AssemblyResolve += (_, args) => ResolveEmbedded(new AssemblyName(args.Name).Name);
     }
 
+    private void InstallTileStorageProviderBeforeMainCctor()
+    {
+        if (_tileHookInstalled || _config.Compat.EnableTShockPluginBridge)
+        {
+            return;
+        }
+
+        string requested = (_config.Engine?.TileStorage?.Provider ?? "compact").Trim().ToLowerInvariant();
+        bool validate = _config.Engine?.TileStorage?.ValidateOnStartup ?? true;
+
+        if (requested == "compact")
+        {
+            // Subscribe BEFORE any code (including ValidateSelf) can touch Terraria.Main..cctor()!
+            _activeTileProvider = "compact";
+            DefaultCollection<ITile>.OnCreateCollection += CreateConfiguredTileCollection;
+            _tileHookInstalled = true;
+
+            if (validate)
+            {
+                using var probe = new CompactTileStorage(8, 8);
+                TileStorageValidationResult res = probe.ValidateSelf();
+                if (!res.Passed)
+                {
+                    DefaultCollection<ITile>.OnCreateCollection -= CreateConfiguredTileCollection;
+                    _activeTileProvider = "default";
+                    _logger.LogError("CompactTileStorage startup self-validation FAILED ({Details}). Falling back safely to 'default' tile storage.", res.Details);
+                    return;
+                }
+
+                _logger.LogInformation("Tile storage provider active: compact ({Details})", res.Details);
+            }
+            else
+            {
+                _logger.LogInformation("Tile storage provider active: compact (startup self-validation disabled by config).");
+            }
+
+            return;
+        }
+
+        if (requested != "default")
+        {
+            _logger.LogWarning("Unknown Engine.TileStorage.Provider '{Provider}'. Supported values: 'compact', 'default'. Falling back to 'default'.", requested);
+        }
+
+        _activeTileProvider = "default";
+        _logger.LogInformation("Tile storage provider active: default (vanilla OTAPI DefaultCollection<ITile>).");
+        _tileHookInstalled = true;
+    }
+
+    private ModFramework.ICollection<ITile> CreateConfiguredTileCollection(int width, int height, string source)
+    {
+        if (_activeTileProvider == "compact")
+        {
+            var storage = new CompactTileStorage(width, height, () => (Main.maxTilesX + 1, Main.maxTilesY + 1));
+            _tileStorage = storage;
+            return storage;
+        }
+
+        var fallback = new DefaultTileStorage(width, height);
+        _tileStorage = fallback;
+        return fallback;
+    }
+
     private void InstallOtapiHooks()
     {
         if (_hooksInstalled)
@@ -453,17 +527,31 @@ public sealed class OtapiServerEngine : IBoulderServer, IDisposable
         Hooks.WorldGen.Meteor += OnOtapiMeteor;
 
         ApplyGameplayTweaks();
+        ConfigureGnsTransportCompatibility();
 
-        // 2. Direct OTAPI.Runtime detour hooks for 60 TPS tick, player greet/disconnect, chat, and large-stack WorldGen
+        // Guarantee Main.tile uses CompactTileStorage even if Terraria.Main..cctor() was triggered early
+        if (!_compatBridge.IsActive && _activeTileProvider == "compact" && Main.tile is not CompactTileStorage)
+        {
+            var compact = new CompactTileStorage(
+                Math.Max(1, Main.maxTilesX + 1),
+                Math.Max(1, Main.maxTilesY + 1),
+                () => (Main.maxTilesX + 1, Main.maxTilesY + 1));
+            _tileStorage = compact;
+            Main.tile = compact;
+        }
+
+        // 2. Direct OTAPI.Runtime detour hooks for 60 TPS tick, player greet/disconnect, chat, large-stack WorldGen & tile sizing
         On.Terraria.Main.DoUpdate += OnTerrariaDoUpdate;
         Main.OnTickForThirdPartySoftwareOnly += OnThirdPartyTick;
         On.Terraria.NetMessage.greetPlayer += OnTerrariaGreetPlayer;
         On.Terraria.RemoteClient.Reset += OnTerrariaRemoteClientReset;
         On.Terraria.Chat.ChatCommandProcessor.ProcessIncomingMessage += OnTerrariaIncomingChat;
         On.Terraria.WorldGen.serverLoadWorld += OnTerrariaServerLoadWorld;
+        On.Terraria.WorldGen.clearWorld += OnTerrariaClearWorld;
 
         _hooksInstalled = true;
-        _logger.LogInformation("Direct OTAPI 3.3.14 hooks installed (zero TSAPI/TShock layer).");
+        _logger.LogInformation("Direct OTAPI {Version} hooks installed (tileStorage={TileStorage}, zero TSAPI/TShock layer).",
+            typeof(Terraria.Program).Assembly.GetName().Version, _activeTileProvider);
     }
 
     private void UninstallOtapiHooks()
@@ -489,8 +577,58 @@ public sealed class OtapiServerEngine : IBoulderServer, IDisposable
         On.Terraria.RemoteClient.Reset -= OnTerrariaRemoteClientReset;
         On.Terraria.Chat.ChatCommandProcessor.ProcessIncomingMessage -= OnTerrariaIncomingChat;
         On.Terraria.WorldGen.serverLoadWorld -= OnTerrariaServerLoadWorld;
+        On.Terraria.WorldGen.clearWorld -= OnTerrariaClearWorld;
+
+        if (_tileHookInstalled)
+        {
+            DefaultCollection<ITile>.OnCreateCollection -= CreateConfiguredTileCollection;
+            _tileHookInstalled = false;
+        }
 
         _hooksInstalled = false;
+    }
+
+    /// <summary>
+    /// Terraria 1.4.6.1 (OTAPI 3.3.15) enabled Valve GameNetworkingSockets (Netplay.UseGNS = true)
+    /// via native P/Invoke to GNS_Wrapper.dll, which OTAPI 3.3.15 does not bundle and Steam only
+    /// ships as 32-bit x86. Probe for a loadable native GNS_Wrapper matching process architecture
+    /// and cleanly fall back to standard TCP (Netplay.UseGNS = false) when unavailable.
+    /// </summary>
+    private void ConfigureGnsTransportCompatibility()
+    {
+        FieldInfo? useGnsField = typeof(Netplay).GetField("UseGNS", BindingFlags.Static | BindingFlags.Public);
+        if (useGnsField is null || useGnsField.FieldType != typeof(bool))
+        {
+            return; // Terraria 1.4.5.x (no GNS field)
+        }
+
+        if (NativeLibrary.TryLoad("GNS_Wrapper", typeof(OtapiServerEngine).Assembly, null, out nint handle))
+        {
+            NativeLibrary.Free(handle);
+            _logger.LogInformation("Terraria 1.4.6+ native GNS_Wrapper detected for {Arch}; UDP/GNS + TCP listeners enabled.",
+                RuntimeInformation.ProcessArchitecture);
+            return;
+        }
+
+        useGnsField.SetValue(null, false);
+        _logger.LogWarning(
+            "Terraria 1.4.6+ native 'GNS_Wrapper' is unavailable for {Arch} (OTAPI 3.3.15 omits x64 binary). Disabled Netplay.UseGNS; standard Terraria TCP transport active.",
+            RuntimeInformation.ProcessArchitecture);
+    }
+
+    private void OnTerrariaClearWorld(On.Terraria.WorldGen.orig_clearWorld orig)
+    {
+        if (!_compatBridge.IsActive && _tileStorage is CompactTileStorage compact && Main.maxTilesX > 0 && Main.maxTilesY > 0)
+        {
+            int targetW = Main.maxTilesX + 1;
+            int targetH = Main.maxTilesY + 1;
+            compact.ResizeOrClear(targetW, targetH);
+            double mb = compact.EstimatedManagedBytes / (1024.0 * 1024.0);
+            _logger.LogInformation("CompactTileStorage right-sized for world: {W}x{H} ({Mb:0.00} MB contiguous struct buffer, 0 GC refs).",
+                targetW, targetH, mb);
+        }
+
+        orig();
     }
 
     /// <summary>
@@ -674,6 +812,21 @@ public sealed class OtapiServerEngine : IBoulderServer, IDisposable
                     args.Result = HookResult.Cancel;
                     NetMessage.SendTileSquare(clientId, tileEdit.TileX, tileEdit.TileY, 1);
                 }
+            }
+        }
+        else if (args.PacketId == (byte)PacketId.PlayerSlot &&
+            CommonPacketParsers.TryParsePlayerSlot(payload, out PlayerSlotPacket slotPkt))
+        {
+            OtapiPlayerAdapter? player = (uint)clientId < (uint)_players.Length ? _players[clientId] : null;
+            if (player is not null)
+            {
+                _events.Publish(new PlayerInventoryChangeEvent(
+                    player,
+                    slotPkt.Slot,
+                    slotPkt.ItemType,
+                    slotPkt.Stack,
+                    slotPkt.Prefix,
+                    slotPkt.Favorited));
             }
         }
     }

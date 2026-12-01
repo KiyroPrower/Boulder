@@ -12,6 +12,21 @@ public sealed class BoulderConfig
     public SscSettings Ssc { get; set; } = new();
     public WebAdminSettings WebAdmin { get; set; } = new();
     public CompatSettings Compat { get; set; } = new();
+    public EngineSettings Engine { get; set; } = new();
+
+    public sealed class EngineSettings
+    {
+        public TileStorageSettings TileStorage { get; set; } = new();
+    }
+
+    public sealed class TileStorageSettings
+    {
+        /// <summary>
+        /// Tile storage backend: "compact" (14 B/tile contiguous struct array) or "default" (OTAPI Tile[,]).
+        /// </summary>
+        public string Provider { get; set; } = "compact";
+        public bool ValidateOnStartup { get; set; } = true;
+    }
 
     public sealed class GameplaySettings
     {
@@ -99,6 +114,16 @@ public sealed class BoulderConfig
         Ssc.AutoSaveIntervalSeconds = Math.Clamp(Ssc.AutoSaveIntervalSeconds, 30, 3600);
         Ssc.MaxHistoryBackups = Math.Clamp(Ssc.MaxHistoryBackups, 1, 100);
         WebAdmin.Port = Math.Clamp(WebAdmin.Port, 1, 65535);
+        Engine ??= new EngineSettings();
+        Engine.TileStorage ??= new TileStorageSettings();
+        if (string.IsNullOrWhiteSpace(Engine.TileStorage.Provider))
+        {
+            Engine.TileStorage.Provider = "compact";
+        }
+        else
+        {
+            Engine.TileStorage.Provider = Engine.TileStorage.Provider.Trim().ToLowerInvariant();
+        }
 
         if (string.IsNullOrWhiteSpace(WebAdmin.ApiToken))
         {

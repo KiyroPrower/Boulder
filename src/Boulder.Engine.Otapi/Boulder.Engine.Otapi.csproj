@@ -1,10 +1,10 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <Description>Direct OTAPI 3.3.14 (Terraria 1.4.5.x) runtime adapter for Boulder — zero TSAPI, zero TShock dependencies.</Description>
+    <Description>Direct OTAPI runtime adapter for Boulder (Terraria 1.4.6.1 / 1.4.5.8) with interchangeable clean-room CompactTileStorage — zero TSAPI, zero TShock dependencies.</Description>
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="OTAPI.Upcoming" Version="3.3.14" />
+    <PackageReference Include="OTAPI.Upcoming" Version="$(OtapiUpcomingVersion)" />
     <!-- Explicit .NET 10 LTS compatible MonoMod.RuntimeDetour (pulls MonoMod.Core 1.3.6 with native net10.0 support) -->
     <PackageReference Include="MonoMod.RuntimeDetour" Version="25.3.6" />
   </ItemGroup>

@@ -35,14 +35,14 @@ public static class BoulderCli
 
     private static int PrintVersion()
     {
-        Console.WriteLine($"Boulder v0.5.0 (API {PluginManifest.CurrentApiVersion} | .NET {Environment.Version} | {RuntimeInformation.OSDescription})");
+        Console.WriteLine($"Boulder v0.5.0-rc2 (API {PluginManifest.CurrentApiVersion} | .NET {Environment.Version} | {RuntimeInformation.OSDescription})");
         return 0;
     }
 
     private static int PrintHelp()
     {
         Console.WriteLine("""
-            Boulder v0.5.0 — Next-Generation Terraria 1.4.5.8 Server Platform (.NET 10 LTS)
+            Boulder v0.5.0-rc2 — Next-Generation Terraria Server Platform (.NET 10 LTS)
             Usage:
               Boulder.exe [start] [terraria flags...]    Starts the dedicated Terraria server
               Boulder.exe --headless                     Runs control plane + Web Admin without a world
@@ -139,7 +139,7 @@ public static class BoulderCli
         try
         {
             cfg = BoulderConfig.LoadOrCreate(configPath);
-            Console.WriteLine($"  [OK] Config:  {configPath} (Port={cfg.Server.Port}, WebAdmin={cfg.WebAdmin.Port})");
+            Console.WriteLine($"  [OK] Config:  {configPath} (Port={cfg.Server.Port}, WebAdmin={cfg.WebAdmin.Port}, TileStorage={cfg.Engine.TileStorage.Provider})");
         }
         catch (Exception ex)
         {

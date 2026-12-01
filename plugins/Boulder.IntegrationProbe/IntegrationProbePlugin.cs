@@ -17,11 +17,13 @@ public sealed record ProbeStateSnapshot(
     int PlayersJoined,
     int PlayersLeft,
     int TileEditsObserved,
+    int InventoryChangesObserved,
     int ChatMessagesObserved,
     int NpcSpawnsObserved,
     int NpcKillsObserved,
     string? LastPlayerJoined,
     string? LastTileEdit,
+    string? LastInventoryChange,
     string? LastMutation);
 
 /// <summary>
@@ -36,7 +38,9 @@ public sealed class IntegrationProbePlugin : BoulderPluginBase
     private const string TotalTicksKey = "probe.total_ticks_all_sessions";
     private const string LastJoinedKey = "probe.last_player_joined";
     private const string LastTileEditKey = "probe.last_tile_edit";
+    private const string LastInventoryKey = "probe.last_inventory_change";
     private const string LastMutationKey = "probe.last_mutation";
+    private const string LastTileRoundTripKey = "probe.last_tile_roundtrip";
     private const string LastDisableUtcKey = "probe.last_disable_utc";
 
     private readonly string _instanceId = Guid.NewGuid().ToString("N")[..8];
@@ -51,11 +55,13 @@ public sealed class IntegrationProbePlugin : BoulderPluginBase
     private int _playersJoined;
     private int _playersLeft;
     private int _tileEditsObserved;
+    private int _inventoryChangesObserved;
     private int _chatMessagesObserved;
     private int _npcSpawnsObserved;
     private int _npcKillsObserved;
     private string? _lastPlayerJoined;
     private string? _lastTileEdit;
+    private string? _lastInventoryChange;
     private string? _lastMutation;
 
     public override PluginMetadata Metadata { get; } = new(
@@ -75,12 +81,14 @@ public sealed class IntegrationProbePlugin : BoulderPluginBase
         await context.Storage.SetAsync(LoadCountKey, _loadCount, cancellationToken).ConfigureAwait(false);
         _lastPlayerJoined = await context.Storage.GetAsync<string>(LastJoinedKey, cancellationToken).ConfigureAwait(false);
         _lastTileEdit = await context.Storage.GetAsync<string>(LastTileEditKey, cancellationToken).ConfigureAwait(false);
+        _lastInventoryChange = await context.Storage.GetAsync<string>(LastInventoryKey, cancellationToken).ConfigureAwait(false);
         _lastMutation = await context.Storage.GetAsync<string>(LastMutationKey, cancellationToken).ConfigureAwait(false);
 
         context.Subscribe<ServerTickEvent>(OnTick);
         context.Subscribe<PlayerJoinedEvent>(OnPlayerJoined);
         context.Subscribe<PlayerLeftEvent>(OnPlayerLeft);
         context.Subscribe<TileEditEvent>(OnTileEdit);
+        context.Subscribe<PlayerInventoryChangeEvent>(OnInventoryChange);
         context.Subscribe<PlayerChatEvent>(OnPlayerChat);
         context.Subscribe<NpcSpawnEvent>(OnNpcSpawn);
         context.Subscribe<NpcKilledEvent>(OnNpcKilled);
@@ -122,12 +130,92 @@ public sealed class IntegrationProbePlugin : BoulderPluginBase
         Volatile.Read(ref _playersJoined),
         Volatile.Read(ref _playersLeft),
         Volatile.Read(ref _tileEditsObserved),
+        Volatile.Read(ref _inventoryChangesObserved),
         Volatile.Read(ref _chatMessagesObserved),
         Volatile.Read(ref _npcSpawnsObserved),
         Volatile.Read(ref _npcKillsObserved),
         _lastPlayerJoined,
         _lastTileEdit,
+        _lastInventoryChange,
         _lastMutation);
+
+    internal async Task<string> VerifyTileRoundTripAsync(CancellationToken ct)
+    {
+        if (_context is null)
+        {
+            return "FAIL: probe context unavailable.";
+        }
+
+        IWorld? world = _context.Server.World;
+        if (world is null || world.Width <= 20 || world.Height <= 20)
+        {
+            return "SKIP: world not loaded.";
+        }
+
+        int x = Math.Clamp(world.SpawnX + 3, 15, world.Width - 15);
+        int y = Math.Clamp(world.SpawnY - 6, 15, world.Height - 15);
+        TileSnapshot? original = world.GetTile(x, y);
+
+        const ushort probeTileId = 1; // Stone Block
+        var tcs = new TaskCompletionSource<(TileSnapshot? AfterSet, TileSnapshot? AfterRestore)>(TaskCreationOptions.RunContinuationsAsynchronously);
+        _context.Server.RunOnMainThread(() =>
+        {
+            try
+            {
+                world.SetTile(x, y, probeTileId, sync: true);
+            }
+            catch (Exception ex)
+            {
+                tcs.TrySetException(ex);
+            }
+        });
+
+        // Wait up to 2s for main-thread SetTile to execute and read back
+        TileSnapshot? afterSet = null;
+        for (int i = 0; i < 40; i++)
+        {
+            await Task.Delay(50, ct).ConfigureAwait(false);
+            afterSet = world.GetTile(x, y);
+            if (afterSet is { IsActive: true, TileType: probeTileId })
+            {
+                break;
+            }
+        }
+
+        bool writeOk = afterSet is { IsActive: true, TileType: probeTileId };
+
+        // Restore original state cleanly
+        if (original is { IsActive: true })
+        {
+            world.SetTile(x, y, original.Value.TileType, sync: true);
+        }
+        else
+        {
+            world.ClearTile(x, y, sync: true);
+        }
+
+        TileSnapshot? afterRestore = null;
+        for (int i = 0; i < 40; i++)
+        {
+            await Task.Delay(50, ct).ConfigureAwait(false);
+            afterRestore = world.GetTile(x, y);
+            if (original is { IsActive: true }
+                ? afterRestore is { IsActive: true } && afterRestore.Value.TileType == original.Value.TileType
+                : afterRestore is { IsActive: false })
+            {
+                break;
+            }
+        }
+
+        bool restoreOk = original is { IsActive: true }
+            ? afterRestore is { IsActive: true } && afterRestore.Value.TileType == original.Value.TileType
+            : afterRestore is { IsActive: false };
+
+        string report = $"pos=({x},{y}) origActive={original?.IsActive} setOk={writeOk}(type={afterSet?.TileType}) restoreOk={restoreOk}(active={afterRestore?.IsActive})";
+        await _context.Storage.SetAsync(LastTileRoundTripKey, report, ct).ConfigureAwait(false);
+        _context.Logger.LogInformation("[IntegrationProbe:{Instance}] TileRoundTrip: {Report}", _instanceId, report);
+        return (writeOk && restoreOk ? "PASS: " : "FAIL: ") + report;
+    }
 
     internal async Task<string> ApplyAllowedMutationAsync(string mode, IBoulderPlayer? caller, CancellationToken ct)
     {
@@ -236,6 +324,18 @@ public sealed class IntegrationProbePlugin : BoulderPluginBase
         PersistBackground(LastTileEditKey, summary);
     }
 
+    private void OnInventoryChange(PlayerInventoryChangeEvent evt)
+    {
+        int count = Interlocked.Increment(ref _inventoryChangesObserved);
+        string summary = $"player={evt.Player.Name} slot={evt.Slot} item={evt.ItemType} x{evt.Stack} prefix={evt.Prefix}";
+        _lastInventoryChange = summary;
+        if (count <= 5 || count % 25 == 0)
+        {
+            _context?.Logger.LogInformation("[IntegrationProbe:{Instance}] InventoryChange #{Count}: {Summary}", _instanceId, count, summary);
+        }
+        PersistBackground(LastInventoryKey, summary);
+    }
+
     private void OnPlayerChat(PlayerChatEvent evt)
     {
         int count = Interlocked.Increment(ref _chatMessagesObserved);
@@ -291,12 +391,18 @@ public sealed class IntegrationProbePlugin : BoulderPluginBase
             _context = context;
         }
 
-        [Command("probe", Description = "Inspects or exercises Boulder.IntegrationProbe live runtime state.", Usage = "/probe [status|mutate [broadcast|tile|heal]|storage]")]
+        [Command("probe", Description = "Inspects or exercises Boulder.IntegrationProbe live runtime state.", Usage = "/probe [status|tiletest|mutate [broadcast|tile|heal]|storage]")]
         public async ValueTask ProbeAsync(CommandContext ctx)
         {
             string sub = ctx.ArgOrDefault(0, "status").ToLowerInvariant();
             switch (sub)
             {
+                case "tiletest":
+                    string rt = await _plugin.VerifyTileRoundTripAsync(ctx.CancellationToken).ConfigureAwait(false);
+                    if (rt.StartsWith("PASS")) ctx.ReplySuccess($"[IntegrationProbe] TileTest {rt}");
+                    else ctx.ReplyWarning($"[IntegrationProbe] TileTest {rt}");
+                    break;
+
                 case "mutate":
                     string mode = ctx.ArgOrDefault(1, "broadcast");
                     string result = await _plugin.ApplyAllowedMutationAsync(mode, ctx.Player, ctx.CancellationToken).ConfigureAwait(false);
@@ -315,9 +421,10 @@ public sealed class IntegrationProbePlugin : BoulderPluginBase
                     WorldSummary w = _context.Server.GetWorldSummary();
                     ctx.Reply($"=== IntegrationProbe [{s.InstanceId}] (load #{s.LoadCount}) ===", RgbaColor.Accent);
                     ctx.ReplyInfo($"World: {w.Name} ({w.Width}x{w.Height}) | Ticks: {s.TicksObserved} (duplicates={s.DuplicateTicksDetected}) | Packets: {s.PacketsObserved}");
-                    ctx.ReplyInfo($"Players: joined={s.PlayersJoined}, left={s.PlayersLeft} | Tiles: {s.TileEditsObserved} | Chat: {s.ChatMessagesObserved} | NPCs: spawn={s.NpcSpawnsObserved}, kill={s.NpcKillsObserved}");
+                    ctx.ReplyInfo($"Players: joined={s.PlayersJoined}, left={s.PlayersLeft} | Tiles: {s.TileEditsObserved} | Inv: {s.InventoryChangesObserved} | Chat: {s.ChatMessagesObserved} | NPCs: spawn={s.NpcSpawnsObserved}, kill={s.NpcKillsObserved}");
                     if (!string.IsNullOrEmpty(s.LastPlayerJoined)) ctx.ReplyInfo($"LastJoin: {s.LastPlayerJoined}");
                     if (!string.IsNullOrEmpty(s.LastTileEdit)) ctx.ReplyInfo($"LastTileEdit: {s.LastTileEdit}");
+                    if (!string.IsNullOrEmpty(s.LastInventoryChange)) ctx.ReplyInfo($"LastInv: {s.LastInventoryChange}");
                     if (!string.IsNullOrEmpty(s.LastMutation)) ctx.ReplyInfo($"LastMutation: {s.LastMutation}");
                     break;
             }

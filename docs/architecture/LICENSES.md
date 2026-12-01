@@ -1,4 +1,4 @@
-# Third-Party Dependencies & Legal License Audit (Boulder v0.5.0)
+# Third-Party Dependencies & Legal License Audit (Boulder v0.5.0-rc2)
 
 > **Disclaimer:** This document is a technical engineering inventory of Boulder's direct, transitive, and runtime-loaded dependencies as verified from NuGet package manifests (`.nuspec`) and bundled license files (`COPYING.txt`). **It is NOT legal advice.** Any public, commercial, or binary distribution of Boulder requires formal review by qualified open-source / intellectual-property legal counsel.
 
@@ -10,7 +10,9 @@ All versions and licenses below were verified directly from resolved `.nuspec` m
 
 | Package / Component | Version | Verified License | Scope in Boulder | Distribution Implication |
 | :--- | :--- | :--- | :--- | :--- |
-| **`OTAPI.Upcoming`** | `3.3.14` | **GPL-3.0** (`COPYING.txt` bundled) + patches Re-Logic TerrariaServer | Direct reference in `Boulder.Engine.Otapi` (transitively linked into `Boulder.Server`) | **Strong copyleft (GPL-3.0).** Also embeds/modifies Terraria server code (see Section 3). |
+| **`OTAPI.Upcoming`** | `3.3.15` (`1.4.6.1`) / `3.3.14` (`1.4.5.8`) | **GPL-3.0** (`COPYING.txt` bundled) + patches Re-Logic TerrariaServer | Direct reference in `Boulder.Engine.Otapi` (transitively linked into `Boulder.Server`) | **Strong copyleft (GPL-3.0).** Also embeds/modifies Terraria server code (see Section 3). |
+| **Boulder `CompactTileStorage`** | `0.5.0-rc2` | **Boulder First-Party Clean-Room Code** | `src/Boulder.Engine.Otapi/TileStorage/` | **100% original implementation.** Zero GPL-3.0 code copied from TShock/TSAPI `TileProvider`, `HeapTile`, or `ConstileationProvider`. Note: because it compiles into `Boulder.Engine.Otapi` and implements `Terraria.ITile` / `ModFramework.ICollection<ITile>` in the same process as `OTAPI.dll`, binary distribution alongside `OTAPI.dll` remains subject to GPL-3.0 analysis in Section 2. |
+| **`GNS_Wrapper.dll` (Steam Terraria `1.4.6.1`)** | *(NOT bundled)* | Proprietary / Valve GNS wrapper | **NOT referenced or redistributed by Boulder.** Probed dynamically at runtime; Boulder falls back cleanly to standard TCP when absent. | Zero redistribution liability. |
 | **`ModFramework`** | `1.1.15` | MIT (`LICENSE.txt` in upstream repo) | Transitive of `OTAPI.Upcoming` | Permissive; preserve copyright notice. |
 | **`MonoMod`** | `22.7.31.1` | MIT | Transitive of `OTAPI.Upcoming` | Permissive; preserve copyright notice. |
 | **`MonoMod.RuntimeDetour`** | `25.3.6` | MIT | Direct in `Boulder.Engine.Otapi` (upgrades OTAPI's `25.2.3` for `.NET 10 LTS`) | Permissive; preserve copyright notice. |

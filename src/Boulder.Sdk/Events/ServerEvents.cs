@@ -115,3 +115,29 @@ public sealed class NpcKilledEvent : BoulderEvent
     public float X { get; }
     public float Y { get; }
 }
+
+public sealed class PlayerInventoryChangeEvent : BoulderEvent
+{
+    public PlayerInventoryChangeEvent(
+        IBoulderPlayer player,
+        short slot,
+        short itemType,
+        short stack,
+        byte prefix,
+        bool favorited)
+    {
+        Player = player;
+        Slot = slot;
+        ItemType = itemType;
+        Stack = stack;
+        Prefix = prefix;
+        Favorited = favorited;
+    }
+
+    public IBoulderPlayer Player { get; }
+    public short Slot { get; }
+    public short ItemType { get; }
+    public short Stack { get; }
+    public byte Prefix { get; }
+    public bool Favorited { get; }
+}

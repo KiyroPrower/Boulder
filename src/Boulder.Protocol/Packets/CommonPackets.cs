@@ -8,6 +8,14 @@ public readonly record struct ConnectRequestPacket(string VersionString);
 
 public readonly record struct ClientUuidPacket(string Uuid);
 
+public readonly record struct PlayerSlotPacket(
+    byte PlayerId,
+    short Slot,
+    short Stack,
+    byte Prefix,
+    short ItemType,
+    bool Favorited);
+
 public static class CommonPacketParsers
 {
     public static bool TryParseTileEdit(ReadOnlySpan<byte> payload, out TileEditPacket packet)
@@ -66,6 +74,24 @@ public static class CommonPacketParsers
         }
 
         packet = new ClientUuidPacket(uuid);
+        return true;
+    }
+
+    public static bool TryParsePlayerSlot(ReadOnlySpan<byte> payload, out PlayerSlotPacket packet)
+    {
+        var reader = new SpanPacketReader(payload);
+        if (!reader.TryReadByte(out byte playerId) ||
+            !reader.TryReadInt16(out short slot) ||
+            !reader.TryReadInt16(out short stack) ||
+            !reader.TryReadByte(out byte prefix) ||
+            !reader.TryReadInt16(out short itemType))
+        {
+            packet = default;
+            return false;
+        }
+
+        bool favorited = reader.TryReadByte(out byte flags) && (flags & 1) != 0;
+        packet = new PlayerSlotPacket(playerId, slot, stack, prefix, itemType, favorited);
         return true;
     }
 }

@@ -20,7 +20,20 @@ internal static class Program
         bool hasBundledNet10 = File.Exists(bundledDotnet) &&
             Directory.Exists(bundledNet10Root) &&
             Directory.EnumerateDirectories(bundledNet10Root, "10.*").Any();
-        string dotnetExe = hasBundledNet10 ? bundledDotnet : "dotnet";
+
+        string userLocalDotnetDir = Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+            "Microsoft", "dotnet");
+        string userLocalDotnet = Path.Combine(userLocalDotnetDir, OperatingSystem.IsWindows() ? "dotnet.exe" : "dotnet");
+        string userLocalNet10Root = Path.Combine(userLocalDotnetDir, "shared", "Microsoft.NETCore.App");
+        bool hasUserLocalNet10 = !hasBundledNet10 &&
+            File.Exists(userLocalDotnet) &&
+            Directory.Exists(userLocalNet10Root) &&
+            Directory.EnumerateDirectories(userLocalNet10Root, "10.*").Any();
+
+        string dotnetExe = hasBundledNet10
+            ? bundledDotnet
+            : hasUserLocalNet10 ? userLocalDotnet : "dotnet";
 
         var psi = new ProcessStartInfo
         {
@@ -32,6 +45,10 @@ internal static class Program
         if (hasBundledNet10)
         {
             psi.Environment["DOTNET_ROOT"] = bundledDotnetDir;
+        }
+        else if (hasUserLocalNet10)
+        {
+            psi.Environment["DOTNET_ROOT"] = userLocalDotnetDir;
         }
 
         // OTAPI wraps recursive WorldGen flood-fills (e.g. nextCount) in double frames;

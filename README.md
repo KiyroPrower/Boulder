@@ -2,18 +2,22 @@
 
 > **Boulder — Your Server. Your Rules. Your Ecosystem.**
 
-**Boulder v0.5.0-rc1** is a plugin-first, decoupled Terraria dedicated server built on **.NET 10 LTS** directly over **OTAPI 3.3.14 (Terraria 1.4.5.8 / Protocol 326)** — independently replacing TSAPI and TShock with formal plugin manifests, topological dependency resolution, collectible ALC hot-reload, Dual-Layer APIs (High-Level + explicit Low-Level), cross-plugin services, isolated SQLite WAL storage, O(1) spatial regions, packet firewall, microsecond `Avg/P50/P95/P99/Max` profiler + slow-handler watchdog, CLI diagnostics, and an embedded zero-dependency Web Admin UI.
+**Boulder v0.5.0-rc2** is a plugin-first, decoupled Terraria dedicated server built on **.NET 10.0.15 LTS** directly over **OTAPI 3.3.15 (Terraria 1.4.6.1 / Protocol 329)** (with clean dual-target MSBuild support for **OTAPI 3.3.14 / Terraria 1.4.5.8** via `-p:BoulderTerrariaTarget=1.4.5.8`) — independently replacing TSAPI and TShock with clean-room `CompactTileStorage` (14 B/tile, 0 GC refs, `-40.8%` Small / `-46.0%` Large RAM reduction), formal plugin manifests, topological dependency resolution, collectible ALC hot-reload, Dual-Layer APIs (High-Level + explicit Low-Level), cross-plugin services, isolated SQLite WAL storage, O(1) spatial regions, packet firewall, microsecond `Avg/P50/P95/P99/Max` profiler + slow-handler watchdog, CLI diagnostics, and an embedded zero-dependency Web Admin UI.
 
-> **Validation Status:** Pure-Boulder OTAPI boot, world generation/load/save, TCP Terraria protocol handshake, `Boulder.IntegrationProbe` real-engine execution + live hot-reload, resilience isolation, and head-to-head benchmarks vs TShock 6.2.1 are verified. **Final `v0.5.0` sign-off awaits graphical vanilla Terraria client gameplay testing** (see [ENGINE_VALIDATION.md](ENGINE_VALIDATION.md)).
+> **Validation Status (`v0.5.0-rc2`):** Clean-room `CompactTileStorage` (`350.85 MB` Small / `575.05 MB` Large, within `0.8–2.2%` of TShock `ConstileationProvider`), `.NET 10.0.15 LTS` upgrade, Terraria `1.4.6.1` (`OTAPI 3.3.15` + x64 GNS fallback) live boot/save/handshake/plugin validation, 31/31 automated tests, and 5-repetition interleaved + Large-world head-to-head benchmarks are verified. **Final stable `v0.5.0` sign-off awaits manual graphical Steam Terraria `1.4.6.1` client gameplay testing** via the turnkey acceptance kit (`scripts/run-vanilla-1461-acceptance.ps1` + [VANILLA_CLIENT_ACCEPTANCE.md](VANILLA_CLIENT_ACCEPTANCE.md)).
 
 ---
 
-## v0.5.0 Engine Validation Reports & Documentation
+## v0.5.0-rc2 Engineering Reports & Documentation
 
+- [Tile Storage Root-Cause Analysis (`TILE_STORAGE_ANALYSIS.md`)](TILE_STORAGE_ANALYSIS.md)
+- [Clean-Room Compact Tile Storage Implementation (`TILE_STORAGE_IMPLEMENTATION.md`)](TILE_STORAGE_IMPLEMENTATION.md)
+- [Terraria 1.4.6.1 / OTAPI 3.3.15 Compatibility (`TERRARIA_1.4.6.1_COMPATIBILITY.md`)](TERRARIA_1.4.6.1_COMPATIBILITY.md)
+- [Vanilla 1.4.6.1 Client Acceptance Checklist & Kit (`VANILLA_CLIENT_ACCEPTANCE.md`)](VANILLA_CLIENT_ACCEPTANCE.md)
+- [5-Rep Interleaved & Large-World Benchmarks vs TShock 6.2.1 (`PERFORMANCE_COMPARISON.md`)](PERFORMANCE_COMPARISON.md)
+- [.NET 10.0.15 LTS Runtime Compatibility (`RUNTIME_COMPATIBILITY.md`)](RUNTIME_COMPATIBILITY.md)
 - [Engine Validation & Audit (`ENGINE_VALIDATION.md`)](ENGINE_VALIDATION.md)
-- [.NET 10 LTS Runtime Compatibility (`RUNTIME_COMPATIBILITY.md`)](RUNTIME_COMPATIBILITY.md)
 - [Plugin Integration, Hot-Reload & Resilience (`PLUGIN_INTEGRATION_TESTS.md`)](PLUGIN_INTEGRATION_TESTS.md)
-- [Real Head-to-Head Benchmarks vs TShock 6.2.1 (`PERFORMANCE_COMPARISON.md`)](PERFORMANCE_COMPARISON.md)
 - [Licenses & GPL-3.0 Legal Audit](docs/architecture/LICENSES.md)
 - [Compatibility Matrix](docs/architecture/COMPATIBILITY.md)
 - [Architecture Overview](docs/ARCHITECTURE.md)
@@ -28,8 +32,10 @@
 
 ## Why Boulder vs. TShock?
 
-| Capability | TShock / TSAPI | Boulder v0.4.0 |
+| Capability | TShock / TSAPI | Boulder v0.5.0-rc2 |
 | --- | --- | --- |
+| **Tile Memory Engine** | GPL-3.0 `ConstileationProvider` / `HeapTile` | **Clean-room MIT `CompactTileStorage` (14 B/tile contiguous struct array, 0 GC refs, lazy right-sized: `350.85 MB` Small / `575.05 MB` Large — `-40.8%` to `-46.0%` RAM vs vanilla OTAPI)** |
+| **Runtime & Terraria Support** | `.NET 9` (EOL), `1.4.5.8` only | **`.NET 10.0.15 LTS` (`net10.0`), dual-target `Terraria 1.4.6.1` (`OTAPI 3.3.15`, default) + `1.4.5.8` (`OTAPI 3.3.14`)** |
 | **Plugin Lifecycle & Manifests** | Raw DLL load, no dependency graph or conflict checks | **Formal lifecycle (`Discovered -> Validated -> DependenciesResolved -> Loaded -> Initialized -> Enabled -> Disabled -> Unloaded`), `plugin.json` v1.0 manifests, Kahn topological sort, cycle/conflict/API checks** |
 | **Plugin Hot-Reload** | Impossible (requires full server restart) | **Collectible `AssemblyLoadContext` hot-reload** with shadow-copied stream loading (zero Windows file locks) and automatic resource/service/timer cleanup |
 | **Dual-Layer API & Cross-Plugin Services** | Global statics, no service registry | **High-Level (`IWorld`, `INpc`, `IProjectile`, `IBoulderPlayer`, `IPluginStorage`, `IServiceRegistry`) + explicit opt-in Low-Level (`ILowLevelAccess`, inbound/outbound `PacketPipeline`)** |
@@ -43,7 +49,7 @@
 | **Password Security** | Legacy BCrypt/old hashes | **PBKDF2-SHA512** (120,000 iterations, cryptographic salt, constant-time compare) |
 | **Server-Side Characters (SSC)** | Fragile overwrites, no built-in versioning | **Atomic transactional snapshots** with rolling backup history & instant `/ssc rollback <user> <ver>` |
 | **Observability** | None built-in | **Microsecond 60 TPS & per-plugin/subsystem profiler** (`/tps`, `/profiler`) |
-| **Admin UI & API** | Legacy JSON REST only | **Zero-AspNetCore-dependency live Web Dashboard + Bearer REST API + real-time WebSocket console** (runs on pure `.NET 9`) |
+| **Admin UI & API** | Legacy JSON REST only | **Zero-AspNetCore-dependency live Web Dashboard + Bearer REST API + real-time WebSocket console** (runs on pure `.NET 10`) |
 | **Testability** | Coupled to `Terraria.Main` globals | **`Boulder.Protocol`, `Boulder.Sdk`, `Boulder.Storage`, `Boulder.Core`, `Boulder.Web` have ZERO OTAPI dependency** |
 
 ---
@@ -53,18 +59,22 @@
 ```text
 Boulder/
 ├── src/
-│   ├── Boulder.Protocol/       # Zero-alloc Terraria 1.4.5 binary reader/writer & PacketPipeline
+│   ├── Boulder.Protocol/       # Zero-alloc Terraria binary reader/writer & PacketPipeline
 │   ├── Boulder.Sdk/            # Clean, OTAPI-free Plugin SDK (DI, [Command], IEventBus, Models)
 │   ├── Boulder.Storage/        # 100% async SQLite WAL database & repositories (Accounts, Groups, Bans, Regions, SSC)
 │   ├── Boulder.Core/           # Hot-reload PluginManager, O(1) SpatialRegionIndex, RBAC, Firewall, 60 TPS Profiler
-│   ├── Boulder.Web/            # Embedded Kestrel Live Web Admin UI + REST API + WebSocket console
-│   ├── Boulder.Engine.Otapi/   # Direct OTAPI 3.3.14 runtime adapter (Zero TSAPI, Zero TShock)
-│   └── Boulder.Server/         # Executable server host (OTAPI mode + --headless / --self-check)
+│   ├── Boulder.Web/            # Embedded Live Web Admin UI + REST API + WebSocket console
+│   ├── Boulder.Engine.Otapi/   # Direct OTAPI 3.3.15/3.3.14 adapter + Clean-room CompactTileStorage (Zero TSAPI/TShock)
+│   ├── Boulder.Launcher/       # Smart .NET 10 LTS bootstrapper (4 MB stack size, user-local/bundled runtime detection)
+│   └── Boulder.Server/         # Executable server host (OTAPI mode + CLI + --headless / --self-check)
 ├── plugins/
 │   ├── Boulder.SamplePlugin/      # Reference hot-reloadable plugin
-│   └── Boulder.HappinessRemoval/  # Vanilla 1.4.5 NPC Happiness removal via dialogue-scoped WorldInfo + Lovestruck
+│   ├── Boulder.IntegrationProbe/  # Real-engine live verification & /probe tiletest plugin
+│   └── Boulder.HappinessRemoval/  # Vanilla NPC Happiness removal via dialogue-scoped WorldInfo + Lovestruck
+├── scripts/
+│   └── run-vanilla-1461-acceptance.ps1  # Turnkey isolated Terraria 1.4.6.1 vanilla client acceptance harness
 ├── tests/
-│   └── Boulder.Tests/             # xUnit suite (Protocol, RBAC, Regions, WAL SSC, ALC Hot-Reload, HappinessRemoval, Web API)
+│   └── Boulder.Tests/             # xUnit suite (31 tests: CompactTileStorage, Protocol, RBAC, Regions, WAL SSC, ALC Hot-Reload, Resilience)
 └── docs/
     ├── ARCHITECTURE.md            # Deep architectural overview
     └── PLUGIN_GUIDE.md            # Developer guide (DI, packets, config, scheduler, hot-reload)
@@ -75,17 +85,28 @@ Boulder/
 ## Quick Start
 
 ### Requirements
-- [.NET 10 LTS Runtime / SDK](https://dotnet.microsoft.com/download) (`net10.0`, supported through November 2028)
+- [.NET 10 LTS Runtime / SDK](https://dotnet.microsoft.com/download) (`net10.0`, tested on `.NET 10.0.15` / `SDK 10.0.404`, supported through November 2028)
 
-### Build & Test
+### Build & Test (Default: Terraria `1.4.6.1` / `OTAPI 3.3.15`)
 ```powershell
 dotnet build -c Release
-dotnet test
+dotnet test -c Release --no-build
 ```
 
-### Run Terraria 1.4.5 Dedicated Server (Direct OTAPI)
+### Build & Test for Terraria `1.4.5.8` (`OTAPI 3.3.14` / Environment A)
+```powershell
+dotnet build -c Release -p:BoulderTerrariaTarget=1.4.5.8
+dotnet test -c Release -p:BoulderTerrariaTarget=1.4.5.8 --no-build
+```
+
+### Run Terraria `1.4.6.1` Dedicated Server (Direct OTAPI + `CompactTileStorage`)
 ```powershell
 dotnet run --project src/Boulder.Server -c Release -- -world "C:\path\to\World.wld" -port 7777
+```
+
+### Run Turnkey Disposable Vanilla `1.4.6.1` Client Acceptance Kit
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\run-vanilla-1461-acceptance.ps1
 ```
 
 ### Run Headless Control-Plane Mode (Web Dashboard + Plugins + SQLite WAL without a `.wld` file)

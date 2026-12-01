@@ -1,3 +1,4 @@
+using Boulder.Engine.Otapi.TileStorage;
 using Boulder.Protocol;
 using Boulder.Sdk.Engine;
 using Microsoft.Xna.Framework;
@@ -30,6 +31,11 @@ public sealed class OtapiWorldAdapter : IWorld, ILowLevelAccess
         if (Main.tile is null || x < 0 || x >= Main.maxTilesX || y < 0 || y >= Main.maxTilesY)
         {
             return null;
+        }
+
+        if (Main.tile is CompactTileStorage compact)
+        {
+            return compact.ReadSnapshot(x, y);
         }
 
         ITile? t = Main.tile[x, y];
@@ -127,8 +133,8 @@ public sealed class OtapiWorldAdapter : IWorld, ILowLevelAccess
             : null;
 
     // ILowLevelAccess (explicit opt-in bridge to native OTAPI objects)
-    public string RuntimeEngine => "OTAPI 3.3.14";
-    public string ProtocolVersion => "1.4.5.8 (326)";
+    public string RuntimeEngine => $"OTAPI {typeof(Terraria.Program).Assembly.GetName().Version}";
+    public string ProtocolVersion => $"{Main.versionNumber} ({Main.curRelease})";
     public object? GetNativeGame() => Main.instance;
     public object? GetNativePlayer(int playerIndex) =>
         Main.player is not null && (uint)playerIndex < (uint)Main.player.Length ? Main.player[playerIndex] : null;
