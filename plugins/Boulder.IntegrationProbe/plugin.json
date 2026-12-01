@@ -1,0 +1,12 @@
+{
+  "id": "boulder.integration.probe",
+  "name": "Boulder Integration Probe",
+  "version": "0.5.0",
+  "author": "Boulder Engine Validation",
+  "description": "Validates real engine events, player/world access, allowed state mutation, Boulder logger, IPluginStorage persistence, and collectible ALC hot-reload.",
+  "entryAssembly": "Boulder.IntegrationProbe.dll",
+  "entryType": "Boulder.IntegrationProbe.IntegrationProbePlugin",
+  "apiVersion": "1.0",
+  "loadOrder": 200,
+  "dependencies": []
+}

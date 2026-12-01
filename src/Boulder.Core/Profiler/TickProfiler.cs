@@ -10,7 +10,7 @@ namespace Boulder.Core.Profiler;
 /// </summary>
 public sealed class TickProfiler
 {
-    private const int RingSize = 300; // 5 seconds at 60 TPS
+    private const int RingSize = 3600; // 60 seconds at 60 TPS
     private readonly double[] _tickDurationsMs = new double[RingSize];
     private readonly long[] _tickTimestamps = new long[RingSize];
     private readonly object _ringLock = new();
@@ -67,7 +67,9 @@ public sealed class TickProfiler
     public ServerMetricsSnapshot CreateSnapshot(int onlinePlayers, int maxPlayers, PacketTelemetrySnapshot packetTelemetry)
     {
         double avgMs = 0;
+        double p50Ms = 0;
         double p95Ms = 0;
+        double p99Ms = 0;
         double maxMs = 0;
         double tps = 60.0;
         long totalTicks;
@@ -92,8 +94,12 @@ public sealed class TickProfiler
 
                 avgMs = sum / _ringCount;
                 Array.Sort(sample);
+                int p50Idx = Math.Clamp((int)Math.Ceiling(_ringCount * 0.50) - 1, 0, _ringCount - 1);
                 int p95Idx = Math.Clamp((int)Math.Ceiling(_ringCount * 0.95) - 1, 0, _ringCount - 1);
+                int p99Idx = Math.Clamp((int)Math.Ceiling(_ringCount * 0.99) - 1, 0, _ringCount - 1);
+                p50Ms = sample[p50Idx];
                 p95Ms = sample[p95Idx];
+                p99Ms = sample[p99Idx];
 
                 if (_ringCount >= 2)
                 {
@@ -133,7 +139,9 @@ public sealed class TickProfiler
         return new ServerMetricsSnapshot(
             Math.Round(tps, 2),
             Math.Round(avgMs, 3),
+            Math.Round(p50Ms, 3),
             Math.Round(p95Ms, 3),
+            Math.Round(p99Ms, 3),
             Math.Round(maxMs, 3),
             totalTicks,
             onlinePlayers,

@@ -35,6 +35,8 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "official", "official", "{25
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Boulder.WelcomePlugin", "plugins\official\Boulder.WelcomePlugin\Boulder.WelcomePlugin.csproj", "{80A76AB9-A7C9-45BC-9178-4976EB6A8A1C}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Boulder.IntegrationProbe", "plugins\Boulder.IntegrationProbe\Boulder.IntegrationProbe.csproj", "{5AD65E59-83B7-4091-9CA9-F54F22A3738E}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -189,6 +191,18 @@ Global
 		{80A76AB9-A7C9-45BC-9178-4976EB6A8A1C}.Release|x64.Build.0 = Release|Any CPU
 		{80A76AB9-A7C9-45BC-9178-4976EB6A8A1C}.Release|x86.ActiveCfg = Release|Any CPU
 		{80A76AB9-A7C9-45BC-9178-4976EB6A8A1C}.Release|x86.Build.0 = Release|Any CPU
+		{5AD65E59-83B7-4091-9CA9-F54F22A3738E}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{5AD65E59-83B7-4091-9CA9-F54F22A3738E}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{5AD65E59-83B7-4091-9CA9-F54F22A3738E}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{5AD65E59-83B7-4091-9CA9-F54F22A3738E}.Debug|x64.Build.0 = Debug|Any CPU
+		{5AD65E59-83B7-4091-9CA9-F54F22A3738E}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{5AD65E59-83B7-4091-9CA9-F54F22A3738E}.Debug|x86.Build.0 = Debug|Any CPU
+		{5AD65E59-83B7-4091-9CA9-F54F22A3738E}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{5AD65E59-83B7-4091-9CA9-F54F22A3738E}.Release|Any CPU.Build.0 = Release|Any CPU
+		{5AD65E59-83B7-4091-9CA9-F54F22A3738E}.Release|x64.ActiveCfg = Release|Any CPU
+		{5AD65E59-83B7-4091-9CA9-F54F22A3738E}.Release|x64.Build.0 = Release|Any CPU
+		{5AD65E59-83B7-4091-9CA9-F54F22A3738E}.Release|x86.ActiveCfg = Release|Any CPU
+		{5AD65E59-83B7-4091-9CA9-F54F22A3738E}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -207,5 +221,6 @@ Global
 		{08E9AB22-6FE0-4F87-B819-76CAF864EB37} = {07D57EEB-2F50-60C4-C011-FE4FA775C9A8}
 		{25A0C304-0547-72AC-466B-D9F00817E096} = {07D57EEB-2F50-60C4-C011-FE4FA775C9A8}
 		{80A76AB9-A7C9-45BC-9178-4976EB6A8A1C} = {25A0C304-0547-72AC-466B-D9F00817E096}
+		{5AD65E59-83B7-4091-9CA9-F54F22A3738E} = {07D57EEB-2F50-60C4-C011-FE4FA775C9A8}
 	EndGlobalSection
 EndGlobal

@@ -24,8 +24,17 @@ public sealed class PacketPipeline
     private readonly long[] _droppedCounts = new long[256];
 
     private Action<string, double>? _timingSink;
+    private Action<string, Exception>? _errorSink;
+    private Action<string, double>? _slowHandlerSink;
+    private double _slowHandlerThresholdMs = 10.0;
 
     public void SetTimingSink(Action<string, double>? sink) => _timingSink = sink;
+    public void SetErrorSink(Action<string, Exception>? sink) => _errorSink = sink;
+    public void SetSlowHandlerSink(Action<string, double>? sink, double thresholdMs = 10.0)
+    {
+        _slowHandlerSink = sink;
+        _slowHandlerThresholdMs = Math.Max(0.1, thresholdMs);
+    }
 
     public void Register(IPacketMiddleware middleware)
     {
@@ -78,18 +87,32 @@ public sealed class PacketPipeline
         var context = new PacketContext(clientId, direction, rawPacketId, payload, Stopwatch.GetTimestamp());
         IPacketMiddleware[] chain = _middlewares;
         Action<string, double>? sink = _timingSink;
+        Action<string, Exception>? errSink = _errorSink;
+        Action<string, double>? slowSink = _slowHandlerSink;
+        double slowThreshold = _slowHandlerThresholdMs;
 
         for (int i = 0; i < chain.Length; i++)
         {
             IPacketMiddleware mw = chain[i];
-            long start = sink is not null ? Stopwatch.GetTimestamp() : 0;
+            long start = (sink is not null || slowSink is not null) ? Stopwatch.GetTimestamp() : 0;
 
-            mw.Handle(ref context);
+            try
+            {
+                mw.Handle(ref context);
+            }
+            catch (Exception ex)
+            {
+                errSink?.Invoke(mw.OwnerId, ex);
+            }
 
-            if (sink is not null)
+            if (start != 0)
             {
                 double elapsedMs = Stopwatch.GetElapsedTime(start).TotalMilliseconds;
-                sink(mw.OwnerId, elapsedMs);
+                sink?.Invoke(mw.OwnerId, elapsedMs);
+                if (slowSink is not null && elapsedMs >= slowThreshold)
+                {
+                    slowSink(mw.OwnerId, elapsedMs);
+                }
             }
 
             if (context.IsCancelled)

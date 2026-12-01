@@ -95,7 +95,7 @@ public sealed class BuiltInCommands
 
         ctx.Reply($"=== Boulder v{_server.Version} ({_server.EngineName}) ===", RgbaColor.Accent);
         ctx.ReplyInfo($"World: {w.Name} ({w.Width}x{w.Height}, {(w.IsHardmode ? "Hardmode" : "Pre-HM")}) | Players: {m.OnlinePlayers}/{m.MaxPlayers}");
-        ctx.ReplyInfo($"TPS: {m.CurrentTps:0.0} | Tick Avg/P95/Max: {m.AverageTickMs:0.00}/{m.P95TickMs:0.00}/{m.MaxTickMs:0.00} ms");
+        ctx.ReplyInfo($"TPS: {m.CurrentTps:0.0} | Tick Avg/P50/P95/P99/Max: {m.AverageTickMs:0.00}/{m.P50TickMs:0.00}/{m.P95TickMs:0.00}/{m.P99TickMs:0.00}/{m.MaxTickMs:0.00} ms");
         ctx.ReplyInfo($"Memory: {m.WorkingSetMb:0.0} MB (GC {m.GcHeapMb:0.0} MB) | Packets: {m.TotalInboundPackets} in / {m.TotalDroppedPackets} dropped");
         ctx.ReplyInfo($"Plugins: {nativeCount} native hot-reloadable | {legacyCount} bridged TShock 6.x");
     }
@@ -105,7 +105,7 @@ public sealed class BuiltInCommands
     {
         ServerMetricsSnapshot m = _server.GetMetricsSnapshot();
         RgbaColor color = m.CurrentTps >= 58 ? RgbaColor.Success : m.CurrentTps >= 45 ? RgbaColor.Warning : RgbaColor.Error;
-        ctx.Reply($"TPS: {m.CurrentTps:0.00}/60 | Avg: {m.AverageTickMs:0.00}ms | P95: {m.P95TickMs:0.00}ms | Max: {m.MaxTickMs:0.00}ms | Uptime: {m.Uptime:hh\\:mm\\:ss}", color);
+        ctx.Reply($"TPS: {m.CurrentTps:0.00}/60 | Avg: {m.AverageTickMs:0.00}ms | P50: {m.P50TickMs:0.00}ms | P95: {m.P95TickMs:0.00}ms | P99: {m.P99TickMs:0.00}ms | Max: {m.MaxTickMs:0.00}ms | Uptime: {m.Uptime:hh\\:mm\\:ss}", color);
     }
 
     [Command("profiler", Aliases = new[] { "prof" }, Permission = "boulder.admin.profiler", Description = "Inspects per-plugin and subsystem execution times.", Usage = "/profiler [reset]")]

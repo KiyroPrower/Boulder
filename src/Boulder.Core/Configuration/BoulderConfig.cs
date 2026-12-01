@@ -39,7 +39,8 @@ public sealed class BoulderConfig
         public string PluginsDirectory { get; set; } = "plugins";
         public string DatabasePath { get; set; } = "data/boulder.db";
         public string CommandPrefix { get; set; } = "/";
-        public string Motd { get; set; } = "Welcome to Boulder v0.1.0 — Next-Gen Terraria Server!";
+        public string Motd { get; set; } = "Welcome to Boulder v0.5.0 — Next-Gen Terraria Server!";
+        public double SlowHandlerWarningMs { get; set; } = 10.0;
     }
 
     public sealed class SecuritySettings
@@ -86,6 +87,7 @@ public sealed class BoulderConfig
     {
         Server.Port = Math.Clamp(Server.Port, 1, 65535);
         Server.MaxPlayers = Math.Clamp(Server.MaxPlayers, 1, 255);
+        Server.SlowHandlerWarningMs = Math.Clamp(Server.SlowHandlerWarningMs, 0.5, 5000.0);
         Security.MinPasswordLength = Math.Clamp(Security.MinPasswordLength, 4, 128);
         Firewall.MaxPacketsPerSecond = Math.Clamp(Firewall.MaxPacketsPerSecond, 30, 5000);
         Firewall.MaxTileEditsPerSecond = Math.Clamp(Firewall.MaxTileEditsPerSecond, 5, 500);
@@ -122,7 +124,25 @@ public sealed class BoulderConfig
         }
 
         string json = File.ReadAllText(fullPath);
-        var loaded = JsonSerializer.Deserialize<BoulderConfig>(json, JsonOptions) ?? new BoulderConfig();
+        BoulderConfig? loaded;
+        try
+        {
+            loaded = JsonSerializer.Deserialize<BoulderConfig>(json, JsonOptions);
+        }
+        catch (JsonException ex)
+        {
+            string lineInfo = ex.LineNumber.HasValue
+                ? $" (line {ex.LineNumber.Value + 1}, byte {ex.BytePositionInLine ?? 0})"
+                : string.Empty;
+            throw new InvalidDataException(
+                $"Invalid JSON in configuration file '{fullPath}'{lineInfo}: {ex.Message}", ex);
+        }
+
+        if (loaded is null)
+        {
+            throw new InvalidDataException($"Configuration file '{fullPath}' deserialized to null. Verify JSON structure.");
+        }
+
         bool hadToken = !string.IsNullOrWhiteSpace(loaded.WebAdmin.ApiToken);
         loaded.Normalize();
         if (!hadToken)
@@ -131,6 +151,22 @@ public sealed class BoulderConfig
         }
 
         return loaded;
+    }
+
+    public static bool TryLoad(string filePath, out BoulderConfig? config, out string? error)
+    {
+        try
+        {
+            config = LoadOrCreate(filePath);
+            error = null;
+            return true;
+        }
+        catch (Exception ex)
+        {
+            config = null;
+            error = ex.Message;
+            return false;
+        }
     }
 
     public void Save(string filePath)

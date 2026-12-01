@@ -10,7 +10,9 @@ public sealed record SubsystemTiming(
 public sealed record ServerMetricsSnapshot(
     double CurrentTps,
     double AverageTickMs,
+    double P50TickMs,
     double P95TickMs,
+    double P99TickMs,
     double MaxTickMs,
     long TotalTicks,
     int OnlinePlayers,

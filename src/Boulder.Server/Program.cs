@@ -29,7 +29,7 @@ public static class Program
 {
     public static async Task<int> Main(string[] args)
     {
-        try { Console.Title = "Boulder v0.4.1 — Next-Gen Terraria 1.4.5 Server"; } catch { }
+        try { Console.Title = "Boulder v0.5.0 — Next-Gen Terraria 1.4.5.8 Server (.NET 10 LTS)"; } catch { }
 
         string configPath = GetArgValue(args, "--config") ?? Path.Combine(AppContext.BaseDirectory, "boulder.json");
 
@@ -49,7 +49,18 @@ public static class Program
         bool selfCheck = args.Any(a => a.Equals("--self-check", StringComparison.OrdinalIgnoreCase));
         bool forceMigrate = args.Any(a => a.Equals("--migrate-tshock", StringComparison.OrdinalIgnoreCase));
 
-        BoulderConfig config = BoulderConfig.LoadOrCreate(configPath);
+        BoulderConfig config;
+        try
+        {
+            config = BoulderConfig.LoadOrCreate(configPath);
+        }
+        catch (Exception ex)
+        {
+            Console.Error.WriteLine($"[FATAL] Failed to load configuration '{configPath}': {ex.Message}");
+            Console.Error.WriteLine("        Fix the JSON syntax error or run 'Boulder.exe config validate' for diagnostics.");
+            return 2;
+        }
+
         var consoleHub = new LiveConsoleHub();
 
         using ILoggerFactory loggerFactory = LoggerFactory.Create(builder =>
@@ -69,7 +80,15 @@ public static class Program
             ? config.Server.DatabasePath
             : Path.Combine(AppContext.BaseDirectory, config.Server.DatabasePath);
         await using var db = new BoulderDatabase(dbPath);
-        await db.InitializeSchemaAsync().ConfigureAwait(false);
+        try
+        {
+            await db.InitializeSchemaAsync().ConfigureAwait(false);
+        }
+        catch (Exception ex)
+        {
+            logger.LogCritical(ex, "Database initialization failed for '{DbPath}'. Verify disk permissions and SQLite file integrity.", dbPath);
+            return 3;
+        }
 
         var accountsRepo = new AccountRepository(db);
         var groupsRepo = new GroupRepository(db);
@@ -104,8 +123,15 @@ public static class Program
         var profiler = new TickProfiler();
         var packets = new PacketPipeline();
         packets.SetTimingSink(profiler.RecordSubsystem);
+        ILogger packetLogger = loggerFactory.CreateLogger("Boulder.PacketPipeline");
+        packets.SetErrorSink((owner, ex) =>
+            packetLogger.LogError(ex, "Isolated exception in packet middleware owned by '{OwnerId}'.", owner));
+        packets.SetSlowHandlerSink((owner, ms) =>
+            packetLogger.LogWarning("Slow packet middleware '{OwnerId}' took {ElapsedMs:0.00}ms (budget: {BudgetMs:0.0}ms).",
+                owner, ms, config.Server.SlowHandlerWarningMs),
+            config.Server.SlowHandlerWarningMs);
 
-        var eventBus = new EventBus(profiler, loggerFactory.CreateLogger<EventBus>());
+        var eventBus = new EventBus(profiler, loggerFactory.CreateLogger<EventBus>(), config.Server.SlowHandlerWarningMs);
         var sscService = new SscService(sscRepo, () => config.Ssc, loggerFactory.CreateLogger<SscService>());
 
         OtapiServerEngine? engine = null;
@@ -190,6 +216,12 @@ public static class Program
             profiler,
             sscService);
         commandRegistry.RegisterModule("boulder.core", builtInCommands);
+
+        // Ensure OTAPI SavePath & embedded-resource resolver are ready BEFORE any native plugin OnEnableAsync runs
+        if (!headless && !selfCheck)
+        {
+            engine.PrepareEnvironment(StripBoulderArgs(args));
+        }
 
         // 4. Load all hot-reloadable plugins from plugins/
         int pluginCount = await pluginManager.LoadAllFromDirectoryAsync().ConfigureAwait(false);
@@ -291,10 +323,10 @@ public static class Program
     private static void PrintBanner(ILogger logger, BoulderConfig config, bool headless)
     {
         logger.LogInformation("=================================================================");
-        logger.LogInformation("  BOULDER v0.4.1 — Your Server. Your Rules. Your Ecosystem.");
+        logger.LogInformation("  BOULDER v0.5.0 (.NET 10 LTS) — Your Server. Your Rules.");
         logger.LogInformation("  Collectible ALC Hot-Reload | Async SQLite WAL | Packet Firewall");
         logger.LogInformation("  Mode: {Mode} | Legacy Bridge: {Bridge} | WebAdmin: {Web}",
-            headless ? "Headless Control Plane" : "Direct OTAPI 3.3.14 Dedicated Server",
+            headless ? "Headless Control Plane" : "Direct OTAPI 3.3.14 Dedicated Server (1.4.5.8)",
             config.Compat.EnableTShockPluginBridge ? "ON (ServerPlugins)" : "OFF",
             config.WebAdmin.Enabled ? $"http://{config.WebAdmin.BindHost}:{config.WebAdmin.Port}" : "Disabled");
         logger.LogInformation("=================================================================");

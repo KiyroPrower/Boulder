@@ -1,5 +1,7 @@
 using System.Collections.Concurrent;
 using System.Diagnostics;
+using System.Reflection;
+using System.Runtime.Loader;
 using Boulder.Core.Configuration;
 using Boulder.Core.Console;
 using Boulder.Core.Firewall;
@@ -60,9 +62,11 @@ public sealed class OtapiServerEngine : IBoulderServer, IDisposable
 
     private long _tickNumber;
     private long _lastTickTimestamp;
+    private bool _inDoUpdate;
     private bool _hooksInstalled;
     private bool _isRunning;
     private bool _headlessMode;
+    private static int _embeddedResolverInstalled;
 
     public OtapiServerEngine(
         BoulderConfig config,
@@ -97,14 +101,14 @@ public sealed class OtapiServerEngine : IBoulderServer, IDisposable
         _worldAdapter = new OtapiWorldAdapter(RunOnMainThread);
     }
 
-    public string Version => "0.4.1";
+    public string Version => "0.5.0";
     public IWorld World => _worldAdapter;
     public ILowLevelAccess LowLevel => _worldAdapter;
     public string EngineName => _headlessMode
         ? "Boulder Control Plane (Headless)"
         : _compatBridge.IsActive
-            ? "OTAPI 3.3.14 + TShock 6.x Compat Bridge"
-            : "OTAPI 3.3.14 (Terraria 1.4.5.x)";
+            ? "OTAPI 3.3.14 + TShock 6.x Compat Bridge (.NET 10)"
+            : "OTAPI 3.3.14 (Terraria 1.4.5.8 / .NET 10)";
     public bool IsRunning => _isRunning;
     public int MaxPlayers => _config.Server.MaxPlayers;
     public bool HasLegacyBridge => _compatBridge.IsActive;
@@ -239,9 +243,9 @@ public sealed class OtapiServerEngine : IBoulderServer, IDisposable
 
     public WorldSummary GetWorldSummary()
     {
-        if (_headlessMode)
+        if (_headlessMode || !_isRunning)
         {
-            return new WorldSummary("HeadlessControlPlane", 0, 0, false, true, 0, 0, 0);
+            return new WorldSummary(_headlessMode ? "HeadlessControlPlane" : "Initializing", 0, 0, false, true, 0, 0, 0);
         }
 
         return new WorldSummary(
@@ -300,7 +304,8 @@ public sealed class OtapiServerEngine : IBoulderServer, IDisposable
                 p.Kick(reason);
             }
 
-            WorldFile.SaveWorld();
+            // DedServ() performs the single authoritative exit save when Netplay.SaveOnServerExit is true.
+            Netplay.SaveOnServerExit = true;
             Netplay.Disconnect = true;
         });
     }
@@ -320,13 +325,17 @@ public sealed class OtapiServerEngine : IBoulderServer, IDisposable
         _headlessMode = false;
         string[] mergedArgs = BuildLaunchArgs(cliArgs);
 
+        // Ensure OTAPI embedded resources (Ionic.Zip.CF.dll, etc.) and Terraria.Program.SavePath are
+        // initialized BEFORE touching Terraria.Main or installing any hooks — required in pure Boulder mode.
+        EnsureOtapiEnvironment(mergedArgs);
+
         // Attach TShock 6.x Legacy Plugin Compatibility Bridge first (if enabled) so TSAPI loads ServerPlugins/
         bool bridged = _compatBridge.TryAttachBeforeLaunch(mergedArgs);
 
         InstallOtapiHooks();
         _isRunning = true;
 
-        _logger.LogInformation("Launching Terraria 1.4.5.x dedicated server via Boulder OTAPI engine (port={Port}, maxPlayers={Max}, legacyBridge={Bridge})...",
+        _logger.LogInformation("Launching Terraria 1.4.5.8 dedicated server via Boulder OTAPI engine (port={Port}, maxPlayers={Max}, legacyBridge={Bridge})...",
             _config.Server.Port, _config.Server.MaxPlayers, bridged);
 
         try
@@ -339,6 +348,90 @@ public sealed class OtapiServerEngine : IBoulderServer, IDisposable
             UninstallOtapiHooks();
             _compatBridge.DeInitialize();
         }
+    }
+
+    public void PrepareEnvironment(string[] launchArgs) => EnsureOtapiEnvironment(launchArgs);
+
+    private void EnsureOtapiEnvironment(string[] launchArgs)
+    {
+        InstallOtapiEmbeddedResourceResolver();
+
+        if (string.IsNullOrWhiteSpace(Terraria.Program.SavePath))
+        {
+            string? explicitSaveDir = null;
+            for (int i = 0; i < launchArgs.Length - 1; i++)
+            {
+                if (launchArgs[i].Equals("-savedirectory", StringComparison.OrdinalIgnoreCase))
+                {
+                    explicitSaveDir = launchArgs[i + 1];
+                    break;
+                }
+            }
+
+            string resolvedSavePath;
+            if (!string.IsNullOrWhiteSpace(explicitSaveDir))
+            {
+                resolvedSavePath = explicitSaveDir;
+            }
+            else
+            {
+                try
+                {
+                    resolvedSavePath = ReLogic.OS.Platform.Get<ReLogic.OS.IPathService>().GetStoragePath("Terraria");
+                }
+                catch
+                {
+                    resolvedSavePath = Path.Combine(
+                        Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments),
+                        "My Games",
+                        "Terraria");
+                }
+            }
+
+            Directory.CreateDirectory(resolvedSavePath);
+            Terraria.Program.SavePath = resolvedSavePath;
+            _logger.LogDebug("Initialized Terraria.Program.SavePath = '{SavePath}'.", resolvedSavePath);
+        }
+    }
+
+    private static void InstallOtapiEmbeddedResourceResolver()
+    {
+        if (Interlocked.Exchange(ref _embeddedResolverInstalled, 1) != 0)
+        {
+            return;
+        }
+
+        Assembly otapiAsm = typeof(Terraria.Program).Assembly;
+        Assembly? ResolveEmbedded(string? simpleName)
+        {
+            if (string.IsNullOrWhiteSpace(simpleName))
+            {
+                return null;
+            }
+
+            Assembly? alreadyLoaded = AppDomain.CurrentDomain
+                .GetAssemblies()
+                .FirstOrDefault(a => string.Equals(a.GetName().Name, simpleName, StringComparison.OrdinalIgnoreCase));
+            if (alreadyLoaded is not null)
+            {
+                return alreadyLoaded;
+            }
+
+            string dll = simpleName + ".dll";
+            string? resourceName = Array.Find(
+                otapiAsm.GetManifestResourceNames(),
+                n => n.EndsWith(dll, StringComparison.OrdinalIgnoreCase));
+            if (resourceName is null)
+            {
+                return null;
+            }
+
+            using Stream? stream = otapiAsm.GetManifestResourceStream(resourceName);
+            return stream is null ? null : AssemblyLoadContext.Default.LoadFromStream(stream);
+        }
+
+        AssemblyLoadContext.Default.Resolving += (_, name) => ResolveEmbedded(name.Name);
+        AppDomain.CurrentDomain.AssemblyResolve += (_, args) => ResolveEmbedded(new AssemblyName(args.Name).Name);
     }
 
     private void InstallOtapiHooks()
@@ -361,12 +454,13 @@ public sealed class OtapiServerEngine : IBoulderServer, IDisposable
 
         ApplyGameplayTweaks();
 
-        // 2. Direct OTAPI.Runtime detour hooks for 60 TPS tick, player greet/disconnect, and chat
+        // 2. Direct OTAPI.Runtime detour hooks for 60 TPS tick, player greet/disconnect, chat, and large-stack WorldGen
         On.Terraria.Main.DoUpdate += OnTerrariaDoUpdate;
-        Main.OnTickForThirdPartySoftwareOnly += DrainMainThreadQueue;
+        Main.OnTickForThirdPartySoftwareOnly += OnThirdPartyTick;
         On.Terraria.NetMessage.greetPlayer += OnTerrariaGreetPlayer;
         On.Terraria.RemoteClient.Reset += OnTerrariaRemoteClientReset;
         On.Terraria.Chat.ChatCommandProcessor.ProcessIncomingMessage += OnTerrariaIncomingChat;
+        On.Terraria.WorldGen.serverLoadWorld += OnTerrariaServerLoadWorld;
 
         _hooksInstalled = true;
         _logger.LogInformation("Direct OTAPI 3.3.14 hooks installed (zero TSAPI/TShock layer).");
@@ -390,12 +484,66 @@ public sealed class OtapiServerEngine : IBoulderServer, IDisposable
         Hooks.WorldGen.Meteor -= OnOtapiMeteor;
 
         On.Terraria.Main.DoUpdate -= OnTerrariaDoUpdate;
-        Main.OnTickForThirdPartySoftwareOnly -= DrainMainThreadQueue;
+        Main.OnTickForThirdPartySoftwareOnly -= OnThirdPartyTick;
         On.Terraria.NetMessage.greetPlayer -= OnTerrariaGreetPlayer;
         On.Terraria.RemoteClient.Reset -= OnTerrariaRemoteClientReset;
         On.Terraria.Chat.ChatCommandProcessor.ProcessIncomingMessage -= OnTerrariaIncomingChat;
+        On.Terraria.WorldGen.serverLoadWorld -= OnTerrariaServerLoadWorld;
 
         _hooksInstalled = false;
+    }
+
+    /// <summary>
+    /// Runs Terraria's WorldGen/WorldLoad callback on a dedicated 16 MB stack thread instead of the
+    /// default 1 MB .NET ThreadPool stack, preventing StackOverflowException during deep recursive
+    /// OTAPI-wrapped WorldGen.nextCount flood fills.
+    /// </summary>
+    private static Task OnTerrariaServerLoadWorld(On.Terraria.WorldGen.orig_serverLoadWorld orig)
+    {
+        var tcs = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var thread = new Thread(() =>
+        {
+            try
+            {
+                WorldGen.serverLoadWorldCallBack();
+                tcs.TrySetResult();
+            }
+            catch (Exception ex)
+            {
+                tcs.TrySetException(ex);
+            }
+        }, maxStackSize: 16 * 1024 * 1024)
+        {
+            Name = "Boulder.WorldGenLoad",
+            IsBackground = true
+        };
+        thread.Start();
+        return tcs.Task;
+    }
+
+    private void OnThirdPartyTick()
+    {
+        // When active players are connected, Main.DoUpdate invokes OnTickForThirdPartySoftwareOnly
+        // internally — skip duplicating work when already inside OnTerrariaDoUpdate.
+        if (_inDoUpdate)
+        {
+            return;
+        }
+
+        long tickStart = Stopwatch.GetTimestamp();
+        double deltaMs = _lastTickTimestamp == 0
+            ? 16.667
+            : Stopwatch.GetElapsedTime(_lastTickTimestamp, tickStart).TotalMilliseconds;
+        _lastTickTimestamp = tickStart;
+
+        DrainMainThreadQueue();
+        SanitizeWeatherState();
+
+        _tickNumber++;
+        _events.Publish(new ServerTickEvent(_tickNumber, deltaMs));
+
+        double tickDurationMs = Stopwatch.GetElapsedTime(tickStart).TotalMilliseconds;
+        _profiler.RecordTick(tickDurationMs);
     }
 
     private void DrainMainThreadQueue()
@@ -415,36 +563,44 @@ public sealed class OtapiServerEngine : IBoulderServer, IDisposable
 
     private void OnTerrariaDoUpdate(On.Terraria.Main.orig_DoUpdate orig, Main self, ref GameTime gameTime)
     {
+        _inDoUpdate = true;
         long tickStart = Stopwatch.GetTimestamp();
-        double deltaMs = _lastTickTimestamp == 0
-            ? 16.667
-            : Stopwatch.GetElapsedTime(_lastTickTimestamp, tickStart).TotalMilliseconds;
-        _lastTickTimestamp = tickStart;
-
-        DrainMainThreadQueue();
-        SanitizeWeatherState();
-
-        orig(self, ref gameTime);
-
-        _tickNumber++;
-        _events.Publish(new ServerTickEvent(_tickNumber, deltaMs));
-
-        // Periodic async SSC auto-save off the main thread
-        int autoSaveTicks = Math.Max(1800, _config.Ssc.AutoSaveIntervalSeconds * 60);
-        if (_ssc.IsEnabled && _tickNumber % autoSaveTicks == 0)
+        try
         {
-            string worldName = Main.worldName ?? string.Empty;
-            foreach (IBoulderPlayer player in OnlinePlayers)
+            double deltaMs = _lastTickTimestamp == 0
+                ? 16.667
+                : Stopwatch.GetElapsedTime(_lastTickTimestamp, tickStart).TotalMilliseconds;
+            _lastTickTimestamp = tickStart;
+
+            DrainMainThreadQueue();
+            SanitizeWeatherState();
+
+            orig(self, ref gameTime);
+
+            _tickNumber++;
+            _events.Publish(new ServerTickEvent(_tickNumber, deltaMs));
+
+            // Periodic async SSC auto-save off the main thread
+            int autoSaveTicks = Math.Max(1800, _config.Ssc.AutoSaveIntervalSeconds * 60);
+            if (_ssc.IsEnabled && _tickNumber % autoSaveTicks == 0)
             {
-                if (player.IsAuthenticated)
+                string worldName = Main.worldName ?? string.Empty;
+                foreach (IBoulderPlayer player in OnlinePlayers)
                 {
-                    _ = SavePlayerSscBackgroundAsync(player, worldName);
+                    if (player.IsAuthenticated)
+                    {
+                        _ = SavePlayerSscBackgroundAsync(player, worldName);
+                    }
                 }
             }
-        }
 
-        double tickDurationMs = Stopwatch.GetElapsedTime(tickStart).TotalMilliseconds;
-        _profiler.RecordTick(tickDurationMs);
+            double tickDurationMs = Stopwatch.GetElapsedTime(tickStart).TotalMilliseconds;
+            _profiler.RecordTick(tickDurationMs);
+        }
+        finally
+        {
+            _inDoUpdate = false;
+        }
     }
 
     private void OnOtapiGetData(object? sender, Hooks.MessageBuffer.GetDataEventArgs args)
@@ -486,9 +642,9 @@ public sealed class OtapiServerEngine : IBoulderServer, IDisposable
             OtapiPlayerAdapter? player = (uint)clientId < (uint)_players.Length ? _players[clientId] : null;
             if (player is not null)
             {
-                if (!_compatBridge.IsActive)
+                if (!_compatBridge.IsActive && _config.Security.RequireLoginToBuild)
                 {
-                    if (_config.Security.RequireLoginToBuild && !player.IsAuthenticated)
+                    if (!player.IsAuthenticated)
                     {
                         args.Result = HookResult.Cancel;
                         NetMessage.SendTileSquare(clientId, tileEdit.TileX, tileEdit.TileY, 1);
@@ -623,6 +779,7 @@ public sealed class OtapiServerEngine : IBoulderServer, IDisposable
                 string cmdText = text[prefix.Length..];
                 if (ShouldHandleInBoulder(cmdText))
                 {
+                    message?.Consume();
                     _ = DispatchPlayerCommandAsync(player, cmdText);
                     return;
                 }
@@ -636,13 +793,13 @@ public sealed class OtapiServerEngine : IBoulderServer, IDisposable
             _events.Publish(chatEvt);
             if (chatEvt.IsCancelled)
             {
+                message?.Consume();
                 return;
             }
 
-            if (!string.Equals(chatEvt.Message, text, StringComparison.Ordinal))
+            if (message is not null && !string.Equals(chatEvt.Message, text, StringComparison.Ordinal))
             {
-                Broadcast($"<{player.Name}> {chatEvt.Message}");
-                return;
+                message.Text = chatEvt.Message;
             }
         }
 

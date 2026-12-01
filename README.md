@@ -2,14 +2,20 @@
 
 > **Boulder — Your Server. Your Rules. Your Ecosystem.**
 
-**Boulder v0.4.0** is a plugin-first, decoupled, high-performance Terraria dedicated server built in **.NET 9** directly over **OTAPI 3.3.14 (Terraria 1.4.5.8 / Protocol 326)** — independently replacing TSAPI and TShock with formal plugin manifests, topological dependency resolution, collectible ALC hot-reload, Dual-Layer APIs (High-Level + explicit Low-Level), cross-plugin services, isolated SQLite WAL storage, O(1) spatial regions, packet firewall, 60 TPS profiler, CLI diagnostics, and an embedded zero-dependency Web Admin UI.
+**Boulder v0.5.0-rc1** is a plugin-first, decoupled Terraria dedicated server built on **.NET 10 LTS** directly over **OTAPI 3.3.14 (Terraria 1.4.5.8 / Protocol 326)** — independently replacing TSAPI and TShock with formal plugin manifests, topological dependency resolution, collectible ALC hot-reload, Dual-Layer APIs (High-Level + explicit Low-Level), cross-plugin services, isolated SQLite WAL storage, O(1) spatial regions, packet firewall, microsecond `Avg/P50/P95/P99/Max` profiler + slow-handler watchdog, CLI diagnostics, and an embedded zero-dependency Web Admin UI.
+
+> **Validation Status:** Pure-Boulder OTAPI boot, world generation/load/save, TCP Terraria protocol handshake, `Boulder.IntegrationProbe` real-engine execution + live hot-reload, resilience isolation, and head-to-head benchmarks vs TShock 6.2.1 are verified. **Final `v0.5.0` sign-off awaits graphical vanilla Terraria client gameplay testing** (see [ENGINE_VALIDATION.md](ENGINE_VALIDATION.md)).
 
 ---
 
-## Documentation & ADRs
+## v0.5.0 Engine Validation Reports & Documentation
 
+- [Engine Validation & Audit (`ENGINE_VALIDATION.md`)](ENGINE_VALIDATION.md)
+- [.NET 10 LTS Runtime Compatibility (`RUNTIME_COMPATIBILITY.md`)](RUNTIME_COMPATIBILITY.md)
+- [Plugin Integration, Hot-Reload & Resilience (`PLUGIN_INTEGRATION_TESTS.md`)](PLUGIN_INTEGRATION_TESTS.md)
+- [Real Head-to-Head Benchmarks vs TShock 6.2.1 (`PERFORMANCE_COMPARISON.md`)](PERFORMANCE_COMPARISON.md)
+- [Licenses & GPL-3.0 Legal Audit](docs/architecture/LICENSES.md)
 - [Compatibility Matrix](docs/architecture/COMPATIBILITY.md)
-- [Licenses & Clean-Room Audit](docs/architecture/LICENSES.md)
 - [Architecture Overview](docs/ARCHITECTURE.md)
 - [ADR-001: Engine-Decoupled Core + OTAPI](docs/architecture/ADRs/ADR-001-otapi-engine-abstraction.md)
 - [ADR-002: Plugin-First, Manifest Lifecycle & Collectible ALC](docs/architecture/ADRs/ADR-002-plugin-first-and-collectible-alc.md)
@@ -69,7 +75,7 @@ Boulder/
 ## Quick Start
 
 ### Requirements
-- [.NET 9 Runtime / SDK](https://dotnet.microsoft.com/download) (or .NET 10 SDK to build/test)
+- [.NET 10 LTS Runtime / SDK](https://dotnet.microsoft.com/download) (`net10.0`, supported through November 2028)
 
 ### Build & Test
 ```powershell

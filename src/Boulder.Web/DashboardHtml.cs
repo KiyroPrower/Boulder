@@ -172,7 +172,7 @@ internal static class DashboardHtml
       ]);
       const m = mData.metrics, w = mData.world;
       document.getElementById('mTps').textContent = m.currentTps.toFixed(1) + ' TPS';
-      document.getElementById('mTick').textContent = `avg ${m.averageTickMs.toFixed(2)}ms / p95 ${m.p95TickMs.toFixed(2)}ms / max ${m.maxTickMs.toFixed(2)}ms`;
+      document.getElementById('mTick').textContent = `avg ${m.averageTickMs.toFixed(2)}ms / p50 ${m.p50TickMs.toFixed(2)}ms / p95 ${m.p95TickMs.toFixed(2)}ms / p99 ${m.p99TickMs.toFixed(2)}ms / max ${m.maxTickMs.toFixed(2)}ms`;
       document.getElementById('mPlayers').textContent = `${m.onlinePlayers} / ${m.maxPlayers}`;
       document.getElementById('mWorld').textContent = `World: ${w.name} (${w.width}x${w.height})`;
       document.getElementById('mMem').textContent = `${m.workingSetMb.toFixed(1)} MB`;

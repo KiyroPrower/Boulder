@@ -14,6 +14,10 @@ public sealed class EventBus : IEventBus
     private readonly TickProfiler _profiler;
     private readonly ILogger<EventBus> _logger;
     private readonly ConcurrentDictionary<Type, SubscriptionList> _channels = new();
+    private readonly ConcurrentDictionary<string, long> _lastSlowWarningTicks = new(StringComparer.OrdinalIgnoreCase);
+    private double _slowHandlerThresholdMs = 10.0;
+    private long _slowHandlerWarnings;
+    private long _isolatedExceptions;
 
     private sealed class Subscription
     {
@@ -28,10 +32,45 @@ public sealed class EventBus : IEventBus
         public volatile Subscription[] Snapshot = Array.Empty<Subscription>();
     }
 
-    public EventBus(TickProfiler profiler, ILogger<EventBus> logger)
+    public EventBus(TickProfiler profiler, ILogger<EventBus> logger, double slowHandlerThresholdMs = 10.0)
     {
         _profiler = profiler;
         _logger = logger;
+        _slowHandlerThresholdMs = Math.Max(0.1, slowHandlerThresholdMs);
+    }
+
+    public double SlowHandlerThresholdMs
+    {
+        get => _slowHandlerThresholdMs;
+        set => _slowHandlerThresholdMs = Math.Max(0.1, value);
+    }
+
+    public long SlowHandlerWarnings => Volatile.Read(ref _slowHandlerWarnings);
+    public long IsolatedExceptions => Volatile.Read(ref _isolatedExceptions);
+
+    public int GetSubscriptionCount<TEvent>(string? ownerId = null) where TEvent : BoulderEvent
+    {
+        if (!_channels.TryGetValue(typeof(TEvent), out SubscriptionList? list))
+        {
+            return 0;
+        }
+
+        Subscription[] snap = list.Snapshot;
+        if (string.IsNullOrWhiteSpace(ownerId))
+        {
+            return snap.Length;
+        }
+
+        int count = 0;
+        for (int i = 0; i < snap.Length; i++)
+        {
+            if (string.Equals(snap[i].OwnerId, ownerId, StringComparison.OrdinalIgnoreCase))
+            {
+                count++;
+            }
+        }
+
+        return count;
     }
 
     public void Subscribe<TEvent>(string ownerId, Action<TEvent> handler, EventPriority priority = EventPriority.Normal)
@@ -103,12 +142,27 @@ public sealed class EventBus : IEventBus
             }
             catch (Exception ex)
             {
+                Interlocked.Increment(ref _isolatedExceptions);
                 _logger.LogError(ex, "Unhandled exception in event handler for {EventType} owned by '{OwnerId}'.", typeof(TEvent).Name, sub.OwnerId);
             }
             finally
             {
                 double elapsedMs = Stopwatch.GetElapsedTime(start).TotalMilliseconds;
                 _profiler.RecordSubsystem($"event:{sub.OwnerId}", elapsedMs);
+                if (elapsedMs >= _slowHandlerThresholdMs)
+                {
+                    Interlocked.Increment(ref _slowHandlerWarnings);
+                    long now = Stopwatch.GetTimestamp();
+                    string key = $"{sub.OwnerId}:{typeof(TEvent).Name}";
+                    long prev = _lastSlowWarningTicks.GetOrAdd(key, 0);
+                    if (prev == 0 || Stopwatch.GetElapsedTime(prev, now).TotalSeconds >= 5.0)
+                    {
+                        _lastSlowWarningTicks[key] = now;
+                        _logger.LogWarning(
+                            "Slow plugin handler detected: '{OwnerId}' took {ElapsedMs:0.00}ms handling {EventType} (budget: {BudgetMs:0.0}ms).",
+                            sub.OwnerId, elapsedMs, typeof(TEvent).Name, _slowHandlerThresholdMs);
+                    }
+                }
             }
         }
     }

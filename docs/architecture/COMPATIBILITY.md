@@ -4,14 +4,14 @@ Compatibility with official Terraria versions is an explicit engineering contrac
 
 | Component | Verified Version | Notes |
 | --- | --- | --- |
-| **Boulder Platform** | `0.4.0` | Modular decoupled runtime (`Boulder.Sdk` API `1.0`) |
-| **Terraria Protocol** | `v1.4.5.8` (Protocol `326`) | Verified with vanilla dedicated server load (`Jarona.wld`, 8400×2400 Hardmode) |
-| **OTAPI** | `OTAPI.Upcoming 3.3.14` (`+ca9c239`) | `ModFramework 1.1.15`, `MonoMod.RuntimeDetour 25.2.3` |
-| **Server Target Framework** | `.NET 9.0` (`Microsoft.NETCore.App 9.0`) | Required because `MonoMod.RuntimeDetour 25.2.3` explicitly targets `.NET 9.0` (blocks `.NET 10.0` at runtime) |
-| **Launcher Target Framework** | `.NET 8.0` (`Boulder.exe`) | Delegates to bundled `./dotnet/dotnet.exe` (`9.0.0`) cleanly |
-| **Test Suite Runtime** | `.NET 10.0` (`xUnit 2.9.2`) | Core/Protocol/Sdk/Storage/Web/Plugins have zero OTAPI/MonoMod coupling and run cleanly on `.NET 9` and `.NET 10` |
-| **SQLite Driver** | `Microsoft.Data.Sqlite 9.0.4` + `SQLitePCLRaw.lib.e_sqlite3 2.1.14` | Patched against `GHSA-2m69-gcr7-jv3q` |
-| **Optional TShock Compat Bridge** | `TShock 6.2.1` / `TSAPI 6.2.1` (API `2.1`) | Dynamic reflection host (zero compile-time reference); verified with 33 live plugins |
+| **Boulder Platform** | `0.5.0-rc1` | Modular decoupled runtime (`Boulder.Sdk` API `1.0`) — see [`ENGINE_VALIDATION.md`](../../ENGINE_VALIDATION.md) |
+| **Terraria Protocol** | `v1.4.5.8` (Protocol `326`) | Matches `TShock 6.2.1` / `TSAPI 6.2.1`. (`OTAPI.Upcoming 3.3.15` targets `v1.4.6.1` / Protocol `329`.) |
+| **OTAPI & MonoMod** | `OTAPI.Upcoming 3.3.14` (`+ca9c239`) + `MonoMod.RuntimeDetour 25.3.6` | Explicit `MonoMod.RuntimeDetour 25.3.6` (`MonoMod.Core 1.3.6`) enables official `.NET 10.0 LTS` support |
+| **Server & Plugin Target Framework** | `.NET 10.0 LTS` (`Microsoft.NETCore.App 10.0.11`) | Migrated off EOL `.NET 9` — empirically verified in [`RUNTIME_COMPATIBILITY.md`](../../RUNTIME_COMPATIBILITY.md) |
+| **Launcher Target Framework** | `.NET 10.0 LTS` (`Boulder.exe`) | Selects `.NET 10` runtime and sets `DOTNET_DefaultStackSize=400000` (4 MB) |
+| **Test Suite Runtime** | `.NET 10.0 LTS` (`xUnit 2.9.2`, 24 tests) | Core/Protocol/Sdk/Storage/Web/Plugins + Resilience & `IntegrationProbe` hot-reload |
+| **SQLite Driver** | `Microsoft.Data.Sqlite 9.0.4` + `SQLitePCLRaw.lib.e_sqlite3 2.1.14` | WAL journaling, patched against `GHSA-2m69-gcr7-jv3q` |
+| **Optional TShock Compat Bridge** | `TShock 6.2.1` / `TSAPI 6.2.1` (API `2.1`) | Opt-in dynamic reflection host (zero compile-time reference); v0.5.0 focused on pure Boulder mode |
 
 ## Vanilla Client Limitations (Honest Boundaries)
 

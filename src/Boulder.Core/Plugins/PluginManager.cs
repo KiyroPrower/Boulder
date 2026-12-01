@@ -593,9 +593,9 @@ public sealed class PluginManager : IAsyncDisposable
 
     private static bool WaitForAlcCollection(WeakReference weakRef)
     {
-        for (int i = 0; i < 3 && weakRef.IsAlive; i++)
+        for (int i = 0; i < 6 && weakRef.IsAlive; i++)
         {
-            GC.Collect(GC.MaxGeneration, GCCollectionMode.Optimized, blocking: false);
+            GC.Collect(GC.MaxGeneration, GCCollectionMode.Forced, blocking: i >= 2, compacting: i >= 3);
             GC.WaitForPendingFinalizers();
         }
 

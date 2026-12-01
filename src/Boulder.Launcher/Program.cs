@@ -16,7 +16,11 @@ internal static class Program
 
         string bundledDotnetDir = Path.Combine(baseDir, "dotnet");
         string bundledDotnet = Path.Combine(bundledDotnetDir, OperatingSystem.IsWindows() ? "dotnet.exe" : "dotnet");
-        string dotnetExe = File.Exists(bundledDotnet) ? bundledDotnet : "dotnet";
+        string bundledNet10Root = Path.Combine(bundledDotnetDir, "shared", "Microsoft.NETCore.App");
+        bool hasBundledNet10 = File.Exists(bundledDotnet) &&
+            Directory.Exists(bundledNet10Root) &&
+            Directory.EnumerateDirectories(bundledNet10Root, "10.*").Any();
+        string dotnetExe = hasBundledNet10 ? bundledDotnet : "dotnet";
 
         var psi = new ProcessStartInfo
         {
@@ -25,9 +29,16 @@ internal static class Program
             UseShellExecute = false
         };
 
-        if (File.Exists(bundledDotnet))
+        if (hasBundledNet10)
         {
             psi.Environment["DOTNET_ROOT"] = bundledDotnetDir;
+        }
+
+        // OTAPI wraps recursive WorldGen flood-fills (e.g. nextCount) in double frames;
+        // a 4 MB default thread stack prevents StackOverflowException on ThreadPool workers.
+        if (!psi.Environment.ContainsKey("DOTNET_DefaultStackSize"))
+        {
+            psi.Environment["DOTNET_DefaultStackSize"] = "400000";
         }
 
         psi.ArgumentList.Add(serverDll);
