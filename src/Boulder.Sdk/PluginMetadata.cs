@@ -7,3 +7,10 @@ public sealed record PluginMetadata(
     string Author,
     string Description = "",
     IReadOnlyList<string>? Dependencies = null);
+
+public sealed record LegacyPluginInfo(
+    string Name,
+    string Version,
+    string Author,
+    string Description,
+    bool Enabled);

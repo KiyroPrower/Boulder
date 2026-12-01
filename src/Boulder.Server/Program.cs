@@ -3,6 +3,7 @@ using Boulder.Core.Configuration;
 using Boulder.Core.Console;
 using Boulder.Core.Events;
 using Boulder.Core.Firewall;
+using Boulder.Core.Migration;
 using Boulder.Core.Plugins;
 using Boulder.Core.Profiler;
 using Boulder.Core.Regions;
@@ -26,11 +27,12 @@ public static class Program
 {
     public static async Task<int> Main(string[] args)
     {
-        Console.Title = "Boulder v0.1.0 — Next-Gen Terraria 1.4.5 Server";
+        try { Console.Title = "Boulder v0.2.0 — Next-Gen Terraria 1.4.5 Server"; } catch { }
 
         bool headless = args.Any(a => a.Equals("--headless", StringComparison.OrdinalIgnoreCase));
         bool selfCheck = args.Any(a => a.Equals("--self-check", StringComparison.OrdinalIgnoreCase));
-        string configPath = GetArgValue(args, "--config") ?? "boulder.json";
+        bool forceMigrate = args.Any(a => a.Equals("--migrate-tshock", StringComparison.OrdinalIgnoreCase));
+        string configPath = GetArgValue(args, "--config") ?? Path.Combine(AppContext.BaseDirectory, "boulder.json");
 
         BoulderConfig config = BoulderConfig.LoadOrCreate(configPath);
         var consoleHub = new LiveConsoleHub();
@@ -42,17 +44,38 @@ public static class Program
         });
 
         ILogger logger = loggerFactory.CreateLogger("Boulder.Bootstrap");
-        PrintBanner(logger, config, headless || selfCheck);
+
+        // Mirror Terraria & legacy plugin stdout lines directly into Boulder's Live WebSocket Console
+        TextWriter originalOut = Console.Out;
+        Console.SetOut(new ConsoleTapWriter(originalOut, consoleHub));
 
         // 1. Initialize async SQLite WAL database & repositories
-        await using var db = new BoulderDatabase(config.Server.DatabasePath);
+        string dbPath = Path.IsPathRooted(config.Server.DatabasePath)
+            ? config.Server.DatabasePath
+            : Path.Combine(AppContext.BaseDirectory, config.Server.DatabasePath);
+        await using var db = new BoulderDatabase(dbPath);
         await db.InitializeSchemaAsync().ConfigureAwait(false);
 
         var accountsRepo = new AccountRepository(db);
         var groupsRepo = new GroupRepository(db);
         var bansRepo = new BanRepository(db);
         var regionsRepo = new RegionRepository(db);
+
+        // 1b. Auto-migrate original TShock config & SQLite database on first boot (non-destructive!)
+        await TShockMigrator.MigrateIfPresentAsync(
+            AppContext.BaseDirectory,
+            config,
+            configPath,
+            groupsRepo,
+            accountsRepo,
+            regionsRepo,
+            bansRepo,
+            logger,
+            force: forceMigrate).ConfigureAwait(false);
+
         var sscRepo = new SscRepository(db, config.Ssc.MaxHistoryBackups);
+
+        PrintBanner(logger, config, headless || selfCheck);
 
         // 2. Core subsystems (RBAC, O(1) Spatial Regions, Profiler, PacketPipeline, Firewall, EventBus, SSC)
         var permissions = new PermissionService(groupsRepo);
@@ -103,6 +126,8 @@ public static class Program
         await using ServiceProvider rootProvider = services.BuildServiceProvider();
         commandRegistry = new CommandRegistry(rootProvider, loggerFactory.CreateLogger<CommandRegistry>());
 
+        var compatBridge = new TShockCompatBridge(config.Compat, loggerFactory.CreateLogger<TShockCompatBridge>());
+
         engine = new OtapiServerEngine(
             config,
             packets,
@@ -115,10 +140,15 @@ public static class Program
             bansRepo,
             sscService,
             consoleHub,
+            compatBridge,
             loggerFactory.CreateLogger<OtapiServerEngine>());
 
+        string pluginsDir = Path.IsPathRooted(config.Server.PluginsDirectory)
+            ? config.Server.PluginsDirectory
+            : Path.Combine(AppContext.BaseDirectory, config.Server.PluginsDirectory);
+
         await using var pluginManager = new PluginManager(
-            config.Server.PluginsDirectory,
+            pluginsDir,
             engine,
             eventBus,
             commandRegistry,
@@ -194,13 +224,35 @@ public static class Program
         }
 
         // 6. Launch real Terraria 1.4.5.x dedicated server directly through OTAPI
-        string[] otapiArgs = args
-            .Where(a => !a.Equals("--headless", StringComparison.OrdinalIgnoreCase) &&
-                        !a.Equals("--self-check", StringComparison.OrdinalIgnoreCase))
-            .ToArray();
+        string[] otapiArgs = StripBoulderArgs(args);
 
         engine.LaunchTerrariaDedicatedServer(otapiArgs);
         return 0;
+    }
+
+    private static string[] StripBoulderArgs(string[] args)
+    {
+        var result = new List<string>(args.Length);
+        for (int i = 0; i < args.Length; i++)
+        {
+            string a = args[i];
+            if (a.Equals("--headless", StringComparison.OrdinalIgnoreCase) ||
+                a.Equals("--self-check", StringComparison.OrdinalIgnoreCase) ||
+                a.Equals("--migrate-tshock", StringComparison.OrdinalIgnoreCase))
+            {
+                continue;
+            }
+
+            if (a.Equals("--config", StringComparison.OrdinalIgnoreCase))
+            {
+                i++; // skip value too
+                continue;
+            }
+
+            result.Add(a);
+        }
+
+        return result.ToArray();
     }
 
     private static string? GetArgValue(string[] args, string flag)
@@ -219,11 +271,11 @@ public static class Program
     private static void PrintBanner(ILogger logger, BoulderConfig config, bool headless)
     {
         logger.LogInformation("=================================================================");
-        logger.LogInformation("  BOULDER v0.1.0 — Next-Generation Terraria 1.4.5 Server");
-        logger.LogInformation("  Zero TSAPI | Zero TShock | Collectible ALC Hot-Reload Plugins");
-        logger.LogInformation("  Mode: {Mode} | DB: {Db} | WebAdmin: {Web}",
+        logger.LogInformation("  BOULDER v0.2.0 — Next-Generation Terraria 1.4.5 Server");
+        logger.LogInformation("  Collectible ALC Hot-Reload | Async SQLite WAL | Packet Firewall");
+        logger.LogInformation("  Mode: {Mode} | Legacy Bridge: {Bridge} | WebAdmin: {Web}",
             headless ? "Headless Control Plane" : "Direct OTAPI 3.3.14 Dedicated Server",
-            config.Server.DatabasePath,
+            config.Compat.EnableTShockPluginBridge ? "ON (ServerPlugins)" : "OFF",
             config.WebAdmin.Enabled ? $"http://{config.WebAdmin.BindHost}:{config.WebAdmin.Port}" : "Disabled");
         logger.LogInformation("=================================================================");
     }

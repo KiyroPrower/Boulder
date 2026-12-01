@@ -10,6 +10,15 @@ public sealed class BoulderConfig
     public FirewallSettings Firewall { get; set; } = new();
     public SscSettings Ssc { get; set; } = new();
     public WebAdminSettings WebAdmin { get; set; } = new();
+    public CompatSettings Compat { get; set; } = new();
+
+    public sealed class CompatSettings
+    {
+        public bool EnableTShockPluginBridge { get; set; } = false;
+        public string LegacyPluginsDirectory { get; set; } = "ServerPlugins";
+        public string TsapiAssemblyPath { get; set; } = "bin/TerrariaServer.dll";
+        public bool MigratedFromTShock { get; set; } = false;
+    }
 
     public sealed class ServerSettings
     {

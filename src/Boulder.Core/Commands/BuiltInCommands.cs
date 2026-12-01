@@ -71,17 +71,19 @@ public sealed class BuiltInCommands
         }
     }
 
-    [Command("status", Aliases = new[] { "info" }, Permission = "boulder.status", Description = "Shows Boulder server status, TPS, memory, and loaded plugins.", Usage = "/status")]
+    [Command("status", Aliases = new[] { "boulder", "bstatus", "info" }, Permission = "boulder.status", Description = "Shows Boulder server status, TPS, memory, and loaded plugins.", Usage = "/boulder")]
     public void Status(CommandContext ctx)
     {
         ServerMetricsSnapshot m = _server.GetMetricsSnapshot();
         WorldSummary w = _server.GetWorldSummary();
-        int pluginCount = _plugins.GetLoadedPlugins().Count;
+        int nativeCount = _plugins.GetLoadedPlugins().Count;
+        int legacyCount = _server.GetLegacyPlugins().Count;
 
         ctx.Reply($"=== Boulder v{_server.Version} ({_server.EngineName}) ===", RgbaColor.Accent);
         ctx.ReplyInfo($"World: {w.Name} ({w.Width}x{w.Height}, {(w.IsHardmode ? "Hardmode" : "Pre-HM")}) | Players: {m.OnlinePlayers}/{m.MaxPlayers}");
         ctx.ReplyInfo($"TPS: {m.CurrentTps:0.0} | Tick Avg/P95/Max: {m.AverageTickMs:0.00}/{m.P95TickMs:0.00}/{m.MaxTickMs:0.00} ms");
-        ctx.ReplyInfo($"Memory: {m.WorkingSetMb:0.0} MB (GC {m.GcHeapMb:0.0} MB) | Packets: {m.TotalInboundPackets} in / {m.TotalDroppedPackets} dropped | Plugins: {pluginCount}");
+        ctx.ReplyInfo($"Memory: {m.WorkingSetMb:0.0} MB (GC {m.GcHeapMb:0.0} MB) | Packets: {m.TotalInboundPackets} in / {m.TotalDroppedPackets} dropped");
+        ctx.ReplyInfo($"Plugins: {nativeCount} native hot-reloadable | {legacyCount} bridged TShock 6.x");
     }
 
     [Command("tps", Permission = "boulder.tps", Description = "Displays 60 TPS health and frame latency.", Usage = "/tps")]
@@ -130,7 +132,7 @@ public sealed class BuiltInCommands
         ctx.ReplyInfo($"Online ({players.Count}/{_server.MaxPlayers}): {list}");
     }
 
-    [Command("plugins", Aliases = new[] { "pl" }, Permission = "boulder.admin.plugins", Description = "Lists, loads, unloads, or hot-reloads plugins at runtime.", Usage = "/plugins [list|reload <id>|unload <id>|load <file.dll>]")]
+    [Command("plugins", Aliases = new[] { "bplugins", "pl" }, Permission = "boulder.admin.plugins", Description = "Lists, loads, unloads, or hot-reloads Boulder plugins and lists bridged legacy plugins.", Usage = "/bplugins [list|legacy|reload <id>|unload <id>|load <file.dll>]")]
     public async ValueTask PluginsAsync(CommandContext ctx)
     {
         string action = ctx.ArgOrDefault(0, "list").ToLowerInvariant();
@@ -138,10 +140,25 @@ public sealed class BuiltInCommands
         {
             case "list":
                 IReadOnlyList<LoadedPluginInfo> all = _plugins.GetLoadedPlugins();
-                ctx.Reply($"=== Loaded Plugins ({all.Count}) ===", RgbaColor.Accent);
+                IReadOnlyList<LegacyPluginInfo> legacyAll = _server.GetLegacyPlugins();
+                ctx.Reply($"=== Boulder Native Hot-Reload Plugins ({all.Count}) ===", RgbaColor.Accent);
                 foreach (LoadedPluginInfo p in all)
                 {
                     ctx.ReplyInfo($"  {p.Id} — {p.Name} v{p.Version} by {p.Author} (reloads: {p.ReloadCount})");
+                }
+
+                if (legacyAll.Count > 0)
+                {
+                    ctx.ReplyInfo($"Bridged TShock 6.x Plugins: {legacyAll.Count} loaded (run '/bplugins legacy' to list all).");
+                }
+                break;
+
+            case "legacy":
+                IReadOnlyList<LegacyPluginInfo> legacy = _server.GetLegacyPlugins();
+                ctx.Reply($"=== Bridged TShock 6.x Plugins ({legacy.Count}) ===", RgbaColor.Accent);
+                foreach (LegacyPluginInfo lp in legacy)
+                {
+                    ctx.ReplyInfo($"  {lp.Name} v{lp.Version} by {lp.Author}");
                 }
                 break;
 
@@ -426,7 +443,7 @@ public sealed class BuiltInCommands
         ctx.ReplySuccess($"Assigned '{username}' to group '{group}'.");
     }
 
-    [Command("region", Aliases = new[] { "rg" }, Permission = "boulder.region.manage", Description = "Manages O(1) spatial regions.", Usage = "/region <list|define <name> <x1> <y1> <x2> <y2> [priority]|delete <name>|allow <name> <user>|flag <name> <key> <value>>")]
+    [Command("region", Aliases = new[] { "bregion", "rg" }, Permission = "boulder.region.manage", Description = "Manages O(1) spatial regions.", Usage = "/bregion <list|define <name> <x1> <y1> <x2> <y2> [priority]|delete <name>|allow <name> <user>|flag <name> <key> <value>>")]
     public async ValueTask RegionAsync(CommandContext ctx)
     {
         string sub = ctx.ArgOrDefault(0, "list").ToLowerInvariant();

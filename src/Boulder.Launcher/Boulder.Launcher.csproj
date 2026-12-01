@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <AssemblyName>Boulder</AssemblyName>
+    <Description>Lightweight Windows/cross-platform launcher for Boulder.Server using bundled ./dotnet runtime.</Description>
+  </PropertyGroup>
+</Project>

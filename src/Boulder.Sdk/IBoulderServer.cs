@@ -33,6 +33,8 @@ public interface IBoulderServer
 
     WorldSummary GetWorldSummary();
     ServerMetricsSnapshot GetMetricsSnapshot();
+    IReadOnlyList<LegacyPluginInfo> GetLegacyPlugins() => Array.Empty<LegacyPluginInfo>();
+    bool HasLegacyBridge => false;
     ValueTask SaveWorldAsync(CancellationToken cancellationToken = default);
     void RequestShutdown(string reason = "Server shutting down.");
 }

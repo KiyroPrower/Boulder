@@ -1,11 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <Description>Embedded Kestrel live Web Admin Dashboard, Bearer-authenticated REST API, and WebSocket console stream for Boulder.</Description>
+    <Description>Zero-dependency pure .NET 9 live Web Admin Dashboard, Bearer-authenticated REST API, and WebSocket console stream for Boulder.</Description>
   </PropertyGroup>
-
-  <ItemGroup>
-    <FrameworkReference Include="Microsoft.AspNetCore.App" />
-  </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\Boulder.Core\Boulder.Core.csproj" />

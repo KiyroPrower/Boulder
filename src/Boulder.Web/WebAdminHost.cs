@@ -1,3 +1,4 @@
+using System.Net;
 using System.Net.WebSockets;
 using System.Security.Cryptography;
 using System.Text;
@@ -8,9 +9,6 @@ using Boulder.Core.Plugins;
 using Boulder.Sdk;
 using Boulder.Sdk.Services;
 using Boulder.Storage.Repositories;
-using Microsoft.AspNetCore.Builder;
-using Microsoft.AspNetCore.Hosting;
-using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Logging;
 
 namespace Boulder.Web;
@@ -20,8 +18,8 @@ public sealed record KickPlayerRequest(string? Reason);
 public sealed record BroadcastRequest(string Message);
 
 /// <summary>
-/// Non-blocking Kestrel Web Admin UI + REST API + WebSocket live console host.
-/// Runs completely off Terraria's 60 TPS game loop thread.
+/// Pure .NET 9 zero-AspNetCore-dependency HTTP + WebSocket Web Admin host.
+/// Runs completely off Terraria's 60 TPS game loop thread on standard Microsoft.NETCore.App 9.0+.
 /// </summary>
 public sealed class WebAdminHost : IAsyncDisposable
 {
@@ -32,7 +30,10 @@ public sealed class WebAdminHost : IAsyncDisposable
     private readonly BanRepository _bans;
     private readonly LiveConsoleHub _consoleHub;
     private readonly ILogger<WebAdminHost> _logger;
-    private WebApplication? _app;
+
+    private HttpListener? _listener;
+    private CancellationTokenSource? _cts;
+    private Task? _acceptLoop;
 
     private static readonly JsonSerializerOptions JsonOpts = new(JsonSerializerDefaults.Web);
 
@@ -56,168 +57,303 @@ public sealed class WebAdminHost : IAsyncDisposable
 
     public string? ListeningUrl { get; private set; }
 
-    public async Task StartAsync(CancellationToken cancellationToken = default)
+    public Task StartAsync(CancellationToken cancellationToken = default)
     {
         if (!_settings.Enabled)
         {
+            return Task.CompletedTask;
+        }
+
+        string host = string.IsNullOrWhiteSpace(_settings.BindHost) || _settings.BindHost == "0.0.0.0"
+            ? "localhost"
+            : _settings.BindHost;
+        string prefix = $"http://{host}:{_settings.Port}/";
+
+        var listener = new HttpListener();
+        listener.Prefixes.Add(prefix);
+        listener.Start();
+
+        _listener = listener;
+        _cts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        ListeningUrl = prefix.TrimEnd('/');
+        _acceptLoop = Task.Run(() => AcceptLoopAsync(listener, _cts.Token), _cts.Token);
+
+        _logger.LogInformation("Boulder Web Admin UI & REST/WS API listening on {Url}", ListeningUrl);
+        return Task.CompletedTask;
+    }
+
+    private async Task AcceptLoopAsync(HttpListener listener, CancellationToken ct)
+    {
+        while (!ct.IsCancellationRequested && listener.IsListening)
+        {
+            HttpListenerContext ctx;
+            try
+            {
+                ctx = await listener.GetContextAsync().WaitAsync(ct).ConfigureAwait(false);
+            }
+            catch (OperationCanceledException)
+            {
+                break;
+            }
+            catch (HttpListenerException)
+            {
+                break;
+            }
+            catch (ObjectDisposedException)
+            {
+                break;
+            }
+
+            _ = Task.Run(() => HandleRequestSafeAsync(ctx, ct), ct);
+        }
+    }
+
+    private async Task HandleRequestSafeAsync(HttpListenerContext ctx, CancellationToken ct)
+    {
+        try
+        {
+            await RouteRequestAsync(ctx, ct).ConfigureAwait(false);
+        }
+        catch (OperationCanceledException) { }
+        catch (Exception ex)
+        {
+            _logger.LogDebug(ex, "WebAdmin request error for {Path}", ctx.Request.Url?.AbsolutePath);
+            try
+            {
+                if (ctx.Response.OutputStream.CanWrite)
+                {
+                    await WriteJsonAsync(ctx.Response, 500, new { error = ex.Message }, ct).ConfigureAwait(false);
+                }
+            }
+            catch { }
+        }
+    }
+
+    private async Task RouteRequestAsync(HttpListenerContext ctx, CancellationToken ct)
+    {
+        string path = (ctx.Request.Url?.AbsolutePath ?? "/").TrimEnd('/');
+        if (string.IsNullOrEmpty(path))
+        {
+            path = "/";
+        }
+
+        string method = ctx.Request.HttpMethod.ToUpperInvariant();
+
+        // Embedded dark-mode Live Admin Dashboard
+        if (method == "GET" && path == "/")
+        {
+            byte[] html = Encoding.UTF8.GetBytes(DashboardHtml.Page);
+            ctx.Response.StatusCode = 200;
+            ctx.Response.ContentType = "text/html; charset=utf-8";
+            ctx.Response.ContentLength64 = html.Length;
+            await ctx.Response.OutputStream.WriteAsync(html, ct).ConfigureAwait(false);
+            ctx.Response.Close();
             return;
         }
 
-        var builder = WebApplication.CreateSlimBuilder();
-        builder.Logging.ClearProviders();
-        string url = $"http://{_settings.BindHost}:{_settings.Port}";
-        builder.WebHost.UseUrls(url);
-
-        WebApplication app = builder.Build();
-        app.UseWebSockets(new WebSocketOptions
+        // Public health check
+        if (method == "GET" && path.Equals("/api/v1/health", StringComparison.OrdinalIgnoreCase))
         {
-            KeepAliveInterval = TimeSpan.FromSeconds(20)
-        });
-
-        // Constant-time Bearer token auth middleware for /api/v1/* and /ws/*
-        app.Use(async (ctx, next) =>
-        {
-            PathString path = ctx.Request.Path;
-            bool requiresAuth = path.StartsWithSegments("/api/v1", out PathString rem) &&
-                                !rem.Equals("/health", StringComparison.OrdinalIgnoreCase)
-                                || path.StartsWithSegments("/ws");
-
-            if (requiresAuth)
+            await WriteJsonAsync(ctx.Response, 200, new
             {
-                string? supplied = ExtractToken(ctx.Request);
-                if (!ValidateToken(supplied, _settings.ApiToken))
+                status = "ok",
+                product = "Boulder",
+                version = _server.Version,
+                engine = _server.EngineName,
+                running = _server.IsRunning,
+                legacyBridge = _server.HasLegacyBridge
+            }, ct).ConfigureAwait(false);
+            return;
+        }
+
+        // Constant-time Bearer token check for all other /api/v1/* and /ws/* endpoints
+        bool requiresAuth = path.StartsWith("/api/v1", StringComparison.OrdinalIgnoreCase) ||
+                            path.StartsWith("/ws", StringComparison.OrdinalIgnoreCase);
+
+        if (requiresAuth)
+        {
+            string? supplied = ExtractToken(ctx.Request);
+            if (!ValidateToken(supplied, _settings.ApiToken))
+            {
+                await WriteJsonAsync(ctx.Response, 401, new
                 {
-                    ctx.Response.StatusCode = StatusCodes.Status401Unauthorized;
-                    await ctx.Response.WriteAsJsonAsync(new { error = "Unauthorized. Supply Authorization: Bearer <token>." }, JsonOpts).ConfigureAwait(false);
-                    return;
-                }
+                    error = "Unauthorized. Supply Authorization: Bearer <token>."
+                }, ct).ConfigureAwait(false);
+                return;
+            }
+        }
+
+        // WebSocket live console
+        if (path.Equals("/ws/console", StringComparison.OrdinalIgnoreCase))
+        {
+            if (!ctx.Request.IsWebSocketRequest)
+            {
+                await WriteJsonAsync(ctx.Response, 400, new { error = "WebSocket upgrade required." }, ct).ConfigureAwait(false);
+                return;
             }
 
-            await next().ConfigureAwait(false);
-        });
+            HttpListenerWebSocketContext wsCtx = await ctx.AcceptWebSocketAsync(subProtocol: null).ConfigureAwait(false);
+            using WebSocket ws = wsCtx.WebSocket;
+            await HandleConsoleWebSocketAsync(ws, ct).ConfigureAwait(false);
+            return;
+        }
 
-        // Embedded dark-mode Live Admin Dashboard
-        app.MapGet("/", () => Results.Content(DashboardHtml.Page, "text/html; charset=utf-8"));
-
-        // Public health check
-        app.MapGet("/api/v1/health", () => Results.Ok(new
+        // GET /api/v1/metrics
+        if (method == "GET" && path.Equals("/api/v1/metrics", StringComparison.OrdinalIgnoreCase))
         {
-            status = "ok",
-            product = "Boulder",
-            version = _server.Version,
-            engine = _server.EngineName,
-            running = _server.IsRunning
-        }));
+            await WriteJsonAsync(ctx.Response, 200, new
+            {
+                world = _server.GetWorldSummary(),
+                metrics = _server.GetMetricsSnapshot(),
+                legacyBridge = _server.HasLegacyBridge
+            }, ct).ConfigureAwait(false);
+            return;
+        }
 
-        // Real-time 60 TPS metrics + profiler + packet telemetry
-        app.MapGet("/api/v1/metrics", () => Results.Ok(new
+        // GET /api/v1/players
+        if (method == "GET" && path.Equals("/api/v1/players", StringComparison.OrdinalIgnoreCase))
         {
-            world = _server.GetWorldSummary(),
-            metrics = _server.GetMetricsSnapshot()
-        }));
+            var players = _server.OnlinePlayers.Select(p => new
+            {
+                p.Index,
+                p.Name,
+                p.AccountName,
+                p.GroupName,
+                p.IsAuthenticated,
+                p.IpAddress,
+                p.TileX,
+                p.TileY,
+                p.Health,
+                p.MaxHealth,
+                p.Mana,
+                p.MaxMana
+            });
+            await WriteJsonAsync(ctx.Response, 200, players, ct).ConfigureAwait(false);
+            return;
+        }
 
-        // Online players
-        app.MapGet("/api/v1/players", () => Results.Ok(_server.OnlinePlayers.Select(p => new
+        // POST /api/v1/players/{id}/kick
+        if (method == "POST" && path.StartsWith("/api/v1/players/", StringComparison.OrdinalIgnoreCase) &&
+            path.EndsWith("/kick", StringComparison.OrdinalIgnoreCase))
         {
-            p.Index,
-            p.Name,
-            p.AccountName,
-            p.GroupName,
-            p.IsAuthenticated,
-            p.IpAddress,
-            p.TileX,
-            p.TileY,
-            p.Health,
-            p.MaxHealth,
-            p.Mana,
-            p.MaxMana
-        })));
+            string seg = path["/api/v1/players/".Length..^"/kick".Length];
+            if (!int.TryParse(seg, out int id))
+            {
+                await WriteJsonAsync(ctx.Response, 400, new { error = "Invalid player slot ID." }, ct).ConfigureAwait(false);
+                return;
+            }
 
-        app.MapPost("/api/v1/players/{id:int}/kick", (int id, KickPlayerRequest? req) =>
-        {
             IBoulderPlayer? player = _server.GetPlayer(id);
             if (player is null)
             {
-                return Results.NotFound(new { error = $"Player slot {id} is not online." });
+                await WriteJsonAsync(ctx.Response, 404, new { error = $"Player slot {id} is not online." }, ct).ConfigureAwait(false);
+                return;
             }
 
+            KickPlayerRequest? req = await ReadJsonAsync<KickPlayerRequest>(ctx.Request, ct).ConfigureAwait(false);
             string reason = string.IsNullOrWhiteSpace(req?.Reason) ? "Kicked via Boulder Web Admin." : req.Reason;
             _server.RunOnMainThread(() => player.Kick(reason));
-            return Results.Ok(new { kicked = player.Name, reason });
-        });
+            await WriteJsonAsync(ctx.Response, 200, new { kicked = player.Name, reason }, ct).ConfigureAwait(false);
+            return;
+        }
 
-        // Hot-reloadable plugin management
-        app.MapGet("/api/v1/plugins", () => Results.Ok(_plugins.GetLoadedPlugins()));
-
-        app.MapPost("/api/v1/plugins/{id}/reload", async (string id, CancellationToken ct) =>
+        // GET /api/v1/plugins (Native hot-reloadable Boulder plugins)
+        if (method == "GET" && path.Equals("/api/v1/plugins", StringComparison.OrdinalIgnoreCase))
         {
-            var res = await _plugins.HotReloadPluginAsync(id, ct).ConfigureAwait(false);
-            return res.Success
-                ? Results.Ok(new { success = true, message = res.Message, plugin = res.Plugin })
-                : Results.NotFound(new { success = false, message = res.Message });
-        });
+            await WriteJsonAsync(ctx.Response, 200, _plugins.GetLoadedPlugins(), ct).ConfigureAwait(false);
+            return;
+        }
 
-        app.MapPost("/api/v1/plugins/{id}/unload", async (string id, CancellationToken ct) =>
+        // GET /api/v1/legacy-plugins (Bridged TShock 6.x plugins)
+        if (method == "GET" && path.Equals("/api/v1/legacy-plugins", StringComparison.OrdinalIgnoreCase))
         {
-            var res = await _plugins.UnloadPluginAsync(id, ct).ConfigureAwait(false);
-            return res.Success
-                ? Results.Ok(new { success = true, collected = res.ContextCollected, message = res.Message })
-                : Results.NotFound(new { success = false, message = res.Message });
-        });
+            await WriteJsonAsync(ctx.Response, 200, _server.GetLegacyPlugins(), ct).ConfigureAwait(false);
+            return;
+        }
 
-        // Spatial regions & active bans
-        app.MapGet("/api/v1/regions", () => Results.Ok(_regions.GetAll()));
-        app.MapGet("/api/v1/bans", async (CancellationToken ct) => Results.Ok(await _bans.GetActiveBansAsync(ct).ConfigureAwait(false)));
-
-        // Execute console command via REST
-        app.MapPost("/api/v1/command", async (ExecuteCommandRequest req, CancellationToken ct) =>
+        // POST /api/v1/plugins/{id}/reload
+        if (method == "POST" && path.StartsWith("/api/v1/plugins/", StringComparison.OrdinalIgnoreCase) &&
+            path.EndsWith("/reload", StringComparison.OrdinalIgnoreCase))
         {
-            if (string.IsNullOrWhiteSpace(req.Command))
+            string pluginId = Uri.UnescapeDataString(path["/api/v1/plugins/".Length..^"/reload".Length]);
+            var res = await _plugins.HotReloadPluginAsync(pluginId, ct).ConfigureAwait(false);
+            await WriteJsonAsync(ctx.Response, res.Success ? 200 : 404, new
             {
-                return Results.BadRequest(new { error = "Command cannot be empty." });
+                success = res.Success,
+                message = res.Message,
+                plugin = res.Plugin
+            }, ct).ConfigureAwait(false);
+            return;
+        }
+
+        // POST /api/v1/plugins/{id}/unload
+        if (method == "POST" && path.StartsWith("/api/v1/plugins/", StringComparison.OrdinalIgnoreCase) &&
+            path.EndsWith("/unload", StringComparison.OrdinalIgnoreCase))
+        {
+            string pluginId = Uri.UnescapeDataString(path["/api/v1/plugins/".Length..^"/unload".Length]);
+            var res = await _plugins.UnloadPluginAsync(pluginId, ct).ConfigureAwait(false);
+            await WriteJsonAsync(ctx.Response, res.Success ? 200 : 404, new
+            {
+                success = res.Success,
+                collected = res.ContextCollected,
+                message = res.Message
+            }, ct).ConfigureAwait(false);
+            return;
+        }
+
+        // GET /api/v1/regions
+        if (method == "GET" && path.Equals("/api/v1/regions", StringComparison.OrdinalIgnoreCase))
+        {
+            await WriteJsonAsync(ctx.Response, 200, _regions.GetAll(), ct).ConfigureAwait(false);
+            return;
+        }
+
+        // GET /api/v1/bans
+        if (method == "GET" && path.Equals("/api/v1/bans", StringComparison.OrdinalIgnoreCase))
+        {
+            await WriteJsonAsync(ctx.Response, 200, await _bans.GetActiveBansAsync(ct).ConfigureAwait(false), ct).ConfigureAwait(false);
+            return;
+        }
+
+        // POST /api/v1/command
+        if (method == "POST" && path.Equals("/api/v1/command", StringComparison.OrdinalIgnoreCase))
+        {
+            ExecuteCommandRequest? req = await ReadJsonAsync<ExecuteCommandRequest>(ctx.Request, ct).ConfigureAwait(false);
+            if (req is null || string.IsNullOrWhiteSpace(req.Command))
+            {
+                await WriteJsonAsync(ctx.Response, 400, new { error = "Command cannot be empty." }, ct).ConfigureAwait(false);
+                return;
             }
 
             var sender = new ConsoleCommandSender("WebAdmin", _consoleHub, captureOutput: true);
             bool handled = await _server.ExecuteCommandAsync(sender, req.Command, ct).ConfigureAwait(false);
-            return Results.Ok(new { handled, output = sender.CapturedOutput });
-        });
+            await WriteJsonAsync(ctx.Response, 200, new { handled, output = sender.CapturedOutput }, ct).ConfigureAwait(false);
+            return;
+        }
 
-        app.MapPost("/api/v1/broadcast", (BroadcastRequest req) =>
+        // POST /api/v1/broadcast
+        if (method == "POST" && path.Equals("/api/v1/broadcast", StringComparison.OrdinalIgnoreCase))
         {
-            if (string.IsNullOrWhiteSpace(req.Message))
+            BroadcastRequest? req = await ReadJsonAsync<BroadcastRequest>(ctx.Request, ct).ConfigureAwait(false);
+            if (req is null || string.IsNullOrWhiteSpace(req.Message))
             {
-                return Results.BadRequest(new { error = "Message cannot be empty." });
-            }
-
-            _server.RunOnMainThread(() => _server.Broadcast($"[Admin] {req.Message}"));
-            return Results.Ok(new { sent = true });
-        });
-
-        // Live WebSocket console stream (sends recent history + real-time logs + accepts commands!)
-        app.Map("/ws/console", async (HttpContext ctx) =>
-        {
-            if (!ctx.WebSockets.IsWebSocketRequest)
-            {
-                ctx.Response.StatusCode = StatusCodes.Status400BadRequest;
+                await WriteJsonAsync(ctx.Response, 400, new { error = "Message cannot be empty." }, ct).ConfigureAwait(false);
                 return;
             }
 
-            using WebSocket ws = await ctx.WebSockets.AcceptWebSocketAsync().ConfigureAwait(false);
-            await HandleConsoleWebSocketAsync(ws, ctx.RequestAborted).ConfigureAwait(false);
-        });
+            _server.RunOnMainThread(() => _server.Broadcast($"[Admin] {req.Message}"));
+            await WriteJsonAsync(ctx.Response, 200, new { sent = true }, ct).ConfigureAwait(false);
+            return;
+        }
 
-        await app.StartAsync(cancellationToken).ConfigureAwait(false);
-        _app = app;
-        ListeningUrl = app.Urls.FirstOrDefault() ?? url;
-        _logger.LogInformation("Boulder Web Admin UI & REST/WS API listening on {Url}", ListeningUrl);
+        await WriteJsonAsync(ctx.Response, 404, new { error = "Endpoint not found." }, ct).ConfigureAwait(false);
     }
 
     private async Task HandleConsoleWebSocketAsync(WebSocket ws, CancellationToken ct)
     {
-        // Send recent console backlog first
         foreach (ConsoleLogEntry entry in _consoleHub.GetRecent(100))
         {
-            await SendJsonAsync(ws, entry, ct).ConfigureAwait(false);
+            await SendJsonWsAsync(ws, entry, ct).ConfigureAwait(false);
         }
 
         var (subId, reader) = _consoleHub.Subscribe();
@@ -234,7 +370,7 @@ public sealed class WebAdminHost : IAsyncDisposable
                         break;
                     }
 
-                    await SendJsonAsync(ws, entry, linkedCts.Token).ConfigureAwait(false);
+                    await SendJsonWsAsync(ws, entry, linkedCts.Token).ConfigureAwait(false);
                 }
             }
             catch (OperationCanceledException) { }
@@ -273,26 +409,48 @@ public sealed class WebAdminHost : IAsyncDisposable
         }
     }
 
-    private static async Task SendJsonAsync<T>(WebSocket ws, T payload, CancellationToken ct)
+    private static async Task WriteJsonAsync<T>(HttpListenerResponse response, int statusCode, T payload, CancellationToken ct)
+    {
+        byte[] bytes = JsonSerializer.SerializeToUtf8Bytes(payload, JsonOpts);
+        response.StatusCode = statusCode;
+        response.ContentType = "application/json; charset=utf-8";
+        response.ContentLength64 = bytes.Length;
+        await response.OutputStream.WriteAsync(bytes, ct).ConfigureAwait(false);
+        response.Close();
+    }
+
+    private static async Task<T?> ReadJsonAsync<T>(HttpListenerRequest request, CancellationToken ct)
+    {
+        if (!request.HasEntityBody)
+        {
+            return default;
+        }
+
+        try
+        {
+            return await JsonSerializer.DeserializeAsync<T>(request.InputStream, JsonOpts, ct).ConfigureAwait(false);
+        }
+        catch
+        {
+            return default;
+        }
+    }
+
+    private static async Task SendJsonWsAsync<T>(WebSocket ws, T payload, CancellationToken ct)
     {
         byte[] bytes = JsonSerializer.SerializeToUtf8Bytes(payload, JsonOpts);
         await ws.SendAsync(bytes, WebSocketMessageType.Text, endOfMessage: true, ct).ConfigureAwait(false);
     }
 
-    private static string? ExtractToken(HttpRequest request)
+    private static string? ExtractToken(HttpListenerRequest request)
     {
-        string? auth = request.Headers.Authorization.FirstOrDefault();
+        string? auth = request.Headers["Authorization"];
         if (!string.IsNullOrEmpty(auth) && auth.StartsWith("Bearer ", StringComparison.OrdinalIgnoreCase))
         {
             return auth[7..].Trim();
         }
 
-        if (request.Query.TryGetValue("token", out var qToken))
-        {
-            return qToken.FirstOrDefault()?.Trim();
-        }
-
-        return null;
+        return request.QueryString["token"]?.Trim();
     }
 
     private static bool ValidateToken(string? supplied, string expected)
@@ -309,19 +467,29 @@ public sealed class WebAdminHost : IAsyncDisposable
 
     public async ValueTask DisposeAsync()
     {
-        if (_app is not null)
+        if (_cts is not null)
+        {
+            await _cts.CancelAsync().ConfigureAwait(false);
+            _cts.Dispose();
+            _cts = null;
+        }
+
+        if (_listener is not null)
         {
             try
             {
-                await _app.StopAsync().ConfigureAwait(false);
-                await _app.DisposeAsync().ConfigureAwait(false);
+                _listener.Stop();
+                _listener.Close();
             }
-            catch
-            {
-                // Ignore shutdown race
-            }
+            catch { }
 
-            _app = null;
+            _listener = null;
+        }
+
+        if (_acceptLoop is not null)
+        {
+            try { await _acceptLoop.ConfigureAwait(false); } catch { }
+            _acceptLoop = null;
         }
     }
 }

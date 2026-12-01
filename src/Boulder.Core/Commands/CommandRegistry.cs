@@ -109,6 +109,32 @@ public sealed class CommandRegistry : ICommandRegistry
         }
     }
 
+    public bool HasCommand(string commandNameOrRawInput)
+    {
+        if (string.IsNullOrWhiteSpace(commandNameOrRawInput))
+        {
+            return false;
+        }
+
+        string trimmed = commandNameOrRawInput.Trim();
+        if (trimmed.StartsWith('/') || trimmed.StartsWith('.'))
+        {
+            trimmed = trimmed[1..].Trim();
+        }
+
+        int sp = trimmed.IndexOf(' ');
+        string name = (sp > 0 ? trimmed[..sp] : trimmed).ToLowerInvariant();
+        if (name.Length == 0)
+        {
+            return false;
+        }
+
+        lock (_sync)
+        {
+            return _lookup.ContainsKey(name);
+        }
+    }
+
     public async ValueTask<bool> DispatchAsync(
         ICommandSender sender,
         string rawInput,

@@ -8,19 +8,21 @@
 
 ## Why Boulder vs. TShock?
 
-| Capability | TShock / TSAPI | Boulder v0.1.0 |
+| Capability | TShock / TSAPI | Boulder v0.2.0 |
 | --- | --- | --- |
 | **Plugin Hot-Reload** | Impossible (requires full server restart) | **True collectible `AssemblyLoadContext` hot-reload** with shadow-copied stream loading (zero Windows file locks!) |
+| **Legacy TShock 6.x Plugins** | Native only | **Optional zero-compile-dependency `TShockCompatBridge`** hosting existing `ServerPlugins/*.dll` alongside native Boulder plugins |
+| **TShock Auto-Migration** | Manual | **Non-destructive `TShockMigrator`** imports `tshock/config.json`, `sscconfig.json`, `motd.txt`, and `tshock.sqlite` automatically on first boot |
 | **Plugin Architecture** | Static singletons, manual hook cleanup, no DI | **Isolated DI container per plugin**, `[Command]` attributes, priority `IEventBus`, auto-cleanup on unload |
 | **Packet Handling** | `MemoryStream` + `BinaryReader` allocations | **Zero-allocation `ReadOnlySpan<byte>`** `SpanPacketReader` + ordered `PacketPipeline` middleware |
 | **Anti-Flood / Security** | Ad-hoc checks scattered across handlers | **Built-in `PacketFirewallMiddleware`** (sliding-window rate limits, tile/projectile spam guards, oversized drop, auto-kick) |
 | **Region Lookups** | O(N) linear scan over every region on every tile edit | **O(1) 32×32 chunk-indexed `SpatialRegionIndex`** with overlapping priority resolution & custom flags |
 | **Storage & Persistence** | Blocking synchronous SQLite/MySQL on main thread | **100% Async SQLite WAL** (`journal_mode=WAL`) with serialized write transactions and concurrent reads |
-| **Permissions (RBAC)** | Flat lists, awkward inheritance | **Wildcards (`boulder.admin.*`) + explicit negations (`-boulder.admin.stop`) + multi-level group inheritance** |
+| **Permissions (RBAC)** | Flat lists, awkward inheritance | **Layered inheritance + wildcards (`boulder.admin.*`) + explicit negations (`-boulder.admin.stop`)** |
 | **Password Security** | Legacy BCrypt/old hashes | **PBKDF2-SHA512** (120,000 iterations, cryptographic salt, constant-time compare) |
 | **Server-Side Characters (SSC)** | Fragile overwrites, no built-in versioning | **Atomic transactional snapshots** with rolling backup history & instant `/ssc rollback <user> <ver>` |
 | **Observability** | None built-in | **Microsecond 60 TPS & per-plugin/subsystem profiler** (`/tps`, `/profiler`) |
-| **Admin UI & API** | Legacy JSON REST only | **Embedded live dark-mode Web Dashboard + Bearer REST API + real-time WebSocket console** (Kestrel, off main thread) |
+| **Admin UI & API** | Legacy JSON REST only | **Zero-AspNetCore-dependency live Web Dashboard + Bearer REST API + real-time WebSocket console** (runs on pure `.NET 9`) |
 | **Testability** | Coupled to `Terraria.Main` globals | **`Boulder.Protocol`, `Boulder.Sdk`, `Boulder.Storage`, `Boulder.Core`, `Boulder.Web` have ZERO OTAPI dependency** |
 
 ---
