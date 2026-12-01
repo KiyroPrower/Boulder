@@ -4,7 +4,7 @@ Compatibility with official Terraria versions is an explicit engineering contrac
 
 | Component | Verified Version | Notes |
 | --- | --- | --- |
-| **Boulder Platform** | `0.5.0-rc3` | Modular decoupled runtime (`Boulder.Sdk` API `1.0`) + clean-room `CompactTileStorage` & zero-alloc `CompactTileWorldSerializer` — see [`ENGINE_VALIDATION.md`](../../ENGINE_VALIDATION.md) & [`TILE_STORAGE_IMPLEMENTATION.md`](../../TILE_STORAGE_IMPLEMENTATION.md) |
+| **Boulder Platform** | `0.5.0` | Official release — modular decoupled runtime (`Boulder.Sdk` API `1.0`) + clean-room `CompactTileStorage` & zero-alloc `CompactTileWorldSerializer` — see [`RELEASE_NOTES_v0.5.0.md`](../../RELEASE_NOTES_v0.5.0.md) & [`TILE_STORAGE_IMPLEMENTATION.md`](../../TILE_STORAGE_IMPLEMENTATION.md) |
 | **Terraria Protocol (Env B — Default)** | `v1.4.6.1` (Protocol `329`) | Default build (`-p:BoulderTerrariaTarget=1.4.6.1`) via `OTAPI.Upcoming 3.3.15`; matches current Steam vanilla `Terraria.exe` `1.4.6.1` (see [`TERRARIA_1.4.6.1_COMPATIBILITY.md`](../../TERRARIA_1.4.6.1_COMPATIBILITY.md)) |
 | **Terraria Protocol (Env A — Benchmark Parity)** | `v1.4.5.8` (Protocol `326`) | Explicit target (`-p:BoulderTerrariaTarget=1.4.5.8`) via `OTAPI.Upcoming 3.3.14`; strictly isolated for apples-to-apples comparison against `TShock 6.2.1` |
 | **OTAPI & MonoMod** | `OTAPI.Upcoming 3.3.15` (default) / `3.3.14` (Env A) + `MonoMod.RuntimeDetour 25.3.6` | Explicit `MonoMod.RuntimeDetour 25.3.6` (`MonoMod.Core 1.3.6`) enables official `.NET 10.0 LTS` support; automatic `Netplay.UseGNS` fallback on x64 when `GNS_Wrapper.dll` is absent |
@@ -13,7 +13,7 @@ Compatibility with official Terraria versions is an explicit engineering contrac
 | **Launcher Target Framework** | `.NET 10.0 LTS` (`Boulder.exe`) | Prefers bundled `./dotnet`, then user-local `%LOCALAPPDATA%\Microsoft\dotnet\dotnet.exe` (`10.0.15`), then `PATH` `dotnet`, setting `DOTNET_DefaultStackSize=400000` (4 MB) |
 | **Test Suite Runtime** | `.NET 10.0 LTS` (`xUnit 2.9.2`, 34 tests) | Core/Protocol/Sdk/Storage/Web/Plugins + `CompactTileStorage` parity/fuzz/microbench + byte-for-byte Save/Load & allocation forensics + network RLE parity + Resilience & hot-reload (verified on both `3.3.15` and `3.3.14`) |
 | **SQLite Driver** | `Microsoft.Data.Sqlite 9.0.4` + `SQLitePCLRaw.lib.e_sqlite3 2.1.14` | WAL journaling, patched against `GHSA-2m69-gcr7-jv3q` |
-| **Optional TShock Compat Bridge** | `TShock 6.2.1` / `TSAPI 6.2.1` (API `2.1`) | Opt-in dynamic reflection host (zero compile-time reference); v0.5.0 focused on pure Boulder mode |
+| **Optional TShock Compat Bridge** | `TShock 6.2.1` / `TSAPI 6.2.1` (API `2.1`) | Opt-in dynamic reflection host (zero compile-time reference). **Requires Environment A (`-p:BoulderTerrariaTarget=1.4.5.8`)**: `TSAPI 6.2.1` throws `MissingFieldException: Terraria.RemoteClient.IsActive` on `OTAPI 3.3.15` (`1.4.6.1`), where `IsActive` changed from field to property |
 
 ## Vanilla Client Limitations (Honest Boundaries)
 

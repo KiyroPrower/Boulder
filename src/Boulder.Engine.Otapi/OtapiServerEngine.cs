@@ -107,7 +107,7 @@ public sealed class OtapiServerEngine : IBoulderServer, IDisposable
         _worldAdapter = new OtapiWorldAdapter(RunOnMainThread);
     }
 
-    public string Version => "0.5.0-rc3";
+    public string Version => "0.5.0";
     public IWorld World => _worldAdapter;
     public ILowLevelAccess LowLevel => _worldAdapter;
     public string ActiveTileStorageProvider => _activeTileProvider;

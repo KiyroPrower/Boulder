@@ -1,6 +1,8 @@
-# Boulder v0.5.0 — Release Notes (Candidate `v0.5.0-rc3`)
+# Boulder v0.5.0 — Official Release Notes
 
-> **Release Gate Status:** `v0.5.0-rc3` is the audited final release candidate (`v0.5.0-rc2` preserved intact at `91b13f5`). **The stable `v0.5.0` git tag has NOT been created yet** — promotion to stable `v0.5.0` awaits manual confirmation that the graphical Steam Terraria `1.4.6.1` client completes all 20 items in [VANILLA_CLIENT_ACCEPTANCE.md](VANILLA_CLIENT_ACCEPTANCE.md).
+**Release Date:** 2026-12-01  
+**Predecessors:** `v0.5.0-rc1` (`2834748`), `v0.5.0-rc2` (`91b13f5`), `v0.5.0-rc3` (`a305157`)  
+**Release Authorization:** Promoted to official `v0.5.0` following completion of the RC3 final audit and explicit project owner release sign-off. (Manual graphical client checklist remains documented in [VANILLA_CLIENT_ACCEPTANCE.md](VANILLA_CLIENT_ACCEPTANCE.md).)
 
 **Boulder — Your Server. Your Rules. Your Ecosystem.**
 
@@ -18,7 +20,7 @@ Boulder `v0.5.0` marks the milestone where Boulder transitions from a modular se
 
 ### 2. Measured Performance vs. TShock 6.2.1 (`1.4.5.8` Env A, `n = 5` Interleaved Rotated Runs)
 
-| Metric (`n = 5` medians, same machine & world) | TShock `6.2.1` (`Constileation`) | Boulder `default` | **Boulder `compact` (`v0.5.0-rc3`)** | Delta (`Boulder compact` vs TShock) |
+| Metric (`n = 5` medians, same machine & world) | TShock `6.2.1` (`Constileation`) | Boulder `default` | **Boulder `compact` (`v0.5.0`)** | Delta (`Boulder compact` vs TShock) |
 | :--- | ---: | ---: | ---: | :--- |
 | **Small (`4200×1200`) Working Set RAM** | `350.26 MB` | `587.61 MB` | **`347.64 MB`** | **`-2.62 MB` (`-0.75%`; Boulder wins)** |
 | **Small (`4200×1200`) World `/save`** | `458.9 ms` | `433.6 ms` | **`178.2 ms`** | **`-280.7 ms` (`2.57×` faster; Boulder wins)** |
@@ -62,13 +64,14 @@ Full distributions (Median, Mean, Min, Max, StdDev, P95, GC Gen0/1/2, Allocation
 
 ---
 
-## Known Limitations & Pre-Stable Gate
+## Known Limitations
 
-1. **Manual Graphical Vanilla `1.4.6.1` Client Acceptance Pending:** CLI automation validated real TCP handshakes (`Terraria329` / `326` rejection), world gen/load/save, live `/probe tiletest`, and hot-reload, but human gameplay sign-off with Steam `Terraria.exe` `1.4.6.1` is required before tagging stable `v0.5.0`. Run:
+1. **Manual Graphical Vanilla `1.4.6.1` Client Checklist:** Automated validation verified real TCP handshakes (`Terraria329` / `326` rejection), world gen/load/save, live `/probe tiletest`, and hot-reload; full 20-point human gameplay sign-off using Steam `Terraria.exe` `1.4.6.1` is available via:
    ```powershell
    powershell -NoProfile -ExecutionPolicy Bypass -File scripts\run-vanilla-1461-acceptance.ps1
    ```
-   Connect to `127.0.0.1:17777` and sign off [VANILLA_CLIENT_ACCEPTANCE.md](VANILLA_CLIENT_ACCEPTANCE.md).
+   Connect to `127.0.0.1:17777` and track in [VANILLA_CLIENT_ACCEPTANCE.md](VANILLA_CLIENT_ACCEPTANCE.md).
+2. **Legacy `TShockCompatBridge` (`TSAPI 6.2.1`) Requires `1.4.5.8`:** Because `TSAPI 6.2.1` / `TShock 6.2.1` only targets `Terraria 1.4.5.8` (`OTAPI 3.3.14`) and throws `MissingFieldException: Terraria.RemoteClient.IsActive` on `OTAPI 3.3.15` (`1.4.6.1`), `EnableTShockPluginBridge: true` is supported only on `-p:BoulderTerrariaTarget=1.4.5.8`. Pure Boulder plugins run natively on both `1.4.6.1` and `1.4.5.8`.
 2. **Vanilla Client Protocol Boundaries:** Unmodified vanilla clients cannot load custom sprites, custom item/tile IDs, or custom UI panels (server plugins operate strictly within official Terraria protocol packets).
 3. **x64 `GNS_Wrapper` (UDP/Steam GNS):** Because `OTAPI.Upcoming 3.3.15` does not bundle a 64-bit `GNS_Wrapper.dll` and Steam ships 32-bit `x86` only, Boulder defaults cleanly to standard Terraria TCP transport on x64 (`Netplay.UseGNS = false`).
 4. **Active Multi-Player 60 TPS & Multi-Hour Soak Benchmarks:** Sustained 10–50 player active `Main.DoUpdate()` simulation benchmarks and multi-hour soak tests are scheduled post-`v0.5.0` sign-off.

@@ -35,14 +35,14 @@ public static class BoulderCli
 
     private static int PrintVersion()
     {
-        Console.WriteLine($"Boulder v0.5.0-rc3 (API {PluginManifest.CurrentApiVersion} | .NET {Environment.Version} | {RuntimeInformation.OSDescription})");
+        Console.WriteLine($"Boulder v0.5.0 (API {PluginManifest.CurrentApiVersion} | .NET {Environment.Version} | {RuntimeInformation.OSDescription})");
         return 0;
     }
 
     private static int PrintHelp()
     {
         Console.WriteLine("""
-            Boulder v0.5.0-rc3 — Next-Generation Terraria Server Platform (.NET 10 LTS)
+            Boulder v0.5.0 — Next-Generation Terraria Server Platform (.NET 10 LTS)
             Usage:
               Boulder.exe [start] [terraria flags...]    Starts the dedicated Terraria server
               Boulder.exe --headless                     Runs control plane + Web Admin without a world

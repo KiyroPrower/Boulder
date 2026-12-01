@@ -1,6 +1,6 @@
 ﻿<#
 .SYNOPSIS
-    Launches an isolated Boulder v0.5.0-rc3 (Terraria 1.4.6.1 / Protocol 329 / OTAPI 3.3.15 /
+    Launches an isolated Boulder v0.5.0 (Terraria 1.4.6.1 / Protocol 329 / OTAPI 3.3.15 /
     CompactTileStorage) server on port 17777 using a disposable world in %TEMP% with
     Boulder.IntegrationProbe enabled and full session log capture for manual vanilla Terraria
     1.4.6.1 client acceptance testing.
@@ -58,7 +58,7 @@ if ($FreshWorld -and (Test-Path $worldPath)) {
     Remove-Item "$saveDir\AcceptanceWorld_1461*" -Force
 }
 
-Write-Host "=== Publishing Boulder v0.5.0-rc3 (Terraria 1.4.6.1 / Protocol 329 / OTAPI 3.3.15) ===" -ForegroundColor Cyan
+Write-Host "=== Publishing Boulder v0.5.0 (Terraria 1.4.6.1 / Protocol 329 / OTAPI 3.3.15) ===" -ForegroundColor Cyan
 & $dotnetExe publish "$repoRoot\src\Boulder.Server\Boulder.Server.csproj" -c Release -p:BoulderTerrariaTarget=1.4.6.1 -o $serverDir --nologo
 if ($LASTEXITCODE -ne 0) { throw "Failed to publish Boulder.Server (1.4.6.1)." }
 
@@ -74,7 +74,7 @@ $token = 'boulder-1461-acceptance'
 @"
 {
   "Server": {
-    "Name": "Boulder v0.5.0-rc3 Acceptance (Terraria 1.4.6.1 / Proto 329)",
+    "Name": "Boulder v0.5.0 Acceptance (Terraria 1.4.6.1 / Proto 329)",
     "Port": $Port,
     "MaxPlayers": 16,
     "Password": "",
@@ -82,7 +82,7 @@ $token = 'boulder-1461-acceptance'
     "PluginsDirectory": "plugins",
     "DatabasePath": "data/boulder.db",
     "CommandPrefix": "/",
-    "Motd": "Boulder v0.5.0-rc3 | Terraria 1.4.6.1 (Protocol 329) | TileStorage: $TileProvider | Run /probe status",
+    "Motd": "Boulder v0.5.0 | Terraria 1.4.6.1 (Protocol 329) | TileStorage: $TileProvider | Run /probe status",
     "SlowHandlerWarningMs": 10.0
   },
   "Security": {
@@ -116,7 +116,7 @@ $worldAction = if (Test-Path $worldPath) { 'RELOAD EXISTING DISPOSABLE WORLD' } 
 
 Write-Host ""
 Write-Host "========================================================================" -ForegroundColor Green
-Write-Host "  BOULDER v0.5.0-rc3 — VANILLA TERRARIA 1.4.6.1 ACCEPTANCE KIT" -ForegroundColor Green
+Write-Host "  BOULDER v0.5.0 — VANILLA TERRARIA 1.4.6.1 ACCEPTANCE KIT" -ForegroundColor Green
 Write-Host "========================================================================" -ForegroundColor Green
 Write-Host "  Terraria Target:  v1.4.6.1 (Protocol 329 / OTAPI.Upcoming 3.3.15)"
 Write-Host "  Runtime:          $dotnetExe"
@@ -148,7 +148,7 @@ if (-not (Test-Path $worldPath)) {
 
 # Write session header directly into the preserved log file before server output
 @"
-=== Boulder v0.5.0-rc3 Vanilla Acceptance Session ===
+=== Boulder v0.5.0 Vanilla Acceptance Session ===
 Timestamp:  $(Get-Date -Format 'O')
 Protocol:   Terraria v1.4.6.1 (Protocol 329 / OTAPI 3.3.15)
 Endpoint:   127.0.0.1:$Port (WebAdmin 127.0.0.1:$WebAdminPort)

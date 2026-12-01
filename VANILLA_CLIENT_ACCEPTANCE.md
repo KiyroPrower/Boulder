@@ -1,6 +1,6 @@
-# Boulder v0.5.0-rc3 — Vanilla Terraria 1.4.6.1 Client Acceptance Protocol
+# Boulder v0.5.0 — Vanilla Terraria 1.4.6.1 Client Acceptance Protocol
 
-**Target Server Build:** Boulder `v0.5.0-rc3` (Environment B — `OTAPI.Upcoming 3.3.15`, **Terraria `v1.4.6.1` / Protocol `329`**, `.NET 10.0.15 LTS`, `CompactTileStorage` + `CompactTileWorldSerializer` active)  
+**Target Server Build:** Boulder `v0.5.0` (Environment B — `OTAPI.Upcoming 3.3.15`, **Terraria `v1.4.6.1` / Protocol `329`**, `.NET 10.0.15 LTS`, `CompactTileStorage` + `CompactTileWorldSerializer` active)  
 **Target Client:** Official Steam Vanilla Terraria `v1.4.6.1` (`C:\Program Files (x86)\Steam\steamapps\common\Terraria\Terraria.exe`, verified `FileVersion=1.4.6.1`, `curRelease=329`)  
 **Acceptance Port:** **`17777`** (WebAdmin **`17878`**) — isolated from any existing port `7777` server  
 **Current Acceptance Status:** **PENDING MANUAL EXECUTION WITH GRAPHICAL CLIENT**
@@ -48,7 +48,7 @@ Every row below **MUST be executed manually** by a human operator using the grap
 
 | # | Execution Mode | Manual Operation in Graphical Steam Terraria `1.4.6.1` | Expected Server / Client Observation | Status |
 | :-: | :---: | :--- | :--- | :---: |
-| **1** | Manual (Host) | Launch Boulder via `run-vanilla-1461-acceptance.ps1` | Banner shows `v0.5.0-rc3`, `Terraria v1.4.6.1 (Protocol 329 / OTAPI 3.3.15)`, `.NET 10.0.15`, `Tile storage provider active: compact`, `Listening on port 17777` | `[ ]` |
+| **1** | Manual (Host) | Launch Boulder via `run-vanilla-1461-acceptance.ps1` | Banner shows `v0.5.0`, `Terraria v1.4.6.1 (Protocol 329 / OTAPI 3.3.15)`, `.NET 10.0.15`, `Tile storage provider active: compact`, `Listening on port 17777` | `[ ]` |
 | **2** | Manual (GUI) | Connect Steam Terraria `1.4.6.1` to `127.0.0.1:17777` | Client connects without version mismatch or disconnect | `[ ]` |
 | **3** | Manual (GUI) | Complete protocol handshake & world tile download | World download reaches 100%, zero client crash (`Main.UpdateWeather` sanitized) | `[ ]` |
 | **4** | Manual (GUI) | Enter the world at spawn | Character spawns cleanly; MOTD displays `Protocol 329`; `IntegrationProbe` logs `PlayerJoined` with name, HP, and coordinates | `[ ]` |

@@ -29,7 +29,7 @@ public static class Program
 {
     public static async Task<int> Main(string[] args)
     {
-        try { Console.Title = "Boulder v0.5.0-rc3 — Next-Gen Terraria Server (.NET 10 LTS)"; } catch { }
+        try { Console.Title = "Boulder v0.5.0 — Next-Gen Terraria Server (.NET 10 LTS)"; } catch { }
 
         string configPath = GetArgValue(args, "--config") ?? Path.Combine(AppContext.BaseDirectory, "boulder.json");
 
@@ -323,7 +323,7 @@ public static class Program
     private static void PrintBanner(ILogger logger, BoulderConfig config, bool headless)
     {
         logger.LogInformation("=================================================================");
-        logger.LogInformation("  BOULDER v0.5.0-rc3 (.NET {Runtime}) — Your Server. Your Rules.", Environment.Version);
+        logger.LogInformation("  BOULDER v0.5.0 (.NET {Runtime}) — Your Server. Your Rules.", Environment.Version);
         logger.LogInformation("  Compact Tile Storage ({TileProvider}) | Collectible ALC | SQLite WAL", config.Engine.TileStorage.Provider);
         logger.LogInformation("  Mode: {Mode} | Legacy Bridge: {Bridge} | WebAdmin: {Web}",
             headless ? "Headless Control Plane" : "Direct OTAPI Dedicated Server",

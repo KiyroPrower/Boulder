@@ -5,7 +5,18 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and Sema
 
 ---
 
-## [0.5.0-rc3] — 2026-12-01 *(Release Candidate Final Audit — Pending Manual Vanilla 1.4.6.1 Graphical Sign-Off)*
+## [0.5.0] — 2026-12-01 *(Official Release)*
+
+### Summary
+Official `v0.5.0` release consolidating all engineering, performance, compatibility, and audit milestones from `v0.5.0-rc1` (`2834748`), `v0.5.0-rc2` (`91b13f5`), and `v0.5.0-rc3` (`a305157`):
+- **Runtime:** `.NET 10.0.15 LTS` (`SDK 10.0.404`) + `MonoMod.RuntimeDetour 25.3.6` (`MonoMod.Core 1.3.6`).
+- **Dual-Target Terraria Support:** Default **Terraria `1.4.6.1` (`OTAPI.Upcoming 3.3.15`, Protocol `329`)** with automatic x64 `Netplay.UseGNS` -> TCP fallback, plus isolated Environment A **Terraria `1.4.5.8` (`OTAPI.Upcoming 3.3.14`, Protocol `326`)** via `-p:BoulderTerrariaTarget=1.4.5.8`.
+- **Clean-Room MIT Tile Engine:** `CompactTileStorage` (`14 B/tile`, `0` GC refs) + zero-allocation `CompactTileWorldSerializer` (**SHA-256 bit-for-bit identical `.wld` tile sections** across `11.97 MB` Large worlds): **`347.64 MB` Small / `560.10 MB` Large RAM** (below `TShock 6.2.1 ConstileationProvider`) and **`178.2 ms` Small / `378.0 ms` Large saves** (`2.20×–2.57×` faster than TShock, `+0` GC collections on 5/5 Large saves; **`91.5 ms`** on `1.4.6.1`).
+- **Quality & Docs:** `34/34` xUnit tests PASS (`0` errors, `0` warnings) on both targets, zero breaking changes to `Boulder.Sdk`, zero GPL-3.0 code in Boulder core, documented `TShockCompatBridge` `1.4.5.8` boundary (`RemoteClient.IsActive` field->property change in `1.4.6.1`), `RELEASE_NOTES_v0.5.0.md`, and hardened port `17777` acceptance kit.
+
+---
+
+## [0.5.0-rc3] — 2026-12-01 (`a305157`)
 
 ### Added
 - **`CompactTileWorldSerializer`** (`src/Boulder.Engine.Otapi/TileStorage/CompactTileWorldSerializer.cs`): clean-room zero-allocation direct `CompactTileData[]` bulk serializer/deserializer hooked to `On.Terraria.IO.WorldFile.SaveWorldTiles` and `On.Terraria.IO.WorldFile.LoadWorldTiles` (only when `Main.tile is CompactTileStorage`), using 64 KiB `ArrayPool<byte>` write buffering and vectorized `Span<CompactTileData>.Fill` RLE expansion.
