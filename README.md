@@ -1,7 +1,3 @@
-# Boulder — Next-Generation Terraria Server Platform
-
-> **Boulder — Your Server. Your Rules. Your Ecosystem.**
-
 **Boulder `v0.5.0`** is a plugin-first, engine-decoupled Terraria dedicated server built on **`.NET 10.0.15 LTS`** directly over **OTAPI** (`3.3.15` for **Terraria `1.4.6.1` / Protocol `329`** by default, or `3.3.14` for **Terraria `1.4.5.8` / Protocol `326`** via `-p:BoulderTerrariaTarget=1.4.5.8`).
 
 Boulder independently replaces TSAPI and TShock with clean-room MIT **`CompactTileStorage`** + zero-allocation **`CompactTileWorldSerializer`**, formal `plugin.json` manifests, Kahn topological dependency resolution, collectible `AssemblyLoadContext` hot-reload, Dual-Layer APIs (High-Level + opt-in Low-Level), cross-plugin services, async SQLite WAL storage, O(1) spatial regions, packet firewall, microsecond `Avg/P50/P95/P99/Max` profiler + slow-handler watchdog, CLI diagnostics, and an embedded zero-dependency Web Admin UI.
