@@ -1,6 +1,8 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <Description>Modern, OTAPI-free Plugin SDK for Boulder Terraria Server with DI, async commands, typed EventBus, and hot-reload support.</Description>
+    <Description>Modern, OTAPI-free Plugin SDK (API 2.0, backward compatible with v1.0) for Boulder Terraria Server with DI, async commands, typed EventBus, gameplay modding, threading, and hot-reload support.</Description>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
   </PropertyGroup>
 
   <ItemGroup>

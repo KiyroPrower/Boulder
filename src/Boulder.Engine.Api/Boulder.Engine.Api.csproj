@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>Boulder API 2.0 Layer 2 — Direct strongly-typed Terraria engine access with CompactTileStorage integrity protection and Terraria 1.4.5.8 / 1.4.6.1 capability adaptation.</Description>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="OTAPI.Upcoming" Version="$(OtapiUpcomingVersion)" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="9.0.4" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Boulder.Sdk\Boulder.Sdk.csproj" />
+    <ProjectReference Include="..\Boulder.Hooking\Boulder.Hooking.csproj" />
+  </ItemGroup>
+</Project>

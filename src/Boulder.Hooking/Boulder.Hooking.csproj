@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>Boulder API 2.0 Layer 3 — Advanced MonoMod runtime hooking (Prefix/Postfix/On detours, IL hooks, conflict detection, telemetry, Reflection API, and hot-unload cleanup).</Description>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="MonoMod.RuntimeDetour" Version="25.3.6" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="9.0.4" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Boulder.Sdk\Boulder.Sdk.csproj" />
+  </ItemGroup>
+</Project>

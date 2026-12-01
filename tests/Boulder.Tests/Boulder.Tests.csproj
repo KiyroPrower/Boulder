@@ -16,6 +16,7 @@
     <ProjectReference Include="..\..\src\Boulder.Sdk\Boulder.Sdk.csproj" />
     <ProjectReference Include="..\..\src\Boulder.Storage\Boulder.Storage.csproj" />
     <ProjectReference Include="..\..\src\Boulder.Core\Boulder.Core.csproj" />
+    <ProjectReference Include="..\..\src\Boulder.Hooking\Boulder.Hooking.csproj" />
     <ProjectReference Include="..\..\src\Boulder.Web\Boulder.Web.csproj" />
     <ProjectReference Include="..\..\src\Boulder.Engine.Otapi\Boulder.Engine.Otapi.csproj" />
     <!-- Reference native plugins as build dependencies for real Hot-Reload ALC tests -->

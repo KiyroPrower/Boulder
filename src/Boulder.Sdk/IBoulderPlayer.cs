@@ -1,6 +1,21 @@
+using Boulder.Sdk.Engine;
 using Boulder.Sdk.Models;
 
 namespace Boulder.Sdk;
+
+/// <summary>Immutable snapshot of an active buff or debuff on a player.</summary>
+public readonly record struct PlayerBuffSnapshot(int Slot, int BuffType, int RemainingTicks);
+
+/// <summary>Immutable snapshot of a player's visual appearance metadata.</summary>
+public readonly record struct PlayerAppearanceSnapshot(
+    int SkinVariant,
+    int Hair,
+    byte HairDye,
+    RgbaColor HairColor,
+    RgbaColor SkinColor,
+    RgbaColor EyeColor,
+    RgbaColor ShirtColor,
+    RgbaColor PantsColor);
 
 public interface ICommandSender
 {
@@ -44,4 +59,30 @@ public interface IBoulderPlayer : ICommandSender
     void SyncWorldInfo();
     SscCharacterSnapshot CaptureSscSnapshot();
     void ApplySscSnapshot(SscCharacterSnapshot snapshot);
+
+    // --- API 2.0 additive high-level player controls & queries ---
+    float PositionX => TileX * 16f;
+    float PositionY => TileY * 16f;
+    float VelocityX => 0f;
+    float VelocityY => 0f;
+    byte Team => 0;
+    bool IsPvpEnabled => false;
+    int Defense => 0;
+    int SelectedSlot => 0;
+    int RespawnTimer => 0;
+
+    IReadOnlyList<PlayerBuffSnapshot> GetBuffs() => Array.Empty<PlayerBuffSnapshot>();
+    IReadOnlyList<ItemSlotSnapshot> GetInventory() => Array.Empty<ItemSlotSnapshot>();
+    IReadOnlyList<ItemSlotSnapshot> GetEquipment() => Array.Empty<ItemSlotSnapshot>();
+    PlayerAppearanceSnapshot GetAppearance() => default;
+
+    void AddBuff(int buffType, int durationTicks) { }
+    void ClearBuff(int buffType) { }
+    void SetPvp(bool enabled, bool sync = true) { }
+    void SetTeam(byte team, bool sync = true) { }
+    void Damage(int amount, string? deathReason = null, int hitDirection = 0, bool pvp = false) { }
+    void Kill(string? deathReason = null) => Damage(999999, deathReason);
+    void Respawn() { }
+    bool GiveItem(int itemType, int stack = 1, byte prefix = 0) => false;
+    void SetVelocity(float vx, float vy) { }
 }

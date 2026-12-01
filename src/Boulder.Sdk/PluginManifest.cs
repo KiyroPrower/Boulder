@@ -21,6 +21,7 @@ public enum PluginLifecycleState
 public sealed class PluginManifest
 {
     public const string CurrentApiVersion = "1.0";
+    public const string Api2Version = "2.0";
 
     [JsonPropertyName("id")]
     public string Id { get; set; } = string.Empty;
@@ -60,6 +61,12 @@ public sealed class PluginManifest
 
     [JsonPropertyName("loadOrder")]
     public int LoadOrder { get; set; } = 100;
+
+    [JsonPropertyName("supportedTerrariaVersions")]
+    public List<string> SupportedTerrariaVersions { get; set; } = new();
+
+    [JsonPropertyName("requiredCapabilities")]
+    public List<string> RequiredCapabilities { get; set; } = new();
 }
 
 public sealed record PluginDiagnostic(
