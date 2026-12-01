@@ -97,7 +97,7 @@ public sealed class OtapiServerEngine : IBoulderServer, IDisposable
         _worldAdapter = new OtapiWorldAdapter(RunOnMainThread);
     }
 
-    public string Version => "0.4.0";
+    public string Version => "0.4.1";
     public IWorld World => _worldAdapter;
     public ILowLevelAccess LowLevel => _worldAdapter;
     public string EngineName => _headlessMode
@@ -350,6 +350,7 @@ public sealed class OtapiServerEngine : IBoulderServer, IDisposable
 
         // 1. Direct OTAPI packet (inbound + outbound), UUID, WorldGen, NPC, and Console hooks
         Hooks.MessageBuffer.GetData += OnOtapiGetData;
+        Hooks.NetMessage.SendData += OnOtapiSendData;
         Hooks.NetMessage.SendBytes += OnOtapiSendBytes;
         Hooks.MessageBuffer.ClientUUIDReceived += OnOtapiClientUuid;
         Hooks.Main.CommandProcess += OnOtapiConsoleCommand;
@@ -379,6 +380,7 @@ public sealed class OtapiServerEngine : IBoulderServer, IDisposable
         }
 
         Hooks.MessageBuffer.GetData -= OnOtapiGetData;
+        Hooks.NetMessage.SendData -= OnOtapiSendData;
         Hooks.NetMessage.SendBytes -= OnOtapiSendBytes;
         Hooks.MessageBuffer.ClientUUIDReceived -= OnOtapiClientUuid;
         Hooks.Main.CommandProcess -= OnOtapiConsoleCommand;
@@ -420,6 +422,7 @@ public sealed class OtapiServerEngine : IBoulderServer, IDisposable
         _lastTickTimestamp = tickStart;
 
         DrainMainThreadQueue();
+        SanitizeWeatherState();
 
         orig(self, ref gameTime);
 
@@ -707,6 +710,41 @@ public sealed class OtapiServerEngine : IBoulderServer, IDisposable
         }
 
         return false;
+    }
+
+    private void OnOtapiSendData(object? sender, Hooks.NetMessage.SendDataEventArgs args)
+    {
+        if (args.Event == HookEvent.Before && args.MsgType == (int)PacketId.WorldInfo)
+        {
+            SanitizeWeatherState();
+        }
+    }
+
+    /// <summary>
+    /// Guards vanilla Terraria 1.4.5 clients against ArgumentOutOfRangeException in Main.UpdateWeather:
+    /// vanilla computes rand.Next((int)(num5 * (2f - windSpeedTarget) / 2f)), which crashes any client
+    /// if a plugin (e.g., Sandstorm/Challenger) or saved world sets windSpeedTarget >= 2f or maxRaining >= 2f.
+    /// </summary>
+    private void SanitizeWeatherState()
+    {
+        if (float.IsNaN(Main.windSpeedTarget) || float.IsInfinity(Main.windSpeedTarget) || Math.Abs(Main.windSpeedTarget) > 0.8f)
+        {
+            float bad = Main.windSpeedTarget;
+            Main.windSpeedTarget = float.IsFinite(bad) ? Math.Clamp(bad, -0.8f, 0.8f) : 0f;
+            _logger.LogWarning("Sanitized out-of-range windSpeedTarget ({Bad}) -> {Fixed} to prevent vanilla 1.4.5 client UpdateWeather crash.", bad, Main.windSpeedTarget);
+        }
+
+        if (float.IsNaN(Main.windSpeedCurrent) || float.IsInfinity(Main.windSpeedCurrent) || Math.Abs(Main.windSpeedCurrent) > 0.8f)
+        {
+            Main.windSpeedCurrent = float.IsFinite(Main.windSpeedCurrent) ? Math.Clamp(Main.windSpeedCurrent, -0.8f, 0.8f) : 0f;
+        }
+
+        if (float.IsNaN(Main.maxRaining) || float.IsInfinity(Main.maxRaining) || Main.maxRaining < 0f || Main.maxRaining > 1.0f)
+        {
+            float badRain = Main.maxRaining;
+            Main.maxRaining = float.IsFinite(badRain) ? Math.Clamp(badRain, 0f, 1.0f) : 0f;
+            _logger.LogWarning("Sanitized out-of-range maxRaining ({Bad}) -> {Fixed} to prevent vanilla 1.4.5 client UpdateWeather crash.", badRain, Main.maxRaining);
+        }
     }
 
     private void OnOtapiSendBytes(object? sender, Hooks.NetMessage.SendBytesEventArgs args)

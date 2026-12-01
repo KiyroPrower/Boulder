@@ -4,7 +4,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <LangVersion>latest</LangVersion>
-    <Version>0.4.0</Version>
+    <Version>0.4.1</Version>
     <Authors>Boulder Contributors</Authors>
     <Company>Boulder</Company>
     <Product>Boulder Terraria Server</Product>

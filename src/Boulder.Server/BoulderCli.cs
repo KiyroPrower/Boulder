@@ -35,7 +35,7 @@ public static class BoulderCli
 
     private static int PrintVersion()
     {
-        Console.WriteLine($"Boulder v0.4.0 (API {PluginManifest.CurrentApiVersion} | .NET {Environment.Version} | {RuntimeInformation.OSDescription})");
+        Console.WriteLine($"Boulder v0.4.1 (API {PluginManifest.CurrentApiVersion} | .NET {Environment.Version} | {RuntimeInformation.OSDescription})");
         return 0;
     }
 
