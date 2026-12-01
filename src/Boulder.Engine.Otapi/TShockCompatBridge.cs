@@ -19,6 +19,8 @@ public sealed class TShockCompatBridge : IDisposable
     private readonly ILogger<TShockCompatBridge> _logger;
     private Assembly? _tsapiAssembly;
     private Type? _serverApiType;
+    private FieldInfo? _tshockPlayersField;
+    private bool _tshockPlayersLookupDone;
     private bool _attached;
     private bool _resolverInstalled;
 
@@ -178,6 +180,56 @@ public sealed class TShockCompatBridge : IDisposable
         catch (Exception ex)
         {
             _logger.LogWarning(ex, "Legacy TShock command dispatch failed for '{Command}'.", rawCommand);
+            return false;
+        }
+    }
+
+    /// <summary>
+    /// Checks whether a connected player holds a permission (or SuperAdmin wildcard) inside TShock's
+    /// active group system so TShock-authenticated superadmins seamlessly access Boulder commands.
+    /// </summary>
+    public bool HasLegacyPermission(int playerIndex, string permission)
+    {
+        if (!_attached || playerIndex < 0 || string.IsNullOrWhiteSpace(permission))
+        {
+            return false;
+        }
+
+        try
+        {
+            if (!_tshockPlayersLookupDone)
+            {
+                _tshockPlayersLookupDone = true;
+                Assembly? tshockAsm = AppDomain.CurrentDomain
+                    .GetAssemblies()
+                    .FirstOrDefault(a => string.Equals(a.GetName().Name, "TShockAPI", StringComparison.OrdinalIgnoreCase));
+                _tshockPlayersField = tshockAsm?
+                    .GetType("TShockAPI.TShock")?
+                    .GetField("Players", BindingFlags.Static | BindingFlags.Public);
+            }
+
+            if (_tshockPlayersField?.GetValue(null) is not Array players || playerIndex >= players.Length)
+            {
+                return false;
+            }
+
+            object? tsPlayer = players.GetValue(playerIndex);
+            if (tsPlayer is null)
+            {
+                return false;
+            }
+
+            object? group = tsPlayer.GetType().GetProperty("Group", BindingFlags.Instance | BindingFlags.Public)?.GetValue(tsPlayer);
+            if (group is null)
+            {
+                return false;
+            }
+
+            MethodInfo? hasPerm = group.GetType().GetMethod("HasPermission", BindingFlags.Instance | BindingFlags.Public, null, new[] { typeof(string) }, null);
+            return hasPerm?.Invoke(group, new object[] { permission }) is bool allowed && allowed;
+        }
+        catch
+        {
             return false;
         }
     }

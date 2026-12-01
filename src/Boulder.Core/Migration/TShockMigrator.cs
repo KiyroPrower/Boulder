@@ -1,4 +1,5 @@
 using System.Text.Json;
+using System.Text.RegularExpressions;
 using Boulder.Core.Configuration;
 using Boulder.Sdk.Models;
 using Boulder.Storage.Models;
@@ -234,11 +235,32 @@ public static class TShockMigrator
                 string firstLine = File.ReadLines(motdPath).FirstOrDefault(l => !string.IsNullOrWhiteSpace(l)) ?? string.Empty;
                 if (!string.IsNullOrWhiteSpace(firstLine))
                 {
-                    config.Server.Motd = firstLine.Replace("TShock", "Boulder", StringComparison.OrdinalIgnoreCase);
+                    config.Server.Motd = SanitizeMotdBranding(firstLine);
                 }
             }
             catch { }
         }
+    }
+
+    /// <summary>
+    /// Replaces both plain "TShock" and TShock's default per-letter rainbow-colored tag sequence
+    /// ([c/HEX:T][c/HEX:S][c/HEX:h][c/HEX:o][c/HEX:c][c/HEX:k]) with Boulder branding.
+    /// </summary>
+    public static string SanitizeMotdBranding(string motdLine)
+    {
+        if (string.IsNullOrEmpty(motdLine))
+        {
+            return motdLine;
+        }
+
+        const string boulderRainbow = "[c/7ddff8:B][c/81dbf6:o][c/86d7f4:u][c/8ad3f3:l][c/8ecef1:d][c/93caef:e][c/9ac6ed:r]";
+        string replaced = Regex.Replace(
+            motdLine,
+            @"\[c/[0-9a-fA-F]+:T\]\[c/[0-9a-fA-F]+:S\]\[c/[0-9a-fA-F]+:h\]\[c/[0-9a-fA-F]+:o\]\[c/[0-9a-fA-F]+:c\]\[c/[0-9a-fA-F]+:k\]",
+            boulderRainbow,
+            RegexOptions.IgnoreCase);
+
+        return replaced.Replace("TShock", "Boulder", StringComparison.OrdinalIgnoreCase);
     }
 
     private static async Task<(int Groups, int Accounts, int Regions, int Bans)> ImportTShockSqliteAsync(

@@ -16,6 +16,7 @@ public sealed class OtapiPlayerAdapter : IBoulderPlayer
 {
     private readonly IPermissionService _permissions;
     private readonly Action<Action> _runOnMainThread;
+    private readonly Func<int, string, bool>? _legacyPermissionFallback;
 
     public OtapiPlayerAdapter(
         int index,
@@ -23,7 +24,8 @@ public sealed class OtapiPlayerAdapter : IBoulderPlayer
         string ipAddress,
         string clientUuid,
         IPermissionService permissions,
-        Action<Action> runOnMainThread)
+        Action<Action> runOnMainThread,
+        Func<int, string, bool>? legacyPermissionFallback = null)
     {
         Index = index;
         GroupName = defaultGroup;
@@ -31,6 +33,7 @@ public sealed class OtapiPlayerAdapter : IBoulderPlayer
         ClientUuid = clientUuid;
         _permissions = permissions;
         _runOnMainThread = runOnMainThread;
+        _legacyPermissionFallback = legacyPermissionFallback;
     }
 
     public int Index { get; }
@@ -59,7 +62,9 @@ public sealed class OtapiPlayerAdapter : IBoulderPlayer
     public int MaxMana => NativePlayer?.statManaMax2 ?? 0;
     public bool IsDead => NativePlayer?.dead ?? false;
 
-    public bool HasPermission(string permission) => _permissions.HasPermission(GroupName, permission);
+    public bool HasPermission(string permission) =>
+        _permissions.HasPermission(GroupName, permission) ||
+        (_legacyPermissionFallback?.Invoke(Index, permission) ?? false);
 
     public void SetAuthentication(long accountId, string accountName, string groupName)
     {

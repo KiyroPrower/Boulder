@@ -1,3 +1,4 @@
+using System.Buffers.Binary;
 using System.Collections.Concurrent;
 using System.Diagnostics;
 using System.Reflection;
@@ -25,8 +26,10 @@ using ModFramework;
 using OTAPI;
 using Terraria;
 using Terraria.Chat;
+using Terraria.GameContent.NetModules;
 using Terraria.IO;
 using Terraria.Localization;
+using Terraria.Net;
 
 namespace Boulder.Engine.Otapi;
 
@@ -67,6 +70,7 @@ public sealed class OtapiServerEngine : IBoulderServer, IDisposable
     private long _lastTickTimestamp;
     private bool _inDoUpdate;
     private bool _hooksInstalled;
+    private bool _earlyCommandHooksInstalled;
     private bool _tileHookInstalled;
     private bool _isRunning;
     private bool _headlessMode;
@@ -353,7 +357,11 @@ public sealed class OtapiServerEngine : IBoulderServer, IDisposable
         // initialized BEFORE touching Terraria.Main or installing any hooks — required in pure Boulder mode.
         EnsureOtapiEnvironment(mergedArgs);
 
-        // Attach TShock 6.x Legacy Plugin Compatibility Bridge first (if enabled) so TSAPI loads ServerPlugins/
+        // Install Boulder's early command interceptors BEFORE TSAPI attaches so native Boulder commands
+        // (/happiness, /bplugins, /boulder, /tps, /profiler, etc.) run before TShock rejects them as unknown.
+        InstallEarlyCommandHooks();
+
+        // Attach TShock 6.x Legacy Plugin Compatibility Bridge (if enabled) so TSAPI loads ServerPlugins/
         bool bridged = _compatBridge.TryAttachBeforeLaunch(mergedArgs);
 
         InstallOtapiHooks();
@@ -524,6 +532,18 @@ public sealed class OtapiServerEngine : IBoulderServer, IDisposable
         return fallback;
     }
 
+    private void InstallEarlyCommandHooks()
+    {
+        if (_earlyCommandHooksInstalled)
+        {
+            return;
+        }
+
+        Hooks.MessageBuffer.GetData += OnOtapiEarlyChatCommand;
+        Hooks.Main.CommandProcess += OnOtapiConsoleCommand;
+        _earlyCommandHooksInstalled = true;
+    }
+
     private void InstallOtapiHooks()
     {
         if (_hooksInstalled)
@@ -531,12 +551,11 @@ public sealed class OtapiServerEngine : IBoulderServer, IDisposable
             return;
         }
 
-        // 1. Direct OTAPI packet (inbound + outbound), UUID, WorldGen, NPC, and Console hooks
+        // 1. Direct OTAPI packet (inbound + outbound), UUID, WorldGen, and NPC hooks
         Hooks.MessageBuffer.GetData += OnOtapiGetData;
         Hooks.NetMessage.SendData += OnOtapiSendData;
         Hooks.NetMessage.SendBytes += OnOtapiSendBytes;
         Hooks.MessageBuffer.ClientUUIDReceived += OnOtapiClientUuid;
-        Hooks.Main.CommandProcess += OnOtapiConsoleCommand;
         Hooks.NPC.Spawn += OnOtapiNpcSpawn;
         Hooks.NPC.Killed += OnOtapiNpcKilled;
         Hooks.WorldGen.HardmodeTileUpdate += OnOtapiHardmodeTileUpdate;
@@ -583,11 +602,17 @@ public sealed class OtapiServerEngine : IBoulderServer, IDisposable
         Hooks.NetMessage.SendData -= OnOtapiSendData;
         Hooks.NetMessage.SendBytes -= OnOtapiSendBytes;
         Hooks.MessageBuffer.ClientUUIDReceived -= OnOtapiClientUuid;
-        Hooks.Main.CommandProcess -= OnOtapiConsoleCommand;
         Hooks.NPC.Spawn -= OnOtapiNpcSpawn;
         Hooks.NPC.Killed -= OnOtapiNpcKilled;
         Hooks.WorldGen.HardmodeTileUpdate -= OnOtapiHardmodeTileUpdate;
         Hooks.WorldGen.Meteor -= OnOtapiMeteor;
+
+        if (_earlyCommandHooksInstalled)
+        {
+            Hooks.MessageBuffer.GetData -= OnOtapiEarlyChatCommand;
+            Hooks.Main.CommandProcess -= OnOtapiConsoleCommand;
+            _earlyCommandHooksInstalled = false;
+        }
 
         On.Terraria.Main.DoUpdate -= OnTerrariaDoUpdate;
         Main.OnTickForThirdPartySoftwareOnly -= OnThirdPartyTick;
@@ -922,7 +947,8 @@ public sealed class OtapiServerEngine : IBoulderServer, IDisposable
             ip,
             uuid,
             _permissions,
-            RunOnMainThread);
+            RunOnMainThread,
+            _compatBridge.HasLegacyPermission);
         _players[plr] = adapter;
 
         var joining = new PlayerJoiningEvent(plr, adapter.Name, ip, uuid);
@@ -938,9 +964,19 @@ public sealed class OtapiServerEngine : IBoulderServer, IDisposable
 
         _events.Publish(new PlayerJoinedEvent(adapter));
 
-        if (!string.IsNullOrWhiteSpace(_config.Server.Motd))
+        bool tshockHandlesMotd = _compatBridge.IsActive &&
+            File.Exists(Path.Combine(AppContext.BaseDirectory, "tshock", "motd.txt"));
+        if (!tshockHandlesMotd && !string.IsNullOrWhiteSpace(_config.Server.Motd))
         {
-            adapter.SendMessage(_config.Server.Motd, RgbaColor.Accent);
+            string formattedMotd = FormatMotd(
+                _config.Server.Motd,
+                Main.worldName,
+                _config.Server.Name,
+                OnlinePlayers.Count,
+                MaxPlayers,
+                OnlinePlayers.Select(p => p.Name),
+                _config.Server.CommandPrefix);
+            adapter.SendMessage(formattedMotd, RgbaColor.Accent);
         }
 
         _logger.LogInformation("Player '{Name}' joined (slot={Slot}, ip={Ip}).", adapter.Name, plr, ip);
@@ -1013,6 +1049,107 @@ public sealed class OtapiServerEngine : IBoulderServer, IDisposable
         }
 
         orig(self, message, clientId);
+    }
+
+    /// <summary>
+    /// Runs BEFORE TSAPI's MessageBuffer.GetData handler so in-game chat commands owned by Boulder
+    /// (native plugins like /happiness or bridge-safe commands like /bplugins, /tps, /boulder)
+    /// execute cleanly instead of being rejected by TShock as unknown commands.
+    /// </summary>
+    private void OnOtapiEarlyChatCommand(object? sender, Hooks.MessageBuffer.GetDataEventArgs args)
+    {
+        if (!_compatBridge.IsActive || args.Result == HookResult.Cancel || args.Instance is null ||
+            args.PacketId != (byte)PacketId.LoadNetModule)
+        {
+            return;
+        }
+
+        int clientId = args.Instance.whoAmI;
+        OtapiPlayerAdapter? player = (uint)clientId < (uint)_players.Length ? _players[clientId] : null;
+        if (player is null)
+        {
+            return;
+        }
+
+        int payloadStart = args.ReadOffset;
+        int payloadLen = Math.Max(0, args.Length - (payloadStart - args.Start));
+        byte[] buf = args.Instance.readBuffer;
+        if (payloadStart < 0 || payloadLen < 4 || payloadStart + payloadLen > buf.Length)
+        {
+            return;
+        }
+
+        ushort moduleId = BinaryPrimitives.ReadUInt16LittleEndian(buf.AsSpan(payloadStart, 2));
+        if (moduleId != NetManager.Instance.GetId<NetTextModule>())
+        {
+            return;
+        }
+
+        try
+        {
+            using var ms = new MemoryStream(buf, payloadStart + 2, payloadLen - 2, writable: false);
+            using var br = new BinaryReader(ms);
+            ChatMessage message = ChatMessage.Deserialize(br);
+            string text = message?.Text ?? string.Empty;
+            if (string.IsNullOrWhiteSpace(text))
+            {
+                return;
+            }
+
+            string prefix = string.IsNullOrEmpty(_config.Server.CommandPrefix) ? "/" : _config.Server.CommandPrefix;
+            string? cmdText = null;
+            if (text.StartsWith(prefix, StringComparison.Ordinal))
+            {
+                cmdText = text[prefix.Length..];
+            }
+            else if (text.StartsWith('.') && prefix != ".")
+            {
+                cmdText = text[1..];
+            }
+
+            if (string.IsNullOrWhiteSpace(cmdText) || !ShouldHandleInBoulder(cmdText))
+            {
+                return;
+            }
+
+            args.Result = HookResult.Cancel;
+            _ = DispatchPlayerCommandAsync(player, cmdText);
+        }
+        catch
+        {
+            // Fall through cleanly to normal NetTextModule handling on malformed payloads
+        }
+    }
+
+    internal static string FormatMotd(
+        string template,
+        string? worldName,
+        string serverName,
+        int onlinePlayers,
+        int maxPlayers,
+        IEnumerable<string> playerNames,
+        string? commandPrefix)
+    {
+        if (string.IsNullOrEmpty(template))
+        {
+            return string.Empty;
+        }
+
+        string effectiveMap = !string.IsNullOrWhiteSpace(worldName)
+            ? worldName
+            : (!string.IsNullOrWhiteSpace(serverName) ? serverName : "Terraria");
+        string effectiveServer = !string.IsNullOrWhiteSpace(serverName) ? serverName : effectiveMap;
+        string effectivePrefix = string.IsNullOrEmpty(commandPrefix) ? "/" : commandPrefix;
+        string playersList = string.Join(", ", playerNames);
+
+        return template
+            .Replace("%map%", effectiveMap, StringComparison.OrdinalIgnoreCase)
+            .Replace("%world%", effectiveMap, StringComparison.OrdinalIgnoreCase)
+            .Replace("%server%", effectiveServer, StringComparison.OrdinalIgnoreCase)
+            .Replace("%onlineplayers%", onlinePlayers.ToString(), StringComparison.OrdinalIgnoreCase)
+            .Replace("%serverslots%", maxPlayers.ToString(), StringComparison.OrdinalIgnoreCase)
+            .Replace("%players%", playersList, StringComparison.OrdinalIgnoreCase)
+            .Replace("%specifier%", effectivePrefix, StringComparison.OrdinalIgnoreCase);
     }
 
     private void OnOtapiConsoleCommand(object? sender, Hooks.Main.CommandProcessEventArgs args)
