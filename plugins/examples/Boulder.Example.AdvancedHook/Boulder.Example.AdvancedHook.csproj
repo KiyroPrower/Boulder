@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>Detours real Terraria methods: a peaceful-mode prefix on NPC.SpawnNPC and a return-value postfix on Lang.GetNPCNameValue.</Description>
+  </PropertyGroup>
+
+  <!-- Advanced layers: the hook manager and the real Terraria assemblies, resolved from the host at runtime. -->
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\src\Boulder.Hooking\Boulder.Hooking.csproj" Private="false" ExcludeAssets="runtime" />
+    <ProjectReference Include="..\..\..\src\Boulder.Engine.Api\Boulder.Engine.Api.csproj" Private="false" ExcludeAssets="runtime" />
+    <PackageReference Include="OTAPI.Upcoming" Version="$(OtapiUpcomingVersion)" ExcludeAssets="runtime" />
+  </ItemGroup>
+</Project>

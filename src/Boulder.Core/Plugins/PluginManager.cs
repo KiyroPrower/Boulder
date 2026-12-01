@@ -210,6 +210,22 @@ public sealed class PluginManager : IAsyncDisposable
         }
     }
 
+    private readonly List<(Type Contract, object Instance)> _hostServices = new();
+
+    /// <summary>Makes a host singleton resolvable through every plugin's <c>IPluginContext.Services</c>.</summary>
+    public void AddHostService<T>(T instance) where T : class => _hostServices.Add((typeof(T), instance));
+
+    /// <summary>When set, plugins whose manifest or attribute requirements are unmet are refused.</summary>
+    public Boulder.Sdk.Versioning.IEngineCapabilityRegistry? Capabilities { get; set; }
+
+    private void EnsureCompatible(string pluginName, Boulder.Sdk.Versioning.PluginCompatibilityDeclaration declaration)
+    {
+        if (Capabilities?.Validate(declaration) is { IsCompatible: false } result)
+        {
+            throw new InvalidOperationException($"Plugin '{pluginName}' is incompatible with this server: {result.FailureReason}");
+        }
+    }
+
     /// <summary>Owner-scoped scheduler shared with <c>IGameThreadDispatcher</c>.</summary>
     public PluginScheduler Scheduler => _scheduler;
 
@@ -446,6 +462,13 @@ public sealed class PluginManager : IAsyncDisposable
             throw new FileNotFoundException("Plugin assembly not found.", fullPath);
         }
 
+        if (manifest is not null)
+        {
+            // Checked before the assembly loads, so nothing from an incompatible plugin runs.
+            EnsureCompatible(manifest.Id, new Boulder.Sdk.Versioning.PluginCompatibilityDeclaration(
+                manifest.ApiVersion, manifest.SupportedTerrariaVersions, manifest.RequiredCapabilities));
+        }
+
         var alc = new PluginLoadContext(fullPath);
         Assembly assembly;
         try
@@ -480,6 +503,19 @@ public sealed class PluginManager : IAsyncDisposable
             return null;
         }
 
+        if (pluginType.GetCustomAttribute<Boulder.Sdk.Versioning.PluginCompatibilityAttribute>() is { } requirement)
+        {
+            try
+            {
+                EnsureCompatible(pluginType.Name, requirement.ToDeclaration());
+            }
+            catch
+            {
+                alc.Unload();
+                throw;
+            }
+        }
+
         var instance = (IBoulderPlugin)Activator.CreateInstance(pluginType)!;
         PluginMetadata meta = instance.Metadata;
         if (string.IsNullOrWhiteSpace(meta.Id))
@@ -504,6 +540,11 @@ public sealed class PluginManager : IAsyncDisposable
         services.AddSingleton(_sharedServices);
         services.AddSingleton(_loggerFactory);
         services.AddSingleton(typeof(ILogger<>), typeof(Logger<>));
+        foreach ((Type contract, object hostService) in _hostServices)
+        {
+            services.AddSingleton(contract, hostService);
+        }
+
         instance.ConfigureServices(services);
         ServiceProvider provider = services.BuildServiceProvider();
 

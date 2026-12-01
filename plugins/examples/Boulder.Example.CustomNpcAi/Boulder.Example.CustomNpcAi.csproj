@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>Augments vanilla NPC AI: wounded zombies go berserk and chase their target faster.</Description>
+  </PropertyGroup>
+</Project>

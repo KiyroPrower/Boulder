@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>Rewrites combat damage with a gameplay rule: custom PvE critical multiplier and PvP scaling.</Description>
+  </PropertyGroup>
+</Project>

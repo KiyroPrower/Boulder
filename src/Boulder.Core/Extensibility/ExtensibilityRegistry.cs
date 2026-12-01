@@ -16,6 +16,14 @@ public sealed class ExtensibilityRegistry : IExtensibilityRegistry, IOwnerResour
     private readonly Dictionary<Type, List<Entry>> _byContract = new();
     private long _seq;
 
+    private readonly Events.EventBus? _events;
+
+    /// <param name="events">Handed to <see cref="ICustomEventProvider"/> registrations so they can publish.</param>
+    public ExtensibilityRegistry(Events.EventBus? events = null) => _events = events;
+
+    /// <summary>Raised after providers are added or removed.</summary>
+    public event Action? Changed;
+
     public string ResourceName => "extensibility provider(s)";
 
     public void RegisterProvider<TContract>(string ownerId, TContract provider, int priority = 0, bool replaceExisting = false)
@@ -40,6 +48,13 @@ public sealed class ExtensibilityRegistry : IExtensibilityRegistry, IOwnerResour
 
             list.Add(new Entry(typeof(TContract).Name, ownerId, provider, priority, ++_seq, replaced, DateTimeOffset.UtcNow));
         }
+
+        if (_events is not null && provider is ICustomEventProvider eventProvider)
+        {
+            eventProvider.Initialize(_events);
+        }
+
+        Changed?.Invoke();
     }
 
     public IReadOnlyList<TContract> GetProviders<TContract>() where TContract : class
@@ -80,15 +95,20 @@ public sealed class ExtensibilityRegistry : IExtensibilityRegistry, IOwnerResour
 
     public int CleanupOwner(string ownerId)
     {
+        int removed = 0;
         lock (_sync)
         {
-            int removed = 0;
             foreach (List<Entry> l in _byContract.Values)
             {
                 removed += l.RemoveAll(e => string.Equals(e.OwnerId, ownerId, StringComparison.OrdinalIgnoreCase));
             }
-
-            return removed;
         }
+
+        if (removed > 0)
+        {
+            Changed?.Invoke();
+        }
+
+        return removed;
     }
 }

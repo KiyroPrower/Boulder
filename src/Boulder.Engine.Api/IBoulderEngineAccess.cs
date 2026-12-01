@@ -73,7 +73,7 @@ public interface IBoulderEngineAccess
     Projectile[] Projectiles { get; }
 
     /// <summary>Real <c>Terraria.Main.item</c> array.</summary>
-    Item[] Items { get; }
+    WorldItem[] Items { get; }
 
     /// <summary>Real <c>Terraria.Main.chest</c> array (includes town shops via <c>Main.shop</c>).</summary>
     Chest[] Chests { get; }

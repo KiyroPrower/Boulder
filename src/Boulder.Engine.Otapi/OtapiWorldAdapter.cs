@@ -11,7 +11,7 @@ namespace Boulder.Engine.Otapi;
 /// High-Level IWorld / INpc / IProjectile adapters + explicit Low-Level ILowLevelAccess bridge over OTAPI.
 /// Isolates plugins from raw Terraria static globals while still allowing opt-in low-level access.
 /// </summary>
-public sealed class OtapiWorldAdapter : IWorld, ILowLevelAccess
+public sealed partial class OtapiWorldAdapter : IWorld, ILowLevelAccess
 {
     private readonly Action<Action> _runOnMainThread;
 
@@ -143,6 +143,12 @@ public sealed class OtapiWorldAdapter : IWorld, ILowLevelAccess
     public object? GetNativeProjectile(int projectileIndex) =>
         Main.projectile is not null && (uint)projectileIndex < (uint)Main.projectile.Length ? Main.projectile[projectileIndex] : null;
 
+    public object? GetNativeItem(int itemIndex) =>
+        Main.item is not null && (uint)itemIndex < (uint)Main.item.Length ? Main.item[itemIndex] : null;
+    public object? GetNativeChest(int chestIndex) =>
+        Main.chest is not null && (uint)chestIndex < (uint)Main.chest.Length ? Main.chest[chestIndex] : null;
+    public object? GetNativeTileCollection() => Main.tile;
+
     private sealed class OtapiNpcAdapter : INpc
     {
         private readonly NPC _npc;
@@ -173,6 +179,48 @@ public sealed class OtapiWorldAdapter : IWorld, ILowLevelAccess
             NetMessage.SendData((int)PacketId.NpcUpdate, -1, -1, null, _npc.whoAmI);
         });
 
+        public float VelocityX => _npc.velocity.X;
+        public float VelocityY => _npc.velocity.Y;
+        public int Damage => _npc.damage;
+        public int Defense => _npc.defense;
+        public int AiStyle => _npc.aiStyle;
+        public int TargetPlayerIndex => _npc.target;
+        public float[] GetAiArray() => (float[])_npc.ai.Clone();
+
+        public void SetVelocity(float vx, float vy) => Change(() => _npc.velocity = new Vector2(vx, vy));
+
+        public void SetAi(int slot, float value)
+        {
+            if ((uint)slot < (uint)_npc.ai.Length)
+            {
+                Change(() => _npc.ai[slot] = value);
+            }
+        }
+
+        public void AddBuff(int buffType, int durationTicks) => _dispatch(() =>
+        {
+            _npc.AddBuff(buffType, durationTicks);
+            NetMessage.SendData((int)PacketId.NpcUpdateBuff, -1, -1, null, _npc.whoAmI);
+        });
+
+        public void ClearBuff(int buffType) => _dispatch(() =>
+        {
+            int slot = _npc.FindBuffIndex(buffType);
+            if (slot >= 0)
+            {
+                _npc.DelBuff(slot);
+                NetMessage.SendData((int)PacketId.NpcUpdateBuff, -1, -1, null, _npc.whoAmI);
+            }
+        });
+
+        public void Despawn() => Kill();
+
+        private void Change(Action action) => _dispatch(() =>
+        {
+            action();
+            NetMessage.SendData((int)PacketId.NpcUpdate, -1, -1, null, _npc.whoAmI);
+        });
+
         public void Kill() => _dispatch(() =>
         {
             _npc.active = false;
@@ -195,11 +243,39 @@ public sealed class OtapiWorldAdapter : IWorld, ILowLevelAccess
         public int Damage { get => _proj.damage; set => _proj.damage = value; }
         public float X => _proj.position.X;
         public float Y => _proj.position.Y;
+        public float VelocityX => _proj.velocity.X;
+        public float VelocityY => _proj.velocity.Y;
+        public float KnockBack => _proj.knockBack;
+        public int TimeLeft => _proj.timeLeft;
+
+        public void SetVelocity(float vx, float vy) => Change(() => _proj.velocity = new Vector2(vx, vy));
+
+        public void SetAi(int slot, float value)
+        {
+            if ((uint)slot < (uint)_proj.ai.Length)
+            {
+                Change(() => _proj.ai[slot] = value);
+            }
+        }
+
+        private void Change(Action action) => _dispatch(() =>
+        {
+            action();
+            _proj.netUpdate = true;
+            NetMessage.SendData((int)PacketId.ProjectileNew, -1, -1, null, _proj.whoAmI);
+        });
 
         public void Kill() => _dispatch(() =>
         {
-            _proj.active = false;
-            NetMessage.SendData((int)PacketId.ProjectileDestroy, -1, -1, null, _proj.whoAmI, _proj.owner);
+            ProjectileKey key = _proj.key;
+            Vector2 position = _proj.position;
+            _proj.Kill();
+
+            // Projectile.Kill only syncs projectiles the server owns; packet 29 addresses them by ProjectileKey.
+            if (!_proj.active && key.Spawner != Main.myPlayer)
+            {
+                NetMessage.SendData((int)PacketId.ProjectileDestroy, -1, -1, null, key, position.X, position.Y);
+            }
         });
     }
 }

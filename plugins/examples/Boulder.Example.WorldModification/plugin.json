@@ -1,0 +1,10 @@
+{
+  "id": "boulder.example.world",
+  "name": "Example WorldModification",
+  "version": "1.0.0",
+  "description": "Builds a platform with walls and a water pool through the high-level world API.",
+  "author": "Boulder Team",
+  "entryAssembly": "Boulder.Example.WorldModification.dll",
+  "apiVersion": "2.0",
+  "dependencies": []
+}

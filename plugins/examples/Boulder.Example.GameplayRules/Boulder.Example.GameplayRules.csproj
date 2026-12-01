@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>Custom survival rules: protected spawn, no PvP or boss summons before hardmode, and a bonus drop.</Description>
+  </PropertyGroup>
+</Project>

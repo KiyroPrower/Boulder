@@ -1,5 +1,7 @@
 # Boulder Plugin Development Guide
 
+> API 2.0 (events, gameplay rules, engine access, hooks, packets): see [API 2.0 Guide](api2/API_2_0_GUIDE.md), the examples in `plugins/examples`, and the starter in `templates/BoulderPlugin`.
+
 Boulder gives Terraria plugin developers Paper-grade freedom: isolated DI, zero-restart hot-reload, typed events, inbound & outbound zero-allocation packet middleware, typed configs, and auto-cleaned schedulers.
 
 ## 1. Project Setup

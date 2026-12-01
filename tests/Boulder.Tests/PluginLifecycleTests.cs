@@ -54,7 +54,7 @@ public sealed class PluginLifecycleTests
             new(new PluginManifest { Id = "plugin.missing", Name = "MissingDep", Dependencies = new() { "does.not.exist" } }, existingFile, null),
             new(new PluginManifest { Id = "plugin.cycleA", Name = "CycleA", Dependencies = new() { "plugin.cycleB" } }, existingFile, null),
             new(new PluginManifest { Id = "plugin.cycleB", Name = "CycleB", Dependencies = new() { "plugin.cycleA" } }, existingFile, null),
-            new(new PluginManifest { Id = "plugin.badapi", Name = "BadApi", ApiVersion = "2.0" }, existingFile, null),
+            new(new PluginManifest { Id = "plugin.badapi", Name = "BadApi", ApiVersion = "3.0" }, existingFile, null),
             new(new PluginManifest { Id = "plugin.conflict", Name = "Conflict", Conflicts = new() { "plugin.core" } }, existingFile, null)
         };
 

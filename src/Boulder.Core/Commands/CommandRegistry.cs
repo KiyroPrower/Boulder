@@ -2,6 +2,7 @@ using System.Reflection;
 using System.Text;
 using Boulder.Sdk;
 using Boulder.Sdk.Commands;
+using Boulder.Sdk.Extensibility;
 using Microsoft.Extensions.Logging;
 
 namespace Boulder.Core.Commands;
@@ -29,6 +30,15 @@ public sealed class CommandRegistry : ICommandRegistry
         _services = services;
         _logger = logger;
     }
+
+    /// <summary>Source of <see cref="ICommandProvider"/> commands, consulted after attribute commands.</summary>
+    public IExtensibilityRegistry? Extensibility { get; set; }
+
+    private ICommandProvider? FindProvider(string name) =>
+        Extensibility?.GetProviders<ICommandProvider>()
+            .FirstOrDefault(p => p.CommandNames.Contains(name, StringComparer.OrdinalIgnoreCase));
+
+    public bool IsProviderCommand(string name) => FindProvider(name) is not null;
 
     public void RegisterModule(string ownerId, object moduleInstance)
     {
@@ -131,8 +141,13 @@ public sealed class CommandRegistry : ICommandRegistry
 
         lock (_sync)
         {
-            return _lookup.ContainsKey(name);
+            if (_lookup.ContainsKey(name))
+            {
+                return true;
+            }
         }
+
+        return IsProviderCommand(name);
     }
 
     public async ValueTask<bool> DispatchAsync(
@@ -162,6 +177,21 @@ public sealed class CommandRegistry : ICommandRegistry
         lock (_sync)
         {
             _lookup.TryGetValue(cmdName, out entry);
+        }
+
+        if (entry is null && FindProvider(cmdName) is { } provider)
+        {
+            // Providers perform their own permission checks.
+            try
+            {
+                return await provider.TryExecuteAsync(sender, cmdName, tokens.Skip(1).ToArray(), cancellationToken).ConfigureAwait(false);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Command provider '{Provider}' failed on '/{Command}'.", provider.ProviderName, cmdName);
+                sender.SendError($"Command '/{cmdName}' failed: {ex.Message}");
+                return true;
+            }
         }
 
         if (entry is null)

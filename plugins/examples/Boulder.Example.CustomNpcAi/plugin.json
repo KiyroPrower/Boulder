@@ -1,0 +1,10 @@
+{
+  "id": "boulder.example.npcai",
+  "name": "Example CustomNpcAi",
+  "version": "1.0.0",
+  "description": "Augments vanilla NPC AI: wounded zombies go berserk and chase their target faster.",
+  "author": "Boulder Team",
+  "entryAssembly": "Boulder.Example.CustomNpcAi.dll",
+  "apiVersion": "2.0",
+  "dependencies": []
+}

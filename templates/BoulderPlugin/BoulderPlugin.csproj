@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Set BoulderRoot to your Boulder checkout: dotnet build -p:BoulderRoot=C:\path\to\Boulder -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="$(BoulderRoot)\src\Boulder.Sdk\Boulder.Sdk.csproj" Private="false" ExcludeAssets="runtime" />
+    <ProjectReference Include="$(BoulderRoot)\src\Boulder.Protocol\Boulder.Protocol.csproj" Private="false" ExcludeAssets="runtime" />
+    <None Update="plugin.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <Target Name="RequireBoulderRoot" BeforeTargets="ResolveProjectReferences">
+    <Error Condition="!Exists('$(BoulderRoot)\src\Boulder.Sdk\Boulder.Sdk.csproj')"
+           Text="Set BoulderRoot to your Boulder checkout, for example -p:BoulderRoot=C:\src\Boulder" />
+  </Target>
+</Project>

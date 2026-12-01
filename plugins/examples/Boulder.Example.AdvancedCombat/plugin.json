@@ -1,0 +1,10 @@
+{
+  "id": "boulder.example.combat",
+  "name": "Example AdvancedCombat",
+  "version": "1.0.0",
+  "description": "Rewrites combat damage with a gameplay rule: custom PvE critical multiplier and PvP scaling.",
+  "author": "Boulder Team",
+  "entryAssembly": "Boulder.Example.AdvancedCombat.dll",
+  "apiVersion": "2.0",
+  "dependencies": []
+}

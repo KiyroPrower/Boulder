@@ -1,10 +1,13 @@
 using Boulder.Protocol;
 using Boulder.Sdk;
+using Boulder.Sdk.Engine;
 using Boulder.Sdk.Models;
 using Boulder.Sdk.Services;
 using Microsoft.Xna.Framework;
 using Terraria;
 using Terraria.Chat;
+using Terraria.DataStructures;
+using Terraria.ID;
 using Terraria.Localization;
 
 namespace Boulder.Engine.Otapi;
@@ -61,6 +64,161 @@ public sealed class OtapiPlayerAdapter : IBoulderPlayer
     public int Mana => NativePlayer?.statMana ?? 0;
     public int MaxMana => NativePlayer?.statManaMax2 ?? 0;
     public bool IsDead => NativePlayer?.dead ?? false;
+
+    // --- API 2.0 queries ---
+    public float PositionX => NativePlayer?.position.X ?? 0f;
+    public float PositionY => NativePlayer?.position.Y ?? 0f;
+    public float VelocityX => NativePlayer?.velocity.X ?? 0f;
+    public float VelocityY => NativePlayer?.velocity.Y ?? 0f;
+    public byte Team => (byte)(NativePlayer?.team ?? 0);
+    public bool IsPvpEnabled => NativePlayer?.hostile ?? false;
+    public int Defense => NativePlayer?.statDefense ?? 0;
+    public int SelectedSlot => NativePlayer?.selectedItem ?? 0;
+    public int RespawnTimer => NativePlayer?.respawnTimer ?? 0;
+
+    public IReadOnlyList<PlayerBuffSnapshot> GetBuffs()
+    {
+        var list = new List<PlayerBuffSnapshot>();
+        if (NativePlayer is { } p)
+        {
+            for (int i = 0; i < p.buffType.Length; i++)
+            {
+                if (p.buffType[i] > 0)
+                {
+                    list.Add(new PlayerBuffSnapshot(i, p.buffType[i], p.buffTime[i]));
+                }
+            }
+        }
+
+        return list;
+    }
+
+    public IReadOnlyList<ItemSlotSnapshot> GetInventory() => OtapiSnapshots.Slots(NativePlayer?.inventory);
+
+    /// <summary>Armor, then dyes, then misc equipment, then misc dyes.</summary>
+    public IReadOnlyList<ItemSlotSnapshot> GetEquipment() =>
+        NativePlayer is { } p ? OtapiSnapshots.Slots(p.armor, p.dye, p.miscEquips, p.miscDyes) : Array.Empty<ItemSlotSnapshot>();
+
+    public PlayerAppearanceSnapshot GetAppearance() => NativePlayer is { } p
+        ? new PlayerAppearanceSnapshot(p.skinVariant, p.hair, (byte)p.hairDye, ToRgba(p.hairColor), ToRgba(p.skinColor),
+            ToRgba(p.eyeColor), ToRgba(p.shirtColor), ToRgba(p.pantsColor))
+        : default;
+
+    private static RgbaColor ToRgba(Color c) => new(c.R, c.G, c.B, c.A);
+
+    // --- API 2.0 controls. A vanilla client owns its character without server-side characters (SSC):
+    // buffs, teams, PvP, damage, respawn and teleport are honored; ClearBuff and SetVelocity are not. ---
+    private void WhenConnected(Action<Player> action) => _runOnMainThread(() =>
+    {
+        if (IsConnected && NativePlayer is { } p)
+        {
+            action(p);
+        }
+    });
+
+    public void AddBuff(int buffType, int durationTicks)
+    {
+        if (buffType <= 0 || buffType >= BuffID.Count || durationTicks <= 0)
+        {
+            return;
+        }
+
+        WhenConnected(p =>
+        {
+            p.AddBuff(buffType, durationTicks);
+            NetMessage.SendData((int)PacketId.PlayerAddBuff, Index, -1, null, Index, buffType, durationTicks);
+        });
+    }
+
+    /// <summary>Clears the server mirror and relays it. The affected vanilla client only obeys under SSC.</summary>
+    public void ClearBuff(int buffType) => WhenConnected(p =>
+    {
+        int slot = p.FindBuffIndex(buffType);
+        if (slot >= 0)
+        {
+            p.DelBuff(slot);
+            NetMessage.SendData((int)PacketId.PlayerBuff, -1, -1, null, Index);
+        }
+    });
+
+    public void SetPvp(bool enabled, bool sync = true) => WhenConnected(p =>
+    {
+        p.hostile = enabled;
+        if (sync)
+        {
+            NetMessage.SendData((int)PacketId.TogglePvp, -1, -1, null, Index);
+        }
+    });
+
+    public void SetTeam(byte team, bool sync = true)
+    {
+        if (team > 5)
+        {
+            return;
+        }
+
+        WhenConnected(p =>
+        {
+            p.team = team;
+            if (sync)
+            {
+                NetMessage.SendData((int)PacketId.PlayerTeam, -1, -1, null, Index);
+            }
+        });
+    }
+
+    public void Damage(int amount, string? deathReason = null, int hitDirection = 0, bool pvp = false)
+    {
+        if (amount <= 0)
+        {
+            return;
+        }
+
+        WhenConnected(_ => NetMessage.SendPlayerHurt(Index, Reason(deathReason), Math.Min(amount, short.MaxValue),
+            hitDirection, false, pvp, -1
+#if !BOULDER_TERRARIA_1458
+            , false
+#endif
+            ));
+    }
+
+    public void Kill(string? deathReason = null) => WhenConnected(p =>
+    {
+        PlayerDeathReason reason = Reason(deathReason);
+        p.KillMe(reason, p.statLifeMax2 * 2.0, 0);
+        NetMessage.SendPlayerDeath(Index, reason, Math.Min(p.statLifeMax2 * 2, short.MaxValue), 0, false);
+    });
+
+    private PlayerDeathReason Reason(string? text) =>
+        PlayerDeathReason.ByCustomReason(string.IsNullOrWhiteSpace(text) ? $"{Name} was slain." : text);
+
+    public void Respawn() => WhenConnected(p =>
+    {
+        if (p.dead)
+        {
+            p.Spawn(PlayerSpawnContext.ReviveFromDeath);
+            NetMessage.SendData((int)PacketId.PlayerSpawn, -1, -1, null, Index, (int)PlayerSpawnContext.ReviveFromDeath);
+        }
+    });
+
+    /// <summary>Spawns the stack at the player so the client picks it up. Returns false for invalid input.</summary>
+    public bool GiveItem(int itemType, int stack = 1, byte prefix = 0)
+    {
+        if (itemType <= 0 || itemType >= ItemID.Count || stack <= 0 || !IsConnected)
+        {
+            return false;
+        }
+
+        WhenConnected(p => Item.NewItem(new EntitySource_WorldEvent(), p.Center, itemType, stack, prefix));
+        return true;
+    }
+
+    /// <summary>Server mirror and relay only: a vanilla client keeps simulating its own velocity without SSC.</summary>
+    public void SetVelocity(float vx, float vy) => WhenConnected(p =>
+    {
+        p.velocity = new Vector2(vx, vy);
+        NetMessage.SendData((int)PacketId.PlayerUpdate, -1, Index, null, Index);
+    });
 
     public bool HasPermission(string permission) =>
         _permissions.HasPermission(GroupName, permission) ||

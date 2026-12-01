@@ -1,0 +1,11 @@
+{
+  "id": "boulder.api2.probe",
+  "name": "Boulder API 2.0 Probe",
+  "version": "1.0.0",
+  "author": "Boulder Team",
+  "description": "Validates API 2.0 on the real engine, then shuts the server down.",
+  "entryAssembly": "Boulder.Api2Probe.dll",
+  "apiVersion": "2.0",
+  "loadOrder": 500,
+  "dependencies": []
+}

@@ -1,0 +1,10 @@
+{
+  "id": "yourname.boulderplugin",
+  "name": "BoulderPlugin",
+  "version": "1.0.0",
+  "author": "You",
+  "description": "Describe your plugin.",
+  "entryAssembly": "BoulderPlugin.dll",
+  "apiVersion": "2.0",
+  "dependencies": []
+}

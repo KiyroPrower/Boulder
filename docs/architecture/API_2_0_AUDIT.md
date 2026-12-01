@@ -11,6 +11,12 @@
 
 ---
 
+> **Corrections after the engine wiring.** Section 3 was written before implementation and overstates it. What exists is described in [`docs/api2/API_2_0_GUIDE.md`](../api2/API_2_0_GUIDE.md), which takes precedence:
+> - There is no `IPacketFilter` type (filters are the `PacketFilterCallback` delegate) and no typed packet builders. Inbound replacements must keep the packet length.
+> - Not every event is engine-backed in the same way: some cannot cancel or modify, and `ItemCraftEvent` is never raised.
+> - "0 ns idle overhead" means high-frequency detours are not attached without a subscriber; it was not benchmarked. The packet path always runs.
+> - The TShock/TSAPI column comes from a public-surface review. Statements that TShock **lacks** a capability were not verified against its source: treat them as unverified. TSAPI plugins can use `On.Terraria.*`, `IL.Terraria.*`, MonoMod, and all of `Terraria.*`.
+
 ## 1. Existing `Boulder.Sdk` v1.0 Surface & Backward-Compatibility Impact Analysis
 
 ### 1.1 Public Contracts Audited (Zero OTAPI Dependency)

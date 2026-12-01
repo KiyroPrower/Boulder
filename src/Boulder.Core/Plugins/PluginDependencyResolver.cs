@@ -34,7 +34,7 @@ public static class PluginDependencyResolver
 
             if (!IsApiCompatible(m.ApiVersion))
             {
-                failures.Add(Fail(item, $"Incompatible apiVersion '{m.ApiVersion}' (host requires 1.x)."));
+                failures.Add(Fail(item, $"Incompatible apiVersion '{m.ApiVersion}' (host supports 1.x and 2.x)."));
                 continue;
             }
 
@@ -154,7 +154,7 @@ public static class PluginDependencyResolver
             return true;
         }
 
-        return Version.TryParse(apiVersion.Contains('.') ? apiVersion : apiVersion + ".0", out Version? v) && v.Major == 1;
+        return Version.TryParse(apiVersion.Contains('.') ? apiVersion : apiVersion + ".0", out Version? v) && v.Major is 1 or 2;
     }
 
     private static PluginDiagnostic Fail(DiscoveredPlugin item, string reason) => new(

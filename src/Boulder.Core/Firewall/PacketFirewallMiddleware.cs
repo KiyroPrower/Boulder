@@ -32,6 +32,9 @@ public sealed class PacketFirewallMiddleware : IPacketMiddleware
         _onKickClient = onKickClient;
     }
 
+    /// <summary>Observer for dropped packets: (clientId, rawPacketId, packetsInWindow, limit, action).</summary>
+    public Action<int, byte, int, int, string>? RateLimited { get; set; }
+
     public string OwnerId => "boulder.firewall";
     public int Priority => -1000;
 
@@ -88,7 +91,8 @@ public sealed class PacketFirewallMiddleware : IPacketMiddleware
         // 2. Global packets/sec limit
         if (bucket.TotalPackets > settings.MaxPacketsPerSecond)
         {
-            RecordViolation(clientId, settings, $"Packet flood ({bucket.TotalPackets}/s > {settings.MaxPacketsPerSecond}/s)", ref context);
+            RecordViolation(clientId, settings, $"Packet flood ({bucket.TotalPackets}/s > {settings.MaxPacketsPerSecond}/s)", ref context,
+                bucket.TotalPackets, settings.MaxPacketsPerSecond);
             return;
         }
 
@@ -98,7 +102,8 @@ public sealed class PacketFirewallMiddleware : IPacketMiddleware
             bucket.TileEditPackets++;
             if (bucket.TileEditPackets > settings.MaxTileEditsPerSecond)
             {
-                RecordViolation(clientId, settings, $"Tile/Liquid spam ({bucket.TileEditPackets}/s)", ref context);
+                RecordViolation(clientId, settings, $"Tile/Liquid spam ({bucket.TileEditPackets}/s)", ref context,
+                    bucket.TileEditPackets, settings.MaxTileEditsPerSecond);
                 return;
             }
         }
@@ -107,7 +112,8 @@ public sealed class PacketFirewallMiddleware : IPacketMiddleware
             bucket.ProjectilePackets++;
             if (bucket.ProjectilePackets > settings.MaxProjectilesPerSecond)
             {
-                RecordViolation(clientId, settings, $"Projectile spam ({bucket.ProjectilePackets}/s)", ref context);
+                RecordViolation(clientId, settings, $"Projectile spam ({bucket.ProjectilePackets}/s)", ref context,
+                    bucket.ProjectilePackets, settings.MaxProjectilesPerSecond);
                 return;
             }
         }
@@ -117,13 +123,21 @@ public sealed class PacketFirewallMiddleware : IPacketMiddleware
         int clientId,
         BoulderConfig.FirewallSettings settings,
         string reason,
-        ref PacketContext context)
+        ref PacketContext context,
+        int packetsInWindow = 0,
+        int limit = 0)
     {
         context.Cancel(reason);
         ref ClientBucket bucket = ref _buckets[clientId];
         bucket.Violations++;
 
-        if (settings.AutoKickFlooders && bucket.Violations >= settings.ViolationsBeforeKick)
+        bool kick = settings.AutoKickFlooders && bucket.Violations >= settings.ViolationsBeforeKick;
+        if (limit > 0)
+        {
+            RateLimited?.Invoke(clientId, context.RawPacketId, packetsInWindow, limit, kick ? "kick" : "drop");
+        }
+
+        if (kick)
         {
             bucket.Violations = 0;
             _onKickClient?.Invoke(clientId, $"Kicked by Boulder Packet Firewall: {reason}");

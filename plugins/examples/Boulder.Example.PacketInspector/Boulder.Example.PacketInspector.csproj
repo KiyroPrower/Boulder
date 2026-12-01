@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>Counts inbound and outbound packets and shows typed packet handling.</Description>
+  </PropertyGroup>
+</Project>

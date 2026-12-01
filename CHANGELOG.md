@@ -5,6 +5,22 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and Sema
 
 ---
 
+## [0.6.0-alpha.1] — Unreleased
+
+### Added
+- API 2.0 wired into the engine: packet-based player/world/item events, lazy engine detours for NPC, projectile, item, world and connection events, and gameplay rules (combat, NPC AI, loot, spawn, world interaction).
+- `IPacketService` with typed packet codecs; item and projectile managers; state snapshots; world, player and NPC API 2.0 members.
+- `IBoulderEngineAccess` with guarded tile access; `IHookManager`, `IReflectionService` and engine access resolvable from plugin services.
+- Plugin compatibility checks (API version, Terraria version, capabilities); `/bapi` diagnostics.
+- Six example plugins, a starter template, `docs/api2/API_2_0_GUIDE.md`, and a real-engine validation script for both Terraria targets.
+
+### Fixed
+- **Pure Boulder mode crashed the server when the first client joined** (vanilla preload thread failing on `System.Configuration.ConfigurationManager`). Boulder now sets `Main.SkipAssemblyLoad`.
+- `IProjectile.Kill` skipped the engine's kill logic and sent a slot index where packet 29 expects a `ProjectileKey`.
+- Manifests declaring `apiVersion` 2.0 were rejected.
+
+---
+
 ## [0.5.0] — 2026-12-01 *(Official Release)*
 
 ### Summary

@@ -39,7 +39,7 @@ namespace Boulder.Engine.Otapi;
 /// packet pipeline, firewall, O(1) spatial regions, async SQLite WAL storage, 60 TPS profiler,
 /// and hot-reloadable plugin bus directly onto OTAPI.
 /// </summary>
-public sealed class OtapiServerEngine : IBoulderServer, IDisposable
+public sealed partial class OtapiServerEngine : IBoulderServer, IDisposable
 {
     private readonly BoulderConfig _config;
     private readonly string _configPath;
@@ -59,7 +59,7 @@ public sealed class OtapiServerEngine : IBoulderServer, IDisposable
 
     private static readonly HashSet<string> BridgeSafeBoulderCommands = new(StringComparer.OrdinalIgnoreCase)
     {
-        "boulder", "bstatus", "tps", "profiler", "prof", "bplugins", "bregion"
+        "boulder", "bstatus", "tps", "profiler", "prof", "bplugins", "bregion", "bapi"
     };
 
     private readonly ConcurrentQueue<Action> _mainThreadQueue = new();
@@ -108,7 +108,11 @@ public sealed class OtapiServerEngine : IBoulderServer, IDisposable
         _consoleHub = consoleHub;
         _compatBridge = compatBridge;
         _logger = logger;
-        _worldAdapter = new OtapiWorldAdapter(RunOnMainThread);
+        _worldAdapter = new OtapiWorldAdapter(RunNowOrQueue);
+        // Created eagerly: plugins reach these from background threads.
+        _items = new OtapiItemManager(RunNowOrQueue, () => Extensibility);
+        _projectiles = new OtapiProjectileManager(_worldAdapter, RunNowOrQueue);
+        _snapshots = new OtapiSnapshotProvider(() => OnlinePlayers, () => Dispatcher);
     }
 
     public string Version => "0.6.0-alpha.1";
@@ -326,6 +330,7 @@ public sealed class OtapiServerEngine : IBoulderServer, IDisposable
     {
         _isRunning = false;
         _logger.LogWarning("Shutdown requested: {Reason}", reason);
+        PublishStopping(reason);
 
         if (_headlessMode)
         {
@@ -373,6 +378,7 @@ public sealed class OtapiServerEngine : IBoulderServer, IDisposable
 
         InstallOtapiHooks();
         _isRunning = true;
+        _events.Publish(new ServerStartingEvent(_config.Server.Port, _config.Server.MaxPlayers));
 
         _logger.LogInformation("Launching Terraria {Version} (protocol {Protocol}) dedicated server via Boulder OTAPI engine (port={Port}, maxPlayers={Max}, tileStorage={TileStorage}, legacyBridge={Bridge})...",
             Main.versionNumber, Main.curRelease, _config.Server.Port, _config.Server.MaxPlayers, _activeTileProvider, bridged);
@@ -384,9 +390,11 @@ public sealed class OtapiServerEngine : IBoulderServer, IDisposable
         finally
         {
             _isRunning = false;
+            PublishStopping("Server exited.");
             UninstallOtapiHooks();
             _compatBridge.DeInitialize();
             _tileStorage?.Dispose();
+            _events.Publish(new ServerStoppedEvent(_shutdownReason));
         }
     }
 
@@ -571,6 +579,11 @@ public sealed class OtapiServerEngine : IBoulderServer, IDisposable
         ApplyGameplayTweaks();
         ConfigureGnsTransportCompatibility();
 
+        // On the first player join vanilla starts a thread that JITs every type in OTAPI.dll. Some reference
+        // assemblies a dedicated server does not ship, so Assembly.GetTypes() throws on that thread and kills
+        // the process. A server does not need the preload (TSAPI disables it the same way).
+        Main.SkipAssemblyLoad = true;
+
         // Guarantee Main.tile uses CompactTileStorage even if Terraria.Main..cctor() was triggered early
         if (!_compatBridge.IsActive && _activeTileProvider == "compact" && Main.tile is not CompactTileStorage)
         {
@@ -594,6 +607,7 @@ public sealed class OtapiServerEngine : IBoulderServer, IDisposable
         On.Terraria.IO.WorldFile.LoadWorldTiles += OnTerrariaLoadWorldTiles;
 
         _hooksInstalled = true;
+        ActivateApi2();
         _logger.LogInformation("Direct OTAPI {Version} hooks installed (tileStorage={TileStorage}, zero TSAPI/TShock layer).",
             typeof(Terraria.Program).Assembly.GetName().Version, _activeTileProvider);
     }
@@ -605,6 +619,7 @@ public sealed class OtapiServerEngine : IBoulderServer, IDisposable
             return;
         }
 
+        DeactivateApi2();
         Hooks.MessageBuffer.GetData -= OnOtapiGetData;
         Hooks.NetMessage.SendData -= OnOtapiSendData;
         Hooks.NetMessage.SendBytes -= OnOtapiSendBytes;
@@ -724,14 +739,22 @@ public sealed class OtapiServerEngine : IBoulderServer, IDisposable
     /// default 1 MB .NET ThreadPool stack, preventing StackOverflowException during deep recursive
     /// OTAPI-wrapped WorldGen.nextCount flood fills.
     /// </summary>
-    private static Task OnTerrariaServerLoadWorld(On.Terraria.WorldGen.orig_serverLoadWorld orig)
+    private Task OnTerrariaServerLoadWorld(On.Terraria.WorldGen.orig_serverLoadWorld orig)
     {
+        var loading = new WorldLoadingEvent(Main.worldPathName ?? string.Empty);
+        _events.Publish(loading);
+        if (loading.IsCancelled)
+        {
+            _logger.LogWarning("WorldLoadingEvent cannot cancel a dedicated server's world load; continuing.");
+        }
+
         var tcs = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         var thread = new Thread(() =>
         {
             try
             {
                 WorldGen.serverLoadWorldCallBack();
+                OnWorldLoaded();
                 tcs.TrySetResult();
             }
             catch (Exception ex)
@@ -756,6 +779,7 @@ public sealed class OtapiServerEngine : IBoulderServer, IDisposable
             return;
         }
 
+        (Dispatcher as Boulder.Core.Threading.GameThreadDispatcher)?.BindMainThread();
         long tickStart = Stopwatch.GetTimestamp();
         double deltaMs = _lastTickTimestamp == 0
             ? 16.667
@@ -767,6 +791,7 @@ public sealed class OtapiServerEngine : IBoulderServer, IDisposable
 
         _tickNumber++;
         _events.Publish(new ServerTickEvent(_tickNumber, deltaMs));
+        OnApi2Tick();
 
         double tickDurationMs = Stopwatch.GetElapsedTime(tickStart).TotalMilliseconds;
         _profiler.RecordTick(tickDurationMs);
@@ -783,6 +808,7 @@ public sealed class OtapiServerEngine : IBoulderServer, IDisposable
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Main-thread dispatched action threw an exception.");
+                PublishError("main-thread-queue", ex.Message, ex);
             }
         }
     }
@@ -806,6 +832,7 @@ public sealed class OtapiServerEngine : IBoulderServer, IDisposable
 
             _tickNumber++;
             _events.Publish(new ServerTickEvent(_tickNumber, deltaMs));
+            OnApi2Tick();
 
             // Periodic async SSC auto-save off the main thread
             int autoSaveTicks = Math.Max(1800, _config.Ssc.AutoSaveIntervalSeconds * 60);
@@ -848,7 +875,7 @@ public sealed class OtapiServerEngine : IBoulderServer, IDisposable
             return;
         }
 
-        ReadOnlySpan<byte> payload = buf.AsSpan(payloadStart, payloadLen);
+        Span<byte> payload = buf.AsSpan(payloadStart, payloadLen);
 
         // Run zero-allocation middleware pipeline (Firewall + Plugins)
         if (!_packets.Execute(clientId, PacketDirection.Inbound, args.PacketId, payload, out string? reason))
@@ -859,6 +886,13 @@ public sealed class OtapiServerEngine : IBoulderServer, IDisposable
                 _logger.LogDebug("Dropped inbound packet {PacketId} from slot {Client}: {Reason}", args.PacketId, clientId, reason);
             }
 
+            PublishRejected(clientId, PacketDirection.Inbound, args.PacketId, reason ?? "Cancelled by middleware.", "middleware");
+            return;
+        }
+
+        if (!RunInboundRawStages(clientId, args.PacketId, payload))
+        {
+            args.Result = HookResult.Cancel;
             return;
         }
 
@@ -918,6 +952,11 @@ public sealed class OtapiServerEngine : IBoulderServer, IDisposable
                     slotPkt.Favorited));
             }
         }
+
+        if (args.Result != HookResult.Cancel && !RunInboundSemanticStage(clientId, args.PacketId, payload))
+        {
+            args.Result = HookResult.Cancel;
+        }
     }
 
     private void OnOtapiClientUuid(object? sender, Hooks.MessageBuffer.ClientUUIDReceivedEventArgs args)
@@ -947,16 +986,9 @@ public sealed class OtapiServerEngine : IBoulderServer, IDisposable
             return;
         }
 
-        string ip = ExtractIpAddress(plr);
-        string uuid = _pendingUuids[plr] ?? string.Empty;
-        var adapter = new OtapiPlayerAdapter(
-            plr,
-            _config.Security.DefaultGuestGroup,
-            ip,
-            uuid,
-            _permissions,
-            RunOnMainThread,
-            _compatBridge.HasLegacyPermission);
+        OtapiPlayerAdapter adapter = CreateAdapter(plr);
+        string ip = adapter.IpAddress;
+        string uuid = adapter.ClientUuid;
         _players[plr] = adapter;
 
         var joining = new PlayerJoiningEvent(plr, adapter.Name, ip, uuid);
@@ -971,6 +1003,7 @@ public sealed class OtapiServerEngine : IBoulderServer, IDisposable
         _ = VerifyBansAsync(adapter);
 
         _events.Publish(new PlayerJoinedEvent(adapter));
+        _events.Publish(new PlayerConnectedEvent(adapter));
 
         bool tshockHandlesMotd = _compatBridge.IsActive &&
             File.Exists(Path.Combine(AppContext.BaseDirectory, "tshock", "motd.txt"));
@@ -990,6 +1023,15 @@ public sealed class OtapiServerEngine : IBoulderServer, IDisposable
         _logger.LogInformation("Player '{Name}' joined (slot={Slot}, ip={Ip}).", adapter.Name, plr, ip);
     }
 
+    private OtapiPlayerAdapter CreateAdapter(int slot) => new(
+        slot,
+        _config.Security.DefaultGuestGroup,
+        ExtractIpAddress(slot),
+        _pendingUuids[slot] ?? string.Empty,
+        _permissions,
+        RunOnMainThread,
+        _compatBridge.HasLegacyPermission);
+
     private void OnTerrariaRemoteClientReset(On.Terraria.RemoteClient.orig_Reset orig, RemoteClient self)
     {
         int slot = self.Id;
@@ -1004,10 +1046,14 @@ public sealed class OtapiServerEngine : IBoulderServer, IDisposable
                     _ = SavePlayerSscBackgroundAsync(leaving, Main.worldName ?? string.Empty);
                 }
 
+                _events.Publish(new PlayerDisconnectingEvent(slot, name, "Disconnected"));
+                string address = leaving.IpAddress;
                 _players[slot] = null;
                 _pendingUuids[slot] = string.Empty;
                 _firewall.ResetClient(slot);
                 _events.Publish(new PlayerLeftEvent(slot, name, "Disconnected"));
+                _events.Publish(new PlayerDisconnectedEvent(slot, name, "Disconnected"));
+                _events.Publish(new ConnectionClosedEvent(slot, address, "Disconnected"));
                 _logger.LogInformation("Player '{Name}' left (slot={Slot}).", name, slot);
             }
         }
@@ -1205,6 +1251,11 @@ public sealed class OtapiServerEngine : IBoulderServer, IDisposable
             return true;
         }
 
+        if (_commands is Boulder.Core.Commands.CommandRegistry registry && registry.IsProviderCommand(cmdName))
+        {
+            return true;
+        }
+
         // Always route native Boulder plugin commands (non-boulder.core) straight to Boulder!
         foreach (RegisteredCommandInfo info in _commands.GetAllCommands())
         {
@@ -1272,10 +1323,14 @@ public sealed class OtapiServerEngine : IBoulderServer, IDisposable
 
         byte packetId = args.Data[args.Offset + 2];
         ReadOnlySpan<byte> payload = args.Data.AsSpan(args.Offset + 3, args.Size - 3);
-        if (!_packets.Execute(args.RemoteClient, PacketDirection.Outbound, packetId, payload, out _))
+        if (!_packets.Execute(args.RemoteClient, PacketDirection.Outbound, packetId, payload, out string? reason))
         {
             args.Result = HookResult.Cancel;
+            PublishRejected(args.RemoteClient, PacketDirection.Outbound, packetId, reason ?? "Cancelled by middleware.", "middleware");
+            return;
         }
+
+        RunOutboundStages(args, packetId);
     }
 
     private void OnOtapiHardmodeTileUpdate(object? sender, Hooks.WorldGen.HardmodeTileUpdateEventArgs args)
@@ -1291,6 +1346,17 @@ public sealed class OtapiServerEngine : IBoulderServer, IDisposable
         if (_config.Gameplay.DisableMeteorDrops)
         {
             args.Result = HookResult.Cancel;
+            return;
+        }
+
+        if (_events.HasSubscribers<WorldEventStartEvent>())
+        {
+            var evt = new WorldEventStartEvent("meteor", args.X, args.Y);
+            _events.Publish(evt);
+            if (evt.IsCancelled)
+            {
+                args.Result = HookResult.Cancel;
+            }
         }
     }
 
@@ -1340,6 +1406,18 @@ public sealed class OtapiServerEngine : IBoulderServer, IDisposable
             return;
         }
 
+        if (_events.HasSubscribers<NpcDeathEvent>())
+        {
+            _events.Publish(new NpcDeathEvent(
+                args.Npc.whoAmI,
+                args.Npc.type,
+                args.Npc.FullName,
+                args.Npc.boss,
+                args.Npc.Center.X,
+                args.Npc.Center.Y,
+                args.Npc.lastInteraction < 255 ? args.Npc.lastInteraction : -1));
+        }
+
         _events.Publish(new NpcKilledEvent(
             args.Npc.whoAmI,
             args.Npc.type,
@@ -1370,6 +1448,19 @@ public sealed class OtapiServerEngine : IBoulderServer, IDisposable
     {
         try
         {
+            if (_events.HasSubscribers<PlayerCommandEvent>())
+            {
+                int space = cmdText.IndexOf(' ');
+                var evt = new PlayerCommandEvent(player, space > 0 ? cmdText[..space] : cmdText, cmdText);
+                _events.Publish(evt);
+                if (evt.IsCancelled)
+                {
+                    return;
+                }
+
+                cmdText = evt.RawCommand;
+            }
+
             await _commands.DispatchAsync(player, cmdText).ConfigureAwait(false);
         }
         catch (Exception ex)

@@ -1,0 +1,10 @@
+{
+  "id": "boulder.example.rules",
+  "name": "Example GameplayRules",
+  "version": "1.0.0",
+  "description": "Custom survival rules: protected spawn, no PvP or boss summons before hardmode, and a bonus drop.",
+  "author": "Boulder Team",
+  "entryAssembly": "Boulder.Example.GameplayRules.dll",
+  "apiVersion": "2.0",
+  "dependencies": []
+}

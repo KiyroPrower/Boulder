@@ -1,4 +1,5 @@
 using Boulder.Core.Commands;
+using Boulder.Core.Diagnostics;
 using Boulder.Core.Configuration;
 using Boulder.Core.Console;
 using Boulder.Core.Events;
@@ -206,7 +207,10 @@ public static class Program
         // 3b. Boulder API 2.0 services (assigned before any plugin loads; cleaned per plugin on unload)
         var hookManager = new Boulder.Hooking.HookManager(loggerFactory.CreateLogger<Boulder.Hooking.HookManager>());
         var rulesEngine = new Boulder.Core.Gameplay.GameplayRulesEngine(loggerFactory.CreateLogger<Boulder.Core.Gameplay.GameplayRulesEngine>());
-        var extensibility = new Boulder.Core.Extensibility.ExtensibilityRegistry();
+        var extensibility = new Boulder.Core.Extensibility.ExtensibilityRegistry(eventBus);
+        var packetService = new Boulder.Core.Networking.PacketService(engine, loggerFactory.CreateLogger<Boulder.Core.Networking.PacketService>());
+        var reflection = new Boulder.Hooking.ReflectionService(loggerFactory.CreateLogger<Boulder.Hooking.ReflectionService>());
+        commandRegistry.Extensibility = extensibility;
         var dispatcher = new Boulder.Core.Threading.GameThreadDispatcher(engine.RunOnMainThread, pluginManager.Scheduler);
         var capabilities = new Boulder.Engine.Api.EngineVersionAdapter(
             engine.Version, config.Engine.TileStorage.Provider, compatBridge.IsActive);
@@ -215,6 +219,13 @@ public static class Program
         engine.Extensibility = extensibility;
         engine.Capabilities = capabilities;
         engine.HookDiagnostics = hookManager;
+        engine.PacketPlugins = packetService;
+        pluginManager.Capabilities = capabilities;
+        pluginManager.AddHostService<Boulder.Hooking.IHookManager>(hookManager);
+        pluginManager.AddHostService<Boulder.Hooking.IReflectionService>(reflection);
+        pluginManager.AddHostService<Boulder.Engine.Api.IBoulderEngineAccess>(new Boulder.Engine.Api.BoulderEngineAccess(
+            dispatcher, () => engine.ActiveTileStorageProvider, capabilities, hookManager, reflection));
+        pluginManager.RegisterCleaner(packetService);
         pluginManager.RegisterCleaner(hookManager);
         pluginManager.RegisterCleaner(rulesEngine);
         pluginManager.RegisterCleaner(extensibility);
@@ -234,15 +245,21 @@ public static class Program
             sscService);
         commandRegistry.RegisterModule("boulder.core", builtInCommands);
 
+        var bapiCommands = new BapiCommands(engine, eventBus, pluginManager, packetService, extensibility, profiler, () => engine.ActiveEngineDetours);
+        commandRegistry.RegisterModule("boulder.core", bapiCommands);
+
         // Ensure OTAPI SavePath & embedded-resource resolver are ready BEFORE any native plugin OnEnableAsync runs
         if (!headless && !selfCheck)
         {
             engine.PrepareEnvironment(StripBoulderArgs(args));
         }
 
+        eventBus.Publish(new ServerInitializingEvent(engine.Version, capabilities.VersionInfo.TerrariaVersion));
+
         // 4. Load all hot-reloadable plugins from plugins/
         int pluginCount = await pluginManager.LoadAllFromDirectoryAsync().ConfigureAwait(false);
         logger.LogInformation("Plugin host ready ({Count} plugin(s) loaded from '{Dir}').", pluginCount, pluginManager.PluginsDirectory);
+        eventBus.Publish(new ServerInitializedEvent(pluginCount, config.Engine.TileStorage.Provider));
 
         // 5. Start non-blocking Kestrel Web Admin Dashboard + REST/WS API
         await using var webAdmin = new WebAdminHost(

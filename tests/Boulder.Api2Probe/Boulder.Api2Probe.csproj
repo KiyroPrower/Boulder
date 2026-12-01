@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>Real-engine validation probe for Boulder API 2.0. Run through scripts/validate-api2-engine.ps1.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <None Update="plugin.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Boulder.Sdk\Boulder.Sdk.csproj" Private="false" ExcludeAssets="runtime" />
+    <ProjectReference Include="..\..\src\Boulder.Protocol\Boulder.Protocol.csproj" Private="false" ExcludeAssets="runtime" />
+    <ProjectReference Include="..\..\src\Boulder.Hooking\Boulder.Hooking.csproj" Private="false" ExcludeAssets="runtime" />
+    <ProjectReference Include="..\..\src\Boulder.Engine.Api\Boulder.Engine.Api.csproj" Private="false" ExcludeAssets="runtime" />
+    <PackageReference Include="OTAPI.Upcoming" Version="$(OtapiUpcomingVersion)" ExcludeAssets="runtime" />
+  </ItemGroup>
+</Project>

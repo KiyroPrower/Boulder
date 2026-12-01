@@ -1,0 +1,13 @@
+{
+  "id": "boulder.example.hook",
+  "name": "Example AdvancedHook",
+  "version": "1.0.0",
+  "description": "Detours real Terraria methods: a peaceful-mode prefix on NPC.SpawnNPC and a return-value postfix on Lang.GetNPCNameValue.",
+  "author": "Boulder Team",
+  "entryAssembly": "Boulder.Example.AdvancedHook.dll",
+  "apiVersion": "2.0",
+  "dependencies": [],
+  "requiredCapabilities": [
+    "hooking.monomod-detour"
+  ]
+}

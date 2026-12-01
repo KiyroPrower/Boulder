@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>Builds a platform with walls and a water pool through the high-level world API.</Description>
+  </PropertyGroup>
+</Project>

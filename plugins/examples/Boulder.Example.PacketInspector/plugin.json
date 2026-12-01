@@ -1,0 +1,10 @@
+{
+  "id": "boulder.example.packets",
+  "name": "Example PacketInspector",
+  "version": "1.0.0",
+  "description": "Counts inbound and outbound packets and shows typed packet handling.",
+  "author": "Boulder Team",
+  "entryAssembly": "Boulder.Example.PacketInspector.dll",
+  "apiVersion": "2.0",
+  "dependencies": []
+}
