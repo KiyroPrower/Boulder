@@ -1,3 +1,4 @@
+using Boulder.Sdk.Engine;
 using Boulder.Sdk.Models;
 
 namespace Boulder.Sdk;
@@ -34,6 +35,8 @@ public interface IBoulderServer
     void RunOnMainThread(Action action);
 
     WorldSummary GetWorldSummary();
+    IWorld? World => null;
+    ILowLevelAccess? LowLevel => null;
     ServerMetricsSnapshot GetMetricsSnapshot();
     IReadOnlyList<LegacyPluginInfo> GetLegacyPlugins() => Array.Empty<LegacyPluginInfo>();
     bool HasLegacyBridge => false;

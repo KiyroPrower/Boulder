@@ -1,0 +1,15 @@
+{
+  "id": "boulder.sample",
+  "name": "Boulder Sample Plugin",
+  "version": "0.1.0",
+  "description": "Demonstrates DI, attribute commands, typed events, packet middleware, and zero-restart hot-reload.",
+  "author": "Boulder Team",
+  "entryAssembly": "Boulder.SamplePlugin.dll",
+  "entryType": "Boulder.SamplePlugin.SamplePlugin",
+  "apiVersion": "1.0",
+  "dependencies": [],
+  "optionalDependencies": ["boulder.official.welcome"],
+  "conflicts": [],
+  "permissions": [],
+  "loadOrder": 100
+}

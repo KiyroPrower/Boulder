@@ -146,7 +146,7 @@ public sealed class BuiltInCommands
         ctx.ReplyInfo($"Online ({players.Count}/{_server.MaxPlayers}): {list}");
     }
 
-    [Command("plugins", Aliases = new[] { "bplugins", "pl" }, Permission = "boulder.admin.plugins", Description = "Lists, loads, unloads, or hot-reloads Boulder plugins and lists bridged legacy plugins.", Usage = "/bplugins [list|legacy|reload <id>|unload <id>|load <file.dll>]")]
+    [Command("plugins", Aliases = new[] { "bplugins", "pl" }, Permission = "boulder.admin.plugins", Description = "Lists, inspects, loads, unloads, or hot-reloads Boulder plugins and lists bridged legacy plugins.", Usage = "/bplugins [list|diag|info <id>|legacy|reload <id>|unload <id>|load <file.dll>]")]
     public async ValueTask PluginsAsync(CommandContext ctx)
     {
         string action = ctx.ArgOrDefault(0, "list").ToLowerInvariant();
@@ -158,13 +158,41 @@ public sealed class BuiltInCommands
                 ctx.Reply($"=== Boulder Native Hot-Reload Plugins ({all.Count}) ===", RgbaColor.Accent);
                 foreach (LoadedPluginInfo p in all)
                 {
-                    ctx.ReplyInfo($"  {p.Id} — {p.Name} v{p.Version} by {p.Author} (reloads: {p.ReloadCount})");
+                    ctx.ReplyInfo($"  {p.Id} — {p.Name} v{p.Version} by {p.Author} [{p.State}, reloads: {p.ReloadCount}]");
                 }
 
                 if (legacyAll.Count > 0)
                 {
                     ctx.ReplyInfo($"Bridged TShock 6.x Plugins: {legacyAll.Count} loaded (run '/bplugins legacy' to list all).");
                 }
+                break;
+
+            case "diag":
+            case "diagnostics":
+                IReadOnlyList<PluginDiagnostic> diags = _plugins.GetDiagnostics();
+                ctx.Reply($"=== Plugin Lifecycle Diagnostics ({diags.Count}) ===", RgbaColor.Accent);
+                foreach (PluginDiagnostic d in diags)
+                {
+                    string err = string.IsNullOrEmpty(d.ErrorMessage) ? "" : $" | ERROR: {d.ErrorMessage}";
+                    ctx.ReplyInfo($"  {d.Id} v{d.Version} [{d.State}] deps=[{string.Join(',', d.Dependencies)}] reloads={d.ReloadCount}{err}");
+                }
+                break;
+
+            case "info":
+                string infoId = ctx.ArgOrDefault(1);
+                PluginDiagnostic? diag = _plugins.GetDiagnostics()
+                    .FirstOrDefault(d => string.Equals(d.Id, infoId, StringComparison.OrdinalIgnoreCase));
+                if (diag is null)
+                {
+                    ctx.ReplyError($"Plugin '{infoId}' not found.");
+                    return;
+                }
+
+                ctx.Reply($"=== Plugin Info: {diag.Name} ({diag.Id}) ===", RgbaColor.Accent);
+                ctx.ReplyInfo($"  Version: {diag.Version} | State: {diag.State} | Reloads: {diag.ReloadCount}");
+                ctx.ReplyInfo($"  Dependencies: {(diag.Dependencies.Count > 0 ? string.Join(", ", diag.Dependencies) : "none")}");
+                ctx.ReplyInfo($"  Assembly: {diag.AssemblyPath}");
+                if (!string.IsNullOrEmpty(diag.ErrorMessage)) ctx.ReplyError($"  Error: {diag.ErrorMessage}");
                 break;
 
             case "legacy":

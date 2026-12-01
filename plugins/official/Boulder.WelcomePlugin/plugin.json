@@ -1,0 +1,15 @@
+{
+  "id": "boulder.official.welcome",
+  "name": "Boulder Welcome",
+  "version": "1.0.0",
+  "description": "Official welcome & join-counter plugin using Boulder.Sdk public APIs only.",
+  "author": "Boulder Team",
+  "entryAssembly": "Boulder.WelcomePlugin.dll",
+  "entryType": "Boulder.WelcomePlugin.WelcomePlugin",
+  "apiVersion": "1.0",
+  "dependencies": [],
+  "optionalDependencies": [],
+  "conflicts": [],
+  "permissions": ["boulder.welcome.use"],
+  "loadOrder": 50
+}

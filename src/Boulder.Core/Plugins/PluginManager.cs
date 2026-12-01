@@ -3,11 +3,13 @@ using System.Reflection;
 using System.Runtime.CompilerServices;
 using System.Text.Json;
 using Boulder.Core.Scheduling;
+using Boulder.Core.Services;
 using Boulder.Protocol;
 using Boulder.Sdk;
 using Boulder.Sdk.Commands;
 using Boulder.Sdk.Events;
 using Boulder.Sdk.Services;
+using Boulder.Storage.Repositories;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 
@@ -21,11 +23,13 @@ public sealed record LoadedPluginInfo(
     string Description,
     string AssemblyPath,
     DateTimeOffset LoadedAtUtc,
-    int ReloadCount);
+    int ReloadCount,
+    PluginLifecycleState State = PluginLifecycleState.Enabled);
 
 /// <summary>
-/// Manages isolated, collectible, hot-reloadable Boulder plugins with automatic resource cleanup
-/// and zero Windows DLL file locking (shadow-copy stream loading).
+/// Manages isolated, collectible, hot-reloadable Boulder plugins with formal lifecycle states,
+/// plugin.json manifest validation, topological dependency resolution, cross-plugin services,
+/// per-plugin isolated storage, and zero Windows DLL file locking.
 /// </summary>
 public sealed class PluginManager : IAsyncDisposable
 {
@@ -35,23 +39,33 @@ public sealed class PluginManager : IAsyncDisposable
     private readonly PacketPipeline _packets;
     private readonly IPermissionService _permissions;
     private readonly IRegionService _regions;
+    private readonly IServiceRegistry _sharedServices;
+    private readonly PluginStorageRepository? _storageRepo;
     private readonly ILoggerFactory _loggerFactory;
     private readonly ILogger<PluginManager> _logger;
     private readonly PluginScheduler _scheduler;
     private readonly string _pluginsDirectory;
     private readonly ConcurrentDictionary<string, PluginSlot> _slots = new(StringComparer.OrdinalIgnoreCase);
+    private readonly ConcurrentDictionary<string, PluginDiagnostic> _diagnostics = new(StringComparer.OrdinalIgnoreCase);
     private readonly SemaphoreSlim _lifecycleLock = new(1, 1);
-    private static readonly JsonSerializerOptions PluginConfigJson = new() { WriteIndented = true, PropertyNameCaseInsensitive = true };
+
+    private static readonly JsonSerializerOptions JsonOpts = new()
+    {
+        WriteIndented = true,
+        PropertyNameCaseInsensitive = true
+    };
 
     private sealed class PluginSlot
     {
         public required PluginMetadata Metadata { get; init; }
+        public required PluginManifest? Manifest { get; init; }
         public required string AssemblyPath { get; init; }
         public required PluginLoadContext LoadContext { get; init; }
         public required IBoulderPlugin Instance { get; init; }
         public required ServiceProvider ServiceProvider { get; init; }
         public required DateTimeOffset LoadedAtUtc { get; init; }
         public required int ReloadCount { get; init; }
+        public PluginLifecycleState State { get; set; }
     }
 
     private sealed class ScopedPluginContext : IPluginContext
@@ -62,12 +76,14 @@ public sealed class PluginManager : IAsyncDisposable
             PluginManager manager,
             PluginMetadata metadata,
             IServiceProvider services,
+            IPluginStorage storage,
             ILogger logger,
             string dataDirectory)
         {
             _manager = manager;
             Metadata = metadata;
             Services = services;
+            Storage = storage;
             Logger = logger;
             DataDirectory = dataDirectory;
         }
@@ -80,8 +96,16 @@ public sealed class PluginManager : IAsyncDisposable
         public PacketPipeline Packets => _manager._packets;
         public IPermissionService Permissions => _manager._permissions;
         public IRegionService Regions => _manager._regions;
+        public IServiceRegistry SharedServices => _manager._sharedServices;
+        public IPluginStorage Storage { get; }
         public ILogger Logger { get; }
         public string DataDirectory { get; }
+
+        public void ExposeService<TService>(TService service) where TService : class =>
+            _manager._sharedServices.Register(Metadata.Id, service);
+
+        public TService? GetPluginService<TService>() where TService : class =>
+            _manager._sharedServices.TryResolve<TService>(out TService? svc) ? svc : null;
 
         public void RegisterCommands(object commandModule) =>
             _manager._commands.RegisterModule(Metadata.Id, commandModule);
@@ -111,14 +135,14 @@ public sealed class PluginManager : IAsyncDisposable
                 return created;
             }
 
-            return JsonSerializer.Deserialize<T>(File.ReadAllText(path), PluginConfigJson) ?? new T();
+            return JsonSerializer.Deserialize<T>(File.ReadAllText(path), JsonOpts) ?? new T();
         }
 
         public void SaveConfig<T>(T config, string fileName = "config.json") where T : class
         {
             Directory.CreateDirectory(DataDirectory);
             string path = Path.Combine(DataDirectory, fileName);
-            File.WriteAllText(path, JsonSerializer.Serialize(config, PluginConfigJson));
+            File.WriteAllText(path, JsonSerializer.Serialize(config, JsonOpts));
         }
 
         public IDisposable RunEvery(TimeSpan interval, Action action) =>
@@ -126,6 +150,24 @@ public sealed class PluginManager : IAsyncDisposable
 
         public IDisposable RunAfter(TimeSpan delay, Action action) =>
             _manager._scheduler.RunAfter(Metadata.Id, delay, action);
+    }
+
+    private sealed class InMemoryPluginStorage : IPluginStorage
+    {
+        private readonly ConcurrentDictionary<string, string> _map = new(StringComparer.Ordinal);
+        public InMemoryPluginStorage(string pluginId) => PluginId = pluginId;
+        public string PluginId { get; }
+        public Task<T?> GetAsync<T>(string key, CancellationToken ct = default) =>
+            Task.FromResult(_map.TryGetValue(key, out string? j) ? JsonSerializer.Deserialize<T>(j) : default);
+        public Task SetAsync<T>(string key, T value, CancellationToken ct = default)
+        {
+            _map[key] = JsonSerializer.Serialize(value);
+            return Task.CompletedTask;
+        }
+        public Task<bool> DeleteAsync(string key, CancellationToken ct = default) =>
+            Task.FromResult(_map.TryRemove(key, out _));
+        public Task<IReadOnlyList<string>> ListKeysAsync(CancellationToken ct = default) =>
+            Task.FromResult<IReadOnlyList<string>>(_map.Keys.OrderBy(k => k).ToArray());
     }
 
     public PluginManager(
@@ -136,7 +178,9 @@ public sealed class PluginManager : IAsyncDisposable
         PacketPipeline packets,
         IPermissionService permissions,
         IRegionService regions,
-        ILoggerFactory loggerFactory)
+        ILoggerFactory loggerFactory,
+        IServiceRegistry? sharedServices = null,
+        PluginStorageRepository? storageRepo = null)
     {
         _pluginsDirectory = Path.GetFullPath(pluginsDirectory);
         _server = server;
@@ -145,6 +189,8 @@ public sealed class PluginManager : IAsyncDisposable
         _packets = packets;
         _permissions = permissions;
         _regions = regions;
+        _sharedServices = sharedServices ?? new PluginServiceRegistry();
+        _storageRepo = storageRepo;
         _loggerFactory = loggerFactory;
         _logger = loggerFactory.CreateLogger<PluginManager>();
         _scheduler = new PluginScheduler(server);
@@ -152,6 +198,7 @@ public sealed class PluginManager : IAsyncDisposable
     }
 
     public string PluginsDirectory => _pluginsDirectory;
+    public IServiceRegistry SharedServices => _sharedServices;
 
     public IReadOnlyList<LoadedPluginInfo> GetLoadedPlugins() =>
         _slots.Values
@@ -159,6 +206,15 @@ public sealed class PluginManager : IAsyncDisposable
             .Select(ToInfo)
             .ToArray();
 
+    public IReadOnlyList<PluginDiagnostic> GetDiagnostics() =>
+        _diagnostics.Values
+            .OrderBy(d => d.Id, StringComparer.OrdinalIgnoreCase)
+            .ToArray();
+
+    /// <summary>
+    /// Discovers both manifest-based plugins (plugins/&lt;dir&gt;/plugin.json) and standalone single-file DLLs
+    /// (plugins/*.dll), validates manifests, resolves topological dependency order, and enables each cleanly.
+    /// </summary>
     public async Task<int> LoadAllFromDirectoryAsync(CancellationToken ct = default)
     {
         if (!Directory.Exists(_pluginsDirectory))
@@ -166,19 +222,21 @@ public sealed class PluginManager : IAsyncDisposable
             return 0;
         }
 
-        int loaded = 0;
-        foreach (string dllPath in Directory.EnumerateFiles(_pluginsDirectory, "*.dll", SearchOption.TopDirectoryOnly))
-        {
-            string fileName = Path.GetFileName(dllPath);
-            if (fileName.StartsWith("Boulder.Sdk", StringComparison.OrdinalIgnoreCase) ||
-                fileName.StartsWith("Boulder.Protocol", StringComparison.OrdinalIgnoreCase))
-            {
-                continue;
-            }
+        List<DiscoveredPlugin> discovered = DiscoverPlugins(_pluginsDirectory);
+        DependencyResolutionResult resolved = PluginDependencyResolver.Resolve(discovered);
 
+        foreach (PluginDiagnostic fail in resolved.Failures)
+        {
+            _diagnostics[fail.Id] = fail;
+            _logger.LogError("Plugin '{Id}' rejected during validation/dependency resolution: {Reason}", fail.Id, fail.ErrorMessage);
+        }
+
+        int loaded = 0;
+        foreach (DiscoveredPlugin item in resolved.OrderedPlugins)
+        {
             try
             {
-                LoadedPluginInfo? info = await LoadPluginAsync(dllPath, ct).ConfigureAwait(false);
+                LoadedPluginInfo? info = await LoadPluginAsync(item.AssemblyPath, item.Manifest, ct).ConfigureAwait(false);
                 if (info is not null)
                 {
                     loaded++;
@@ -186,19 +244,109 @@ public sealed class PluginManager : IAsyncDisposable
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Failed to load plugin assembly '{Path}'.", dllPath);
+                string id = string.IsNullOrWhiteSpace(item.Manifest.Id)
+                    ? Path.GetFileNameWithoutExtension(item.AssemblyPath)
+                    : item.Manifest.Id;
+                _diagnostics[id] = new PluginDiagnostic(
+                    id, item.Manifest.Name, item.Manifest.Version,
+                    PluginLifecycleState.Failed, item.AssemblyPath,
+                    item.Manifest.Dependencies, 0, ex.Message);
+                _logger.LogError(ex, "Isolated failure while loading plugin '{Id}' from '{Path}'. Server continues safely.", id, item.AssemblyPath);
             }
         }
 
         return loaded;
     }
 
-    public async Task<LoadedPluginInfo?> LoadPluginAsync(string dllPath, CancellationToken ct = default)
+    public static List<DiscoveredPlugin> DiscoverPlugins(string pluginsDirectory)
+    {
+        var results = new List<DiscoveredPlugin>();
+        var handledDlls = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+        // 1. Subdirectory manifest plugins: plugins/<folder>/plugin.json
+        foreach (string manifestPath in Directory.EnumerateFiles(pluginsDirectory, "plugin.json", SearchOption.AllDirectories))
+        {
+            string? parentDir = Path.GetDirectoryName(manifestPath);
+            if (parentDir is null || parentDir.Contains($"{Path.DirectorySeparatorChar}data{Path.DirectorySeparatorChar}", StringComparison.OrdinalIgnoreCase))
+            {
+                continue;
+            }
+
+            try
+            {
+                PluginManifest? manifest = JsonSerializer.Deserialize<PluginManifest>(File.ReadAllText(manifestPath), JsonOpts);
+                if (manifest is null) continue;
+
+                string entryDll = string.IsNullOrWhiteSpace(manifest.EntryAssembly)
+                    ? Directory.EnumerateFiles(parentDir, "*.dll").FirstOrDefault() ?? string.Empty
+                    : Path.Combine(parentDir, manifest.EntryAssembly);
+
+                string fullDll = string.IsNullOrEmpty(entryDll) ? string.Empty : Path.GetFullPath(entryDll);
+                if (!string.IsNullOrEmpty(fullDll)) handledDlls.Add(fullDll);
+                results.Add(new DiscoveredPlugin(manifest, fullDll, manifestPath));
+            }
+            catch (Exception ex)
+            {
+                var broken = new PluginManifest { Id = Path.GetFileName(parentDir), Name = Path.GetFileName(parentDir) };
+                results.Add(new DiscoveredPlugin(broken, manifestPath, $"Malformed plugin.json: {ex.Message}"));
+            }
+        }
+
+        // 2. Standalone top-level DLLs (plugins/*.dll)
+        foreach (string dllPath in Directory.EnumerateFiles(pluginsDirectory, "*.dll", SearchOption.TopDirectoryOnly))
+        {
+            string fullDll = Path.GetFullPath(dllPath);
+            if (handledDlls.Contains(fullDll))
+            {
+                continue;
+            }
+
+            string fileName = Path.GetFileName(dllPath);
+            if (fileName.StartsWith("Boulder.Sdk", StringComparison.OrdinalIgnoreCase) ||
+                fileName.StartsWith("Boulder.Protocol", StringComparison.OrdinalIgnoreCase))
+            {
+                continue;
+            }
+
+            string sidecarManifest = Path.ChangeExtension(fullDll, ".plugin.json");
+            PluginManifest manifest;
+            if (File.Exists(sidecarManifest))
+            {
+                manifest = JsonSerializer.Deserialize<PluginManifest>(File.ReadAllText(sidecarManifest), JsonOpts)
+                           ?? SynthesizeManifest(fullDll);
+            }
+            else
+            {
+                manifest = SynthesizeManifest(fullDll);
+            }
+
+            results.Add(new DiscoveredPlugin(manifest, fullDll, File.Exists(sidecarManifest) ? sidecarManifest : null));
+        }
+
+        return results;
+    }
+
+    private static PluginManifest SynthesizeManifest(string dllPath)
+    {
+        string baseName = Path.GetFileNameWithoutExtension(dllPath);
+        return new PluginManifest
+        {
+            Id = baseName,
+            Name = baseName,
+            EntryAssembly = Path.GetFileName(dllPath),
+            ApiVersion = PluginManifest.CurrentApiVersion
+        };
+    }
+
+    public Task<LoadedPluginInfo?> LoadPluginAsync(string dllPath, CancellationToken ct = default) =>
+        LoadPluginAsync(dllPath, manifest: null, ct);
+
+    public async Task<LoadedPluginInfo?> LoadPluginAsync(string dllPath, PluginManifest? manifest, CancellationToken ct = default)
     {
         await _lifecycleLock.WaitAsync(ct).ConfigureAwait(false);
         try
         {
-            return await LoadPluginCoreAsync(Path.GetFullPath(dllPath), reloadCount: 0, ct).ConfigureAwait(false);
+            return await LoadPluginCoreAsync(Path.GetFullPath(dllPath), manifest, reloadCount: 0, ct).ConfigureAwait(false);
         }
         finally
         {
@@ -206,10 +354,6 @@ public sealed class PluginManager : IAsyncDisposable
         }
     }
 
-    /// <summary>
-    /// Hot-reloads a running plugin in place: cleanly disables and unloads its collectible ALC,
-    /// frees memory, re-reads the updated DLL bytes from disk, and re-enables it without restarting the server!
-    /// </summary>
     public async Task<(bool Success, LoadedPluginInfo? Plugin, string Message)> HotReloadPluginAsync(
         string pluginId,
         CancellationToken ct = default)
@@ -223,6 +367,7 @@ public sealed class PluginManager : IAsyncDisposable
             }
 
             string path = existing.AssemblyPath;
+            PluginManifest? manifest = existing.Manifest;
             int nextReload = existing.ReloadCount + 1;
 
             if (!File.Exists(path))
@@ -233,7 +378,7 @@ public sealed class PluginManager : IAsyncDisposable
             WeakReference alcWeakRef = await UnloadSlotLockedAsync(existing, ct).ConfigureAwait(false);
             bool collected = WaitForAlcCollection(alcWeakRef);
 
-            LoadedPluginInfo? reloaded = await LoadPluginCoreAsync(path, nextReload, ct).ConfigureAwait(false);
+            LoadedPluginInfo? reloaded = await LoadPluginCoreAsync(path, manifest, nextReload, ct).ConfigureAwait(false);
             if (reloaded is null)
             {
                 return (false, null, $"Plugin '{pluginId}' failed to reload from '{path}'.");
@@ -274,7 +419,11 @@ public sealed class PluginManager : IAsyncDisposable
     }
 
     [MethodImpl(MethodImplOptions.NoInlining)]
-    private async Task<LoadedPluginInfo?> LoadPluginCoreAsync(string fullPath, int reloadCount, CancellationToken ct)
+    private async Task<LoadedPluginInfo?> LoadPluginCoreAsync(
+        string fullPath,
+        PluginManifest? manifest,
+        int reloadCount,
+        CancellationToken ct)
     {
         if (!File.Exists(fullPath))
         {
@@ -305,11 +454,11 @@ public sealed class PluginManager : IAsyncDisposable
             throw;
         }
 
-        Type? pluginType = assembly
-            .GetTypes()
-            .FirstOrDefault(t => !t.IsAbstract && !t.IsInterface && typeof(IBoulderPlugin).IsAssignableFrom(t));
+        Type? pluginType = !string.IsNullOrWhiteSpace(manifest?.EntryType)
+            ? assembly.GetType(manifest.EntryType)
+            : assembly.GetTypes().FirstOrDefault(t => !t.IsAbstract && !t.IsInterface && typeof(IBoulderPlugin).IsAssignableFrom(t));
 
-        if (pluginType is null)
+        if (pluginType is null || !typeof(IBoulderPlugin).IsAssignableFrom(pluginType))
         {
             alc.Unload();
             return null;
@@ -336,6 +485,7 @@ public sealed class PluginManager : IAsyncDisposable
         services.AddSingleton(_packets);
         services.AddSingleton(_permissions);
         services.AddSingleton(_regions);
+        services.AddSingleton(_sharedServices);
         services.AddSingleton(_loggerFactory);
         services.AddSingleton(typeof(ILogger<>), typeof(Logger<>));
         instance.ConfigureServices(services);
@@ -343,33 +493,43 @@ public sealed class PluginManager : IAsyncDisposable
 
         string dataDir = Path.Combine(_pluginsDirectory, "data", meta.Id);
         Directory.CreateDirectory(dataDir);
+        IPluginStorage storage = _storageRepo is not null
+            ? _storageRepo.CreateScoped(meta.Id)
+            : new InMemoryPluginStorage(meta.Id);
+
         ILogger pluginLogger = _loggerFactory.CreateLogger($"Plugin.{meta.Id}");
-        var context = new ScopedPluginContext(this, meta, provider, pluginLogger, dataDir);
+        var context = new ScopedPluginContext(this, meta, provider, storage, pluginLogger, dataDir);
+
+        SetDiagnostic(meta, PluginLifecycleState.Initialized, fullPath, manifest, reloadCount, null);
 
         try
         {
             await instance.OnEnableAsync(context, ct).ConfigureAwait(false);
         }
-        catch
+        catch (Exception ex)
         {
             CleanupOwnerResources(meta.Id);
             await provider.DisposeAsync().ConfigureAwait(false);
             alc.Unload();
+            SetDiagnostic(meta, PluginLifecycleState.Failed, fullPath, manifest, reloadCount, ex.Message);
             throw;
         }
 
         var slot = new PluginSlot
         {
             Metadata = meta,
+            Manifest = manifest,
             AssemblyPath = fullPath,
             LoadContext = alc,
             Instance = instance,
             ServiceProvider = provider,
             LoadedAtUtc = DateTimeOffset.UtcNow,
-            ReloadCount = reloadCount
+            ReloadCount = reloadCount,
+            State = PluginLifecycleState.Enabled
         };
 
         _slots[meta.Id] = slot;
+        SetDiagnostic(meta, PluginLifecycleState.Enabled, fullPath, manifest, reloadCount, null);
         _logger.LogInformation("Loaded plugin '{Name}' ({Id}) v{Version} by {Author}.",
             meta.Name, meta.Id, meta.Version, meta.Author);
         return ToInfo(slot);
@@ -379,6 +539,7 @@ public sealed class PluginManager : IAsyncDisposable
     private async Task<WeakReference> UnloadSlotLockedAsync(PluginSlot slot, CancellationToken ct)
     {
         _slots.TryRemove(slot.Metadata.Id, out _);
+        slot.State = PluginLifecycleState.Disabled;
 
         try
         {
@@ -394,6 +555,8 @@ public sealed class PluginManager : IAsyncDisposable
 
         var weakRef = new WeakReference(slot.LoadContext, trackResurrection: true);
         slot.LoadContext.Unload();
+        slot.State = PluginLifecycleState.Unloaded;
+        SetDiagnostic(slot.Metadata, PluginLifecycleState.Unloaded, slot.AssemblyPath, slot.Manifest, slot.ReloadCount, null);
         return weakRef;
     }
 
@@ -403,8 +566,29 @@ public sealed class PluginManager : IAsyncDisposable
         int evts = _events.UnsubscribeOwner(ownerId);
         int mws = _packets.UnregisterOwner(ownerId);
         int jobs = _scheduler.CancelOwner(ownerId);
-        _logger.LogInformation("Cleaned up resources for '{OwnerId}': {Cmds} cmd(s), {Evts} event(s), {Mws} packet middleware(s), {Jobs} timer(s).",
-            ownerId, cmds, evts, mws, jobs);
+        int svcs = _sharedServices.UnregisterOwner(ownerId);
+        _logger.LogInformation(
+            "Cleaned up resources for '{OwnerId}': {Cmds} cmd(s), {Evts} event(s), {Mws} middleware(s), {Jobs} timer(s), {Svcs} shared service(s).",
+            ownerId, cmds, evts, mws, jobs, svcs);
+    }
+
+    private void SetDiagnostic(
+        PluginMetadata meta,
+        PluginLifecycleState state,
+        string path,
+        PluginManifest? manifest,
+        int reloadCount,
+        string? error)
+    {
+        _diagnostics[meta.Id] = new PluginDiagnostic(
+            meta.Id,
+            meta.Name,
+            meta.Version.ToString(),
+            state,
+            path,
+            manifest?.Dependencies ?? meta.Dependencies ?? Array.Empty<string>(),
+            reloadCount,
+            error);
     }
 
     private static bool WaitForAlcCollection(WeakReference weakRef)
@@ -426,7 +610,8 @@ public sealed class PluginManager : IAsyncDisposable
         s.Metadata.Description,
         s.AssemblyPath,
         s.LoadedAtUtc,
-        s.ReloadCount);
+        s.ReloadCount,
+        s.State);
 
     public async ValueTask DisposeAsync()
     {

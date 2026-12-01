@@ -20,8 +20,20 @@ public interface IPluginContext
     PacketPipeline Packets { get; }
     IPermissionService Permissions { get; }
     IRegionService Regions { get; }
+    IServiceRegistry SharedServices { get; }
+    IPluginStorage Storage { get; }
     ILogger Logger { get; }
     string DataDirectory { get; }
+
+    /// <summary>
+    /// Exposes a typed API service from this plugin for other plugins to consume (auto-removed on unload).
+    /// </summary>
+    void ExposeService<TService>(TService service) where TService : class;
+
+    /// <summary>
+    /// Resolves a service exposed by another plugin, or null if not registered.
+    /// </summary>
+    TService? GetPluginService<TService>() where TService : class;
 
     /// <summary>
     /// Scans an object instance for methods marked with <see cref="CommandAttribute"/> and registers them under this plugin.

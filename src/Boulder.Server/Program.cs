@@ -7,7 +7,9 @@ using Boulder.Core.Migration;
 using Boulder.Core.Plugins;
 using Boulder.Core.Profiler;
 using Boulder.Core.Regions;
+using Boulder.Core.Scheduling;
 using Boulder.Core.Security;
+using Boulder.Core.Services;
 using Boulder.Core.Ssc;
 using Boulder.Engine.Otapi;
 using Boulder.Protocol;
@@ -27,12 +29,25 @@ public static class Program
 {
     public static async Task<int> Main(string[] args)
     {
-        try { Console.Title = "Boulder v0.3.0 — Next-Gen Terraria 1.4.5 Server"; } catch { }
+        try { Console.Title = "Boulder v0.4.0 — Next-Gen Terraria 1.4.5 Server"; } catch { }
+
+        string configPath = GetArgValue(args, "--config") ?? Path.Combine(AppContext.BaseDirectory, "boulder.json");
+
+        // Handle administrative CLI subcommands (doctor, config validate, plugins list, migrate --dry-run, version, help)
+        int? cliExit = await BoulderCli.TryHandleAsync(args, AppContext.BaseDirectory, configPath).ConfigureAwait(false);
+        if (cliExit.HasValue)
+        {
+            return cliExit.Value;
+        }
+
+        if (args.Length > 0 && args[0].Equals("start", StringComparison.OrdinalIgnoreCase))
+        {
+            args = args.Skip(1).ToArray();
+        }
 
         bool headless = args.Any(a => a.Equals("--headless", StringComparison.OrdinalIgnoreCase));
         bool selfCheck = args.Any(a => a.Equals("--self-check", StringComparison.OrdinalIgnoreCase));
         bool forceMigrate = args.Any(a => a.Equals("--migrate-tshock", StringComparison.OrdinalIgnoreCase));
-        string configPath = GetArgValue(args, "--config") ?? Path.Combine(AppContext.BaseDirectory, "boulder.json");
 
         BoulderConfig config = BoulderConfig.LoadOrCreate(configPath);
         var consoleHub = new LiveConsoleHub();
@@ -74,6 +89,8 @@ public static class Program
             force: forceMigrate).ConfigureAwait(false);
 
         var sscRepo = new SscRepository(db, config.Ssc.MaxHistoryBackups);
+        var pluginStorageRepo = new PluginStorageRepository(db);
+        var sharedServices = new PluginServiceRegistry();
 
         PrintBanner(logger, config, headless || selfCheck);
 
@@ -156,7 +173,9 @@ public static class Program
             packets,
             permissions,
             regionIndex,
-            loggerFactory);
+            loggerFactory,
+            sharedServices,
+            pluginStorageRepo);
 
         var builtInCommands = new BuiltInCommands(
             engine,
@@ -272,7 +291,7 @@ public static class Program
     private static void PrintBanner(ILogger logger, BoulderConfig config, bool headless)
     {
         logger.LogInformation("=================================================================");
-        logger.LogInformation("  BOULDER v0.3.0 — Next-Generation Terraria 1.4.5 Server");
+        logger.LogInformation("  BOULDER v0.4.0 — Your Server. Your Rules. Your Ecosystem.");
         logger.LogInformation("  Collectible ALC Hot-Reload | Async SQLite WAL | Packet Firewall");
         logger.LogInformation("  Mode: {Mode} | Legacy Bridge: {Bridge} | WebAdmin: {Web}",
             headless ? "Headless Control Plane" : "Direct OTAPI 3.3.14 Dedicated Server",

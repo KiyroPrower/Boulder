@@ -15,6 +15,17 @@ public sealed record TShockMigrationSummary(
     int RegionsImported,
     int BansImported);
 
+public sealed record TShockDryRunReport(
+    bool HasTShockConfig,
+    bool HasSscConfig,
+    bool HasSqliteDb,
+    int GroupCount,
+    int AccountCount,
+    int RegionCount,
+    int ActiveBanCount,
+    int LegacyPluginCount,
+    IReadOnlyList<string> Notes);
+
 /// <summary>
 /// Non-destructive automatic migrator from a TShock 5/6 directory (tshock/config.json,
 /// tshock/sscconfig.json, tshock/motd.txt, tshock/tshock.sqlite) into Boulder's config
@@ -22,6 +33,66 @@ public sealed record TShockMigrationSummary(
 /// </summary>
 public static class TShockMigrator
 {
+    /// <summary>
+    /// Non-destructive read-only analysis of a TShock installation without modifying or deleting any file.
+    /// </summary>
+    public static async Task<TShockDryRunReport> AnalyzeDryRunAsync(string baseDirectory, CancellationToken ct = default)
+    {
+        string tshockDir = Path.Combine(baseDirectory, "tshock");
+        string cfgPath = Path.Combine(tshockDir, "config.json");
+        string sscPath = Path.Combine(tshockDir, "sscconfig.json");
+        string dbPath = Path.Combine(tshockDir, "tshock.sqlite");
+        string legacyDir = Path.Combine(baseDirectory, "ServerPlugins");
+
+        bool hasCfg = File.Exists(cfgPath);
+        bool hasSsc = File.Exists(sscPath);
+        bool hasDb = File.Exists(dbPath);
+        int legacyPlugins = Directory.Exists(legacyDir)
+            ? Directory.EnumerateFiles(legacyDir, "*.dll", SearchOption.TopDirectoryOnly).Count()
+            : 0;
+
+        int groups = 0, accounts = 0, regions = 0, bans = 0;
+        var notes = new List<string>();
+
+        if (hasDb)
+        {
+            var csb = new SqliteConnectionStringBuilder { DataSource = dbPath, Mode = SqliteOpenMode.ReadOnly };
+            await using var conn = new SqliteConnection(csb.ToString());
+            await conn.OpenAsync(ct).ConfigureAwait(false);
+
+            groups = await CountTableSafeAsync(conn, "GroupList", ct).ConfigureAwait(false);
+            accounts = await CountTableSafeAsync(conn, "Users", ct).ConfigureAwait(false);
+            regions = await CountTableSafeAsync(conn, "Regions", ct).ConfigureAwait(false);
+            bans = await CountTableSafeAsync(conn, "PlayerBans", ct).ConfigureAwait(false);
+        }
+        else
+        {
+            notes.Add("No tshock/tshock.sqlite found; only configuration files will be migrated.");
+        }
+
+        if (legacyPlugins > 0)
+        {
+            notes.Add($"Found {legacyPlugins} legacy DLL(s) in ServerPlugins/; optional TShockCompatBridge can host them.");
+        }
+
+        notes.Add("Dry-run only: zero files were modified or deleted.");
+        return new TShockDryRunReport(hasCfg, hasSsc, hasDb, groups, accounts, regions, bans, legacyPlugins, notes);
+    }
+
+    private static async Task<int> CountTableSafeAsync(SqliteConnection conn, string table, CancellationToken ct)
+    {
+        try
+        {
+            await using var cmd = conn.CreateCommand();
+            cmd.CommandText = $"SELECT COUNT(*) FROM {table};";
+            return Convert.ToInt32(await cmd.ExecuteScalarAsync(ct).ConfigureAwait(false));
+        }
+        catch
+        {
+            return 0;
+        }
+    }
+
     public static async Task<TShockMigrationSummary> MigrateIfPresentAsync(
         string baseDirectory,
         BoulderConfig config,

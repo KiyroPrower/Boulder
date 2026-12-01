@@ -1,18 +1,33 @@
-# Boulder — Next-Generation Terraria 1.4.5 Server
+# Boulder — Next-Generation Terraria Server Platform
 
-**Boulder** is a modern, decoupled, high-performance Terraria dedicated server built in **.NET 9** directly on top of **OTAPI 3.3.14 (Terraria 1.4.5.x)** — completely replacing **both TerrariaServerAPI (TSAPI) and TShock**.
+> **Boulder — Your Server. Your Rules. Your Ecosystem.**
 
-100% of vanilla Terraria 1.4.5 gameplay (bosses, AI, liquids, wiring, Shimmer, worldgen, vanilla client compatibility) works out of the box from Day 1, while eliminating the decade-old architectural bottlenecks of TShock.
+**Boulder v0.4.0** is a plugin-first, decoupled, high-performance Terraria dedicated server built in **.NET 9** directly over **OTAPI 3.3.14 (Terraria 1.4.5.8 / Protocol 326)** — independently replacing TSAPI and TShock with formal plugin manifests, topological dependency resolution, collectible ALC hot-reload, Dual-Layer APIs (High-Level + explicit Low-Level), cross-plugin services, isolated SQLite WAL storage, O(1) spatial regions, packet firewall, 60 TPS profiler, CLI diagnostics, and an embedded zero-dependency Web Admin UI.
+
+---
+
+## Documentation & ADRs
+
+- [Compatibility Matrix](docs/architecture/COMPATIBILITY.md)
+- [Licenses & Clean-Room Audit](docs/architecture/LICENSES.md)
+- [Architecture Overview](docs/ARCHITECTURE.md)
+- [ADR-001: Engine-Decoupled Core + OTAPI](docs/architecture/ADRs/ADR-001-otapi-engine-abstraction.md)
+- [ADR-002: Plugin-First, Manifest Lifecycle & Collectible ALC](docs/architecture/ADRs/ADR-002-plugin-first-and-collectible-alc.md)
+- [ADR-003: Non-Blocking Async SQLite WAL & Isolated Storage](docs/architecture/ADRs/ADR-003-storage-and-async-wal.md)
+- [ADR-004: Dual-Layer API (High-Level + Low-Level)](docs/architecture/ADRs/ADR-004-high-and-low-level-api.md)
+- [Plugin Development Guide](docs/PLUGIN_GUIDE.md)
+- [Administration CLI & Configuration](docs/administration/CLI_AND_CONFIG.md)
 
 ---
 
 ## Why Boulder vs. TShock?
 
-| Capability | TShock / TSAPI | Boulder v0.3.0 |
+| Capability | TShock / TSAPI | Boulder v0.4.0 |
 | --- | --- | --- |
-| **Plugin Hot-Reload** | Impossible (requires full server restart) | **True collectible `AssemblyLoadContext` hot-reload** with shadow-copied stream loading (zero Windows file locks!) |
-| **Legacy TShock 6.x Plugins** | Native only | **Optional zero-compile-dependency `TShockCompatBridge`** hosting existing `ServerPlugins/*.dll` alongside native Boulder plugins |
-| **TShock Auto-Migration** | Manual | **Non-destructive `TShockMigrator`** imports `tshock/config.json`, `sscconfig.json`, `motd.txt`, and `tshock.sqlite` automatically on first boot |
+| **Plugin Lifecycle & Manifests** | Raw DLL load, no dependency graph or conflict checks | **Formal lifecycle (`Discovered -> Validated -> DependenciesResolved -> Loaded -> Initialized -> Enabled -> Disabled -> Unloaded`), `plugin.json` v1.0 manifests, Kahn topological sort, cycle/conflict/API checks** |
+| **Plugin Hot-Reload** | Impossible (requires full server restart) | **Collectible `AssemblyLoadContext` hot-reload** with shadow-copied stream loading (zero Windows file locks) and automatic resource/service/timer cleanup |
+| **Dual-Layer API & Cross-Plugin Services** | Global statics, no service registry | **High-Level (`IWorld`, `INpc`, `IProjectile`, `IBoulderPlayer`, `IPluginStorage`, `IServiceRegistry`) + explicit opt-in Low-Level (`ILowLevelAccess`, inbound/outbound `PacketPipeline`)** |
+| **Admin CLI & Safe Migration** | Manual edits | **`Boulder.exe doctor`, `config validate`, `plugins list`, `migrate --dry-run` (read-only), optional `TShockCompatBridge`** |
 | **Plugin Architecture** | Static singletons, manual hook cleanup, no DI | **Isolated DI, `[Command]`, typed `LoadConfig<T>()`, auto-cleaned `RunEvery`/`RunAfter` scheduler, priority `IEventBus`** |
 | **Packet Handling** | `MemoryStream` + `BinaryReader` allocations | **Zero-allocation inbound + outbound `PacketPipeline`**, `SendRawPacket`, `SendNpcBuff`, and per-player `SendWorldInfoOverride` |
 | **Anti-Flood / Security** | Ad-hoc checks scattered across handlers | **Built-in `PacketFirewallMiddleware`** (sliding-window rate limits, tile/projectile spam guards, oversized drop, auto-kick) |

@@ -178,6 +178,14 @@ public sealed class BoulderDatabase : IAsyncDisposable
 
                 CREATE INDEX IF NOT EXISTS idx_ssc_history_lookup
                     ON ssc_history(account_id, world_name, version DESC);
+
+                CREATE TABLE IF NOT EXISTS plugin_kv (
+                    plugin_id TEXT NOT NULL COLLATE NOCASE,
+                    key TEXT NOT NULL,
+                    value_json TEXT NOT NULL,
+                    updated_at_utc TEXT NOT NULL,
+                    PRIMARY KEY (plugin_id, key)
+                );
                 """;
             await cmd.ExecuteNonQueryAsync(ct).ConfigureAwait(false);
 

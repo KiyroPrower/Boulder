@@ -9,6 +9,7 @@ using Boulder.Protocol;
 using Boulder.Protocol.Packets;
 using Boulder.Sdk;
 using Boulder.Sdk.Commands;
+using Boulder.Sdk.Engine;
 using Boulder.Sdk.Events;
 using Boulder.Sdk.Models;
 using Boulder.Sdk.Services;
@@ -45,6 +46,7 @@ public sealed class OtapiServerEngine : IBoulderServer, IDisposable
     private readonly SscService _ssc;
     private readonly LiveConsoleHub _consoleHub;
     private readonly TShockCompatBridge _compatBridge;
+    private readonly OtapiWorldAdapter _worldAdapter;
     private readonly ILogger<OtapiServerEngine> _logger;
 
     private static readonly HashSet<string> BridgeSafeBoulderCommands = new(StringComparer.OrdinalIgnoreCase)
@@ -92,9 +94,12 @@ public sealed class OtapiServerEngine : IBoulderServer, IDisposable
         _consoleHub = consoleHub;
         _compatBridge = compatBridge;
         _logger = logger;
+        _worldAdapter = new OtapiWorldAdapter(RunOnMainThread);
     }
 
-    public string Version => "0.3.0";
+    public string Version => "0.4.0";
+    public IWorld World => _worldAdapter;
+    public ILowLevelAccess LowLevel => _worldAdapter;
     public string EngineName => _headlessMode
         ? "Boulder Control Plane (Headless)"
         : _compatBridge.IsActive
