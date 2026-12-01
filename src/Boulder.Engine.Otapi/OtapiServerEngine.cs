@@ -112,6 +112,13 @@ public sealed class OtapiServerEngine : IBoulderServer, IDisposable
     }
 
     public string Version => "0.6.0-alpha.1";
+
+    // --- Boulder API 2.0 services (assigned by the host before plugins load) ---
+    public Boulder.Sdk.Threading.IGameThreadDispatcher? Dispatcher { get; set; }
+    public Boulder.Sdk.Versioning.IEngineCapabilityRegistry? Capabilities { get; set; }
+    public Boulder.Sdk.Gameplay.IGameplayRulesEngine? GameplayRules { get; set; }
+    public Boulder.Sdk.Extensibility.IExtensibilityRegistry? Extensibility { get; set; }
+    public Boulder.Sdk.Diagnostics.IHookDiagnosticsProvider? HookDiagnostics { get; set; }
     public IWorld World => _worldAdapter;
     public ILowLevelAccess LowLevel => _worldAdapter;
     public string ActiveTileStorageProvider => _activeTileProvider;
@@ -783,6 +790,7 @@ public sealed class OtapiServerEngine : IBoulderServer, IDisposable
     private void OnTerrariaDoUpdate(On.Terraria.Main.orig_DoUpdate orig, Main self, ref GameTime gameTime)
     {
         _inDoUpdate = true;
+        (Dispatcher as Boulder.Core.Threading.GameThreadDispatcher)?.BindMainThread();
         long tickStart = Stopwatch.GetTimestamp();
         try
         {

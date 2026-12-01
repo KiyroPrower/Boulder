@@ -12,6 +12,8 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Boulder.Core\Boulder.Core.csproj" />
+    <ProjectReference Include="..\Boulder.Hooking\Boulder.Hooking.csproj" />
+    <ProjectReference Include="..\Boulder.Engine.Api\Boulder.Engine.Api.csproj" />
     <ProjectReference Include="..\Boulder.Engine.Otapi\Boulder.Engine.Otapi.csproj" />
     <ProjectReference Include="..\Boulder.Protocol\Boulder.Protocol.csproj" />
     <ProjectReference Include="..\Boulder.Sdk\Boulder.Sdk.csproj" />

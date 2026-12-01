@@ -310,16 +310,8 @@ public sealed class EngineVersionAdapter : IEngineVersionAdapter, IEngineCapabil
 
     private static string DetectTerrariaVersion(int release)
     {
-        try
-        {
-            FieldInfo? verField = typeof(Main).GetField("versionNumber", BindingFlags.Public | BindingFlags.Static);
-            if (verField?.GetValue(null) is string v && !string.IsNullOrWhiteSpace(v))
-            {
-                return v.TrimStart('v', 'V');
-            }
-        }
-        catch { }
-
+        // Never read Terraria.Main statics here: that would run Main..cctor() before Boulder installs
+        // CompactTileStorage. The release number is derived from metadata only.
         return release >= 329 ? "1.4.6.1" : "1.4.5.8";
     }
 

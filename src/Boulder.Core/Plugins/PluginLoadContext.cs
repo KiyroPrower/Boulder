@@ -14,6 +14,15 @@ public sealed class PluginLoadContext : AssemblyLoadContext
     {
         "Boulder.Sdk",
         "Boulder.Protocol",
+        "Boulder.Hooking",
+        "Boulder.Engine.Api",
+        "OTAPI",
+        "OTAPI.Runtime",
+        "ModFramework",
+        "MonoMod.RuntimeDetour",
+        "MonoMod.Core",
+        "MonoMod.Utils",
+        "Mono.Cecil",
         "Microsoft.Extensions.DependencyInjection.Abstractions",
         "Microsoft.Extensions.Logging.Abstractions"
     };

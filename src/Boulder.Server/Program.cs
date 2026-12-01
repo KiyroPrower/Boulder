@@ -203,6 +203,23 @@ public static class Program
             sharedServices,
             pluginStorageRepo);
 
+        // 3b. Boulder API 2.0 services (assigned before any plugin loads; cleaned per plugin on unload)
+        var hookManager = new Boulder.Hooking.HookManager(loggerFactory.CreateLogger<Boulder.Hooking.HookManager>());
+        var rulesEngine = new Boulder.Core.Gameplay.GameplayRulesEngine(loggerFactory.CreateLogger<Boulder.Core.Gameplay.GameplayRulesEngine>());
+        var extensibility = new Boulder.Core.Extensibility.ExtensibilityRegistry();
+        var dispatcher = new Boulder.Core.Threading.GameThreadDispatcher(engine.RunOnMainThread, pluginManager.Scheduler);
+        var capabilities = new Boulder.Engine.Api.EngineVersionAdapter(
+            engine.Version, config.Engine.TileStorage.Provider, compatBridge.IsActive);
+        engine.Dispatcher = dispatcher;
+        engine.GameplayRules = rulesEngine;
+        engine.Extensibility = extensibility;
+        engine.Capabilities = capabilities;
+        engine.HookDiagnostics = hookManager;
+        pluginManager.RegisterCleaner(hookManager);
+        pluginManager.RegisterCleaner(rulesEngine);
+        pluginManager.RegisterCleaner(extensibility);
+        pluginManager.RegisterCleaner(dispatcher);
+
         var builtInCommands = new BuiltInCommands(
             engine,
             config,

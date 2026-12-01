@@ -197,6 +197,22 @@ public sealed class PluginManager : IAsyncDisposable
         Directory.CreateDirectory(_pluginsDirectory);
     }
 
+    private readonly List<Boulder.Sdk.Diagnostics.IOwnerResourceCleaner> _cleaners = new();
+    private readonly object _cleanersSync = new();
+
+    /// <summary>Registers an API 2.0 subsystem to be cleaned for a plugin on every unload/reload.</summary>
+    public void RegisterCleaner(Boulder.Sdk.Diagnostics.IOwnerResourceCleaner cleaner)
+    {
+        ArgumentNullException.ThrowIfNull(cleaner);
+        lock (_cleanersSync)
+        {
+            _cleaners.Add(cleaner);
+        }
+    }
+
+    /// <summary>Owner-scoped scheduler shared with <c>IGameThreadDispatcher</c>.</summary>
+    public PluginScheduler Scheduler => _scheduler;
+
     public string PluginsDirectory => _pluginsDirectory;
     public IServiceRegistry SharedServices => _sharedServices;
 
@@ -567,6 +583,27 @@ public sealed class PluginManager : IAsyncDisposable
         int mws = _packets.UnregisterOwner(ownerId);
         int jobs = _scheduler.CancelOwner(ownerId);
         int svcs = _sharedServices.UnregisterOwner(ownerId);
+        Boulder.Sdk.Diagnostics.IOwnerResourceCleaner[] cleaners;
+        lock (_cleanersSync)
+        {
+            cleaners = _cleaners.ToArray();
+        }
+
+        foreach (Boulder.Sdk.Diagnostics.IOwnerResourceCleaner cleaner in cleaners)
+        {
+            try
+            {
+                int n = cleaner.CleanupOwner(ownerId);
+                if (n > 0)
+                {
+                    _logger.LogInformation("Cleaned up {Count} {Resource} for '{OwnerId}'.", n, cleaner.ResourceName, ownerId);
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Cleanup of {Resource} for '{OwnerId}' failed; continuing unload.", cleaner.ResourceName, ownerId);
+            }
+        }
         _logger.LogInformation(
             "Cleaned up resources for '{OwnerId}': {Cmds} cmd(s), {Evts} event(s), {Mws} middleware(s), {Jobs} timer(s), {Svcs} shared service(s).",
             ownerId, cmds, evts, mws, jobs, svcs);
