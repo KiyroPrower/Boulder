@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>Direct OTAPI 3.3.14 (Terraria 1.4.5.x) runtime adapter for Boulder — zero TSAPI, zero TShock dependencies.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="OTAPI.Upcoming" Version="3.3.14" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Boulder.Core\Boulder.Core.csproj" />
+    <ProjectReference Include="..\Boulder.Protocol\Boulder.Protocol.csproj" />
+    <ProjectReference Include="..\Boulder.Sdk\Boulder.Sdk.csproj" />
+    <ProjectReference Include="..\Boulder.Storage\Boulder.Storage.csproj" />
+  </ItemGroup>
+</Project>

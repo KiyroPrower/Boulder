@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>100% async SQLite WAL storage layer for Boulder (accounts, RBAC groups, timed bans, spatial regions, versioned SSC).</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Data.Sqlite" Version="9.0.4" />
+    <PackageReference Include="SQLitePCLRaw.lib.e_sqlite3" Version="2.1.14" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Boulder.Sdk\Boulder.Sdk.csproj" />
+  </ItemGroup>
+</Project>

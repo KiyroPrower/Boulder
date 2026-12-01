@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>Boulder.Server</AssemblyName>
+    <Description>Boulder — Next-Generation Terraria 1.4.5 Server executable replacing TSAPI and TShock.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="9.0.4" />
+    <PackageReference Include="Microsoft.Extensions.Logging" Version="9.0.4" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Boulder.Core\Boulder.Core.csproj" />
+    <ProjectReference Include="..\Boulder.Engine.Otapi\Boulder.Engine.Otapi.csproj" />
+    <ProjectReference Include="..\Boulder.Protocol\Boulder.Protocol.csproj" />
+    <ProjectReference Include="..\Boulder.Sdk\Boulder.Sdk.csproj" />
+    <ProjectReference Include="..\Boulder.Storage\Boulder.Storage.csproj" />
+    <ProjectReference Include="..\Boulder.Web\Boulder.Web.csproj" />
+  </ItemGroup>
+</Project>

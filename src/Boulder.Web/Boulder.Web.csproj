@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>Embedded Kestrel live Web Admin Dashboard, Bearer-authenticated REST API, and WebSocket console stream for Boulder.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Boulder.Core\Boulder.Core.csproj" />
+    <ProjectReference Include="..\Boulder.Sdk\Boulder.Sdk.csproj" />
+    <ProjectReference Include="..\Boulder.Storage\Boulder.Storage.csproj" />
+  </ItemGroup>
+</Project>

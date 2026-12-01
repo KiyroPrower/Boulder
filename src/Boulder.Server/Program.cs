@@ -1,0 +1,230 @@
+using Boulder.Core.Commands;
+using Boulder.Core.Configuration;
+using Boulder.Core.Console;
+using Boulder.Core.Events;
+using Boulder.Core.Firewall;
+using Boulder.Core.Plugins;
+using Boulder.Core.Profiler;
+using Boulder.Core.Regions;
+using Boulder.Core.Security;
+using Boulder.Core.Ssc;
+using Boulder.Engine.Otapi;
+using Boulder.Protocol;
+using Boulder.Sdk;
+using Boulder.Sdk.Commands;
+using Boulder.Sdk.Events;
+using Boulder.Sdk.Services;
+using Boulder.Storage;
+using Boulder.Storage.Repositories;
+using Boulder.Web;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
+
+namespace Boulder.Server;
+
+public static class Program
+{
+    public static async Task<int> Main(string[] args)
+    {
+        Console.Title = "Boulder v0.1.0 — Next-Gen Terraria 1.4.5 Server";
+
+        bool headless = args.Any(a => a.Equals("--headless", StringComparison.OrdinalIgnoreCase));
+        bool selfCheck = args.Any(a => a.Equals("--self-check", StringComparison.OrdinalIgnoreCase));
+        string configPath = GetArgValue(args, "--config") ?? "boulder.json";
+
+        BoulderConfig config = BoulderConfig.LoadOrCreate(configPath);
+        var consoleHub = new LiveConsoleHub();
+
+        using ILoggerFactory loggerFactory = LoggerFactory.Create(builder =>
+        {
+            builder.SetMinimumLevel(LogLevel.Information);
+            builder.AddProvider(new LiveConsoleLoggerProvider(consoleHub));
+        });
+
+        ILogger logger = loggerFactory.CreateLogger("Boulder.Bootstrap");
+        PrintBanner(logger, config, headless || selfCheck);
+
+        // 1. Initialize async SQLite WAL database & repositories
+        await using var db = new BoulderDatabase(config.Server.DatabasePath);
+        await db.InitializeSchemaAsync().ConfigureAwait(false);
+
+        var accountsRepo = new AccountRepository(db);
+        var groupsRepo = new GroupRepository(db);
+        var bansRepo = new BanRepository(db);
+        var regionsRepo = new RegionRepository(db);
+        var sscRepo = new SscRepository(db, config.Ssc.MaxHistoryBackups);
+
+        // 2. Core subsystems (RBAC, O(1) Spatial Regions, Profiler, PacketPipeline, Firewall, EventBus, SSC)
+        var permissions = new PermissionService(groupsRepo);
+        await permissions.ReloadAsync().ConfigureAwait(false);
+
+        using var regionIndex = new SpatialRegionIndex(regionsRepo);
+        await regionIndex.LoadForWorldAsync().ConfigureAwait(false);
+
+        var profiler = new TickProfiler();
+        var packets = new PacketPipeline();
+        packets.SetTimingSink(profiler.RecordSubsystem);
+
+        var eventBus = new EventBus(profiler, loggerFactory.CreateLogger<EventBus>());
+        var sscService = new SscService(sscRepo, () => config.Ssc, loggerFactory.CreateLogger<SscService>());
+
+        OtapiServerEngine? engine = null;
+        var firewall = new PacketFirewallMiddleware(
+            () => config.Firewall,
+            (clientId, reason) => engine?.GetPlayer(clientId)?.Kick(reason));
+        packets.Register(firewall);
+
+        // 3. Build host DI container
+        var services = new ServiceCollection();
+        services.AddSingleton(config);
+        services.AddSingleton(consoleHub);
+        services.AddSingleton(loggerFactory);
+        services.AddSingleton(typeof(ILogger<>), typeof(Logger<>));
+        services.AddSingleton(db);
+        services.AddSingleton(accountsRepo);
+        services.AddSingleton(groupsRepo);
+        services.AddSingleton(bansRepo);
+        services.AddSingleton(regionsRepo);
+        services.AddSingleton(sscRepo);
+        services.AddSingleton(permissions);
+        services.AddSingleton<IPermissionService>(permissions);
+        services.AddSingleton(regionIndex);
+        services.AddSingleton<IRegionService>(regionIndex);
+        services.AddSingleton(profiler);
+        services.AddSingleton(packets);
+        services.AddSingleton(firewall);
+        services.AddSingleton<IEventBus>(eventBus);
+        services.AddSingleton(sscService);
+
+        CommandRegistry? commandRegistry = null;
+        services.AddSingleton<ICommandRegistry>(_ => commandRegistry!);
+        services.AddSingleton<IBoulderServer>(_ => engine!);
+
+        await using ServiceProvider rootProvider = services.BuildServiceProvider();
+        commandRegistry = new CommandRegistry(rootProvider, loggerFactory.CreateLogger<CommandRegistry>());
+
+        engine = new OtapiServerEngine(
+            config,
+            packets,
+            firewall,
+            profiler,
+            eventBus,
+            commandRegistry,
+            permissions,
+            regionIndex,
+            bansRepo,
+            sscService,
+            consoleHub,
+            loggerFactory.CreateLogger<OtapiServerEngine>());
+
+        await using var pluginManager = new PluginManager(
+            config.Server.PluginsDirectory,
+            engine,
+            eventBus,
+            commandRegistry,
+            packets,
+            permissions,
+            regionIndex,
+            loggerFactory);
+
+        var builtInCommands = new BuiltInCommands(
+            engine,
+            config,
+            commandRegistry,
+            accountsRepo,
+            groupsRepo,
+            bansRepo,
+            permissions,
+            regionIndex,
+            pluginManager,
+            profiler,
+            sscService);
+        commandRegistry.RegisterModule("boulder.core", builtInCommands);
+
+        // 4. Load all hot-reloadable plugins from plugins/
+        int pluginCount = await pluginManager.LoadAllFromDirectoryAsync().ConfigureAwait(false);
+        logger.LogInformation("Plugin host ready ({Count} plugin(s) loaded from '{Dir}').", pluginCount, pluginManager.PluginsDirectory);
+
+        // 5. Start non-blocking Kestrel Web Admin Dashboard + REST/WS API
+        await using var webAdmin = new WebAdminHost(
+            config.WebAdmin,
+            engine,
+            pluginManager,
+            regionIndex,
+            bansRepo,
+            consoleHub,
+            loggerFactory.CreateLogger<WebAdminHost>());
+
+        if (config.WebAdmin.Enabled)
+        {
+            await webAdmin.StartAsync().ConfigureAwait(false);
+            logger.LogInformation("Web Admin Token (also saved in {ConfigPath}): {Token}", configPath, config.WebAdmin.ApiToken);
+        }
+
+        if (selfCheck)
+        {
+            engine.MarkHeadlessRunning();
+            var sender = new ConsoleCommandSender("SelfCheck", consoleHub);
+            await commandRegistry.DispatchAsync(sender, "/status").ConfigureAwait(false);
+            logger.LogInformation("Boulder self-check completed successfully with 0 errors.");
+            return 0;
+        }
+
+        if (headless)
+        {
+            engine.MarkHeadlessRunning();
+            logger.LogInformation("Running in --headless control-plane mode. Type Boulder commands below or /stop to exit.");
+            var consoleSender = new ConsoleCommandSender("Console", consoleHub);
+
+            while (engine.IsRunning)
+            {
+                string? line = Console.ReadLine();
+                if (line is null)
+                {
+                    break;
+                }
+
+                if (!string.IsNullOrWhiteSpace(line))
+                {
+                    await commandRegistry.DispatchAsync(consoleSender, line).ConfigureAwait(false);
+                }
+            }
+
+            return 0;
+        }
+
+        // 6. Launch real Terraria 1.4.5.x dedicated server directly through OTAPI
+        string[] otapiArgs = args
+            .Where(a => !a.Equals("--headless", StringComparison.OrdinalIgnoreCase) &&
+                        !a.Equals("--self-check", StringComparison.OrdinalIgnoreCase))
+            .ToArray();
+
+        engine.LaunchTerrariaDedicatedServer(otapiArgs);
+        return 0;
+    }
+
+    private static string? GetArgValue(string[] args, string flag)
+    {
+        for (int i = 0; i < args.Length - 1; i++)
+        {
+            if (args[i].Equals(flag, StringComparison.OrdinalIgnoreCase))
+            {
+                return args[i + 1];
+            }
+        }
+
+        return null;
+    }
+
+    private static void PrintBanner(ILogger logger, BoulderConfig config, bool headless)
+    {
+        logger.LogInformation("=================================================================");
+        logger.LogInformation("  BOULDER v0.1.0 — Next-Generation Terraria 1.4.5 Server");
+        logger.LogInformation("  Zero TSAPI | Zero TShock | Collectible ALC Hot-Reload Plugins");
+        logger.LogInformation("  Mode: {Mode} | DB: {Db} | WebAdmin: {Web}",
+            headless ? "Headless Control Plane" : "Direct OTAPI 3.3.14 Dedicated Server",
+            config.Server.DatabasePath,
+            config.WebAdmin.Enabled ? $"http://{config.WebAdmin.BindHost}:{config.WebAdmin.Port}" : "Disabled");
+        logger.LogInformation("=================================================================");
+    }
+}

@@ -1,0 +1,25 @@
+# .NET build artifacts
+bin/
+obj/
+*.user
+*.suo
+*.cache
+*.log
+.vs/
+.vscode/
+.idea/
+TestResults/
+
+# Runtime server data
+data/
+worlds/
+plugins/*.dll
+plugins/*.pdb
+!plugins/Boulder.SamplePlugin/
+boulder.json
+boulder.db
+boulder.db-wal
+boulder.db-shm
+*.wld
+*.wld.bak
+*.twld

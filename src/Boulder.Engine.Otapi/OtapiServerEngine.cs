@@ -1,0 +1,686 @@
+using System.Collections.Concurrent;
+using System.Diagnostics;
+using Boulder.Core.Configuration;
+using Boulder.Core.Console;
+using Boulder.Core.Firewall;
+using Boulder.Core.Profiler;
+using Boulder.Core.Ssc;
+using Boulder.Protocol;
+using Boulder.Protocol.Packets;
+using Boulder.Sdk;
+using Boulder.Sdk.Commands;
+using Boulder.Sdk.Events;
+using Boulder.Sdk.Models;
+using Boulder.Sdk.Services;
+using Boulder.Storage.Models;
+using Boulder.Storage.Repositories;
+using Microsoft.Extensions.Logging;
+using Microsoft.Xna.Framework;
+using OTAPI;
+using Terraria;
+using Terraria.Chat;
+using Terraria.IO;
+using Terraria.Localization;
+
+namespace Boulder.Engine.Otapi;
+
+/// <summary>
+/// Direct OTAPI 3.3.14 (Terraria 1.4.5.x) Server Engine.
+/// Replaces BOTH TerrariaServerAPI (TSAPI) and TShock by wiring Boulder's zero-allocation
+/// packet pipeline, firewall, O(1) spatial regions, async SQLite WAL storage, 60 TPS profiler,
+/// and hot-reloadable plugin bus directly onto OTAPI.
+/// </summary>
+public sealed class OtapiServerEngine : IBoulderServer, IDisposable
+{
+    private readonly BoulderConfig _config;
+    private readonly PacketPipeline _packets;
+    private readonly PacketFirewallMiddleware _firewall;
+    private readonly TickProfiler _profiler;
+    private readonly IEventBus _events;
+    private readonly ICommandRegistry _commands;
+    private readonly IPermissionService _permissions;
+    private readonly IRegionService _regions;
+    private readonly BanRepository _bans;
+    private readonly SscService _ssc;
+    private readonly LiveConsoleHub _consoleHub;
+    private readonly ILogger<OtapiServerEngine> _logger;
+
+    private readonly ConcurrentQueue<Action> _mainThreadQueue = new();
+    private readonly OtapiPlayerAdapter?[] _players = new OtapiPlayerAdapter?[256];
+    private readonly string[] _pendingUuids = new string[256];
+
+    private long _tickNumber;
+    private long _lastTickTimestamp;
+    private bool _hooksInstalled;
+    private bool _isRunning;
+    private bool _headlessMode;
+
+    public OtapiServerEngine(
+        BoulderConfig config,
+        PacketPipeline packets,
+        PacketFirewallMiddleware firewall,
+        TickProfiler profiler,
+        IEventBus events,
+        ICommandRegistry commands,
+        IPermissionService permissions,
+        IRegionService regions,
+        BanRepository bans,
+        SscService ssc,
+        LiveConsoleHub consoleHub,
+        ILogger<OtapiServerEngine> logger)
+    {
+        _config = config;
+        _packets = packets;
+        _firewall = firewall;
+        _profiler = profiler;
+        _events = events;
+        _commands = commands;
+        _permissions = permissions;
+        _regions = regions;
+        _bans = bans;
+        _ssc = ssc;
+        _consoleHub = consoleHub;
+        _logger = logger;
+    }
+
+    public string Version => "0.1.0";
+    public string EngineName => _headlessMode ? "Boulder Control Plane (Headless)" : "OTAPI 3.3.14 (Terraria 1.4.5.x)";
+    public bool IsRunning => _isRunning;
+    public int MaxPlayers => _config.Server.MaxPlayers;
+
+    public IReadOnlyList<IBoulderPlayer> OnlinePlayers
+    {
+        get
+        {
+            var list = new List<IBoulderPlayer>();
+            for (int i = 0; i < _players.Length; i++)
+            {
+                OtapiPlayerAdapter? p = _players[i];
+                if (p is { IsConnected: true })
+                {
+                    list.Add(p);
+                }
+            }
+
+            return list;
+        }
+    }
+
+    public IBoulderPlayer? GetPlayer(int index) =>
+        (uint)index < (uint)_players.Length && _players[index] is { IsConnected: true } p ? p : null;
+
+    public IBoulderPlayer? FindPlayerByName(string nameOrPartial)
+    {
+        if (string.IsNullOrWhiteSpace(nameOrPartial))
+        {
+            return null;
+        }
+
+        IReadOnlyList<IBoulderPlayer> online = OnlinePlayers;
+        IBoulderPlayer? exact = online.FirstOrDefault(p =>
+            string.Equals(p.Name, nameOrPartial, StringComparison.OrdinalIgnoreCase));
+        if (exact is not null)
+        {
+            return exact;
+        }
+
+        return online.FirstOrDefault(p =>
+            p.Name.Contains(nameOrPartial, StringComparison.OrdinalIgnoreCase));
+    }
+
+    public void Broadcast(string message, RgbaColor? color = null)
+    {
+        _consoleHub.Publish("INFO", "Broadcast", message);
+        if (_headlessMode)
+        {
+            return;
+        }
+
+        Color xna = OtapiPlayerAdapter.ToXnaColor(color ?? RgbaColor.White);
+        RunOnMainThread(() => ChatHelper.BroadcastChatMessage(NetworkText.FromLiteral(message), xna));
+    }
+
+    public ValueTask<bool> ExecuteCommandAsync(ICommandSender sender, string rawCommand, CancellationToken cancellationToken = default) =>
+        _commands.DispatchAsync(sender, rawCommand, cancellationToken);
+
+    public void RunOnMainThread(Action action)
+    {
+        ArgumentNullException.ThrowIfNull(action);
+        if (_headlessMode)
+        {
+            action();
+            return;
+        }
+
+        _mainThreadQueue.Enqueue(action);
+    }
+
+    public WorldSummary GetWorldSummary()
+    {
+        if (_headlessMode)
+        {
+            return new WorldSummary("HeadlessControlPlane", 0, 0, false, true, 0, 0, 0);
+        }
+
+        return new WorldSummary(
+            string.IsNullOrWhiteSpace(Main.worldName) ? "Unloaded" : Main.worldName,
+            Main.maxTilesX,
+            Main.maxTilesY,
+            Main.hardMode,
+            Main.dayTime,
+            Main.time,
+            Main.spawnTileX,
+            Main.spawnTileY);
+    }
+
+    public ServerMetricsSnapshot GetMetricsSnapshot() =>
+        _profiler.CreateSnapshot(OnlinePlayers.Count, MaxPlayers, _packets.GetTelemetry());
+
+    public async ValueTask SaveWorldAsync(CancellationToken cancellationToken = default)
+    {
+        if (_headlessMode)
+        {
+            _logger.LogInformation("Headless mode active — no .wld file to save.");
+            return;
+        }
+
+        var tcs = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        RunOnMainThread(() =>
+        {
+            try
+            {
+                WorldFile.SaveWorld();
+                tcs.TrySetResult();
+            }
+            catch (Exception ex)
+            {
+                tcs.TrySetException(ex);
+            }
+        });
+
+        await tcs.Task.WaitAsync(cancellationToken).ConfigureAwait(false);
+    }
+
+    public void RequestShutdown(string reason = "Server shutting down.")
+    {
+        _isRunning = false;
+        _logger.LogWarning("Shutdown requested: {Reason}", reason);
+
+        if (_headlessMode)
+        {
+            return;
+        }
+
+        RunOnMainThread(() =>
+        {
+            foreach (IBoulderPlayer p in OnlinePlayers)
+            {
+                p.Kick(reason);
+            }
+
+            WorldFile.SaveWorld();
+            Netplay.Disconnect = true;
+        });
+    }
+
+    public void MarkHeadlessRunning()
+    {
+        _headlessMode = true;
+        _isRunning = true;
+    }
+
+    /// <summary>
+    /// Installs direct OTAPI hooks and launches the Terraria 1.4.5.x dedicated server.
+    /// Blocks until the Terraria dedicated server exits.
+    /// </summary>
+    public void LaunchTerrariaDedicatedServer(string[] cliArgs)
+    {
+        _headlessMode = false;
+        InstallOtapiHooks();
+        _isRunning = true;
+
+        string[] mergedArgs = BuildLaunchArgs(cliArgs);
+        _logger.LogInformation("Launching Terraria 1.4.5.x dedicated server directly via OTAPI (port={Port}, maxPlayers={Max})...",
+            _config.Server.Port, _config.Server.MaxPlayers);
+
+        try
+        {
+            Terraria.Program.LaunchGame(mergedArgs);
+        }
+        finally
+        {
+            _isRunning = false;
+            UninstallOtapiHooks();
+        }
+    }
+
+    private void InstallOtapiHooks()
+    {
+        if (_hooksInstalled)
+        {
+            return;
+        }
+
+        // 1. Direct OTAPI packet, UUID, NPC, and Console hooks
+        Hooks.MessageBuffer.GetData += OnOtapiGetData;
+        Hooks.MessageBuffer.ClientUUIDReceived += OnOtapiClientUuid;
+        Hooks.Main.CommandProcess += OnOtapiConsoleCommand;
+        Hooks.NPC.Spawn += OnOtapiNpcSpawn;
+        Hooks.NPC.Killed += OnOtapiNpcKilled;
+
+        // 2. Direct OTAPI.Runtime detour hooks for 60 TPS tick, player greet/disconnect, and chat
+        On.Terraria.Main.DoUpdate += OnTerrariaDoUpdate;
+        On.Terraria.NetMessage.greetPlayer += OnTerrariaGreetPlayer;
+        On.Terraria.RemoteClient.Reset += OnTerrariaRemoteClientReset;
+        On.Terraria.Chat.ChatCommandProcessor.ProcessIncomingMessage += OnTerrariaIncomingChat;
+
+        _hooksInstalled = true;
+        _logger.LogInformation("Direct OTAPI 3.3.14 hooks installed (zero TSAPI/TShock layer).");
+    }
+
+    private void UninstallOtapiHooks()
+    {
+        if (!_hooksInstalled)
+        {
+            return;
+        }
+
+        Hooks.MessageBuffer.GetData -= OnOtapiGetData;
+        Hooks.MessageBuffer.ClientUUIDReceived -= OnOtapiClientUuid;
+        Hooks.Main.CommandProcess -= OnOtapiConsoleCommand;
+        Hooks.NPC.Spawn -= OnOtapiNpcSpawn;
+        Hooks.NPC.Killed -= OnOtapiNpcKilled;
+
+        On.Terraria.Main.DoUpdate -= OnTerrariaDoUpdate;
+        On.Terraria.NetMessage.greetPlayer -= OnTerrariaGreetPlayer;
+        On.Terraria.RemoteClient.Reset -= OnTerrariaRemoteClientReset;
+        On.Terraria.Chat.ChatCommandProcessor.ProcessIncomingMessage -= OnTerrariaIncomingChat;
+
+        _hooksInstalled = false;
+    }
+
+    private void OnTerrariaDoUpdate(On.Terraria.Main.orig_DoUpdate orig, Main self, ref GameTime gameTime)
+    {
+        long tickStart = Stopwatch.GetTimestamp();
+        double deltaMs = _lastTickTimestamp == 0
+            ? 16.667
+            : Stopwatch.GetElapsedTime(_lastTickTimestamp, tickStart).TotalMilliseconds;
+        _lastTickTimestamp = tickStart;
+
+        // Execute queued async-to-main-thread actions cleanly at the start of the tick
+        while (_mainThreadQueue.TryDequeue(out Action? work))
+        {
+            try
+            {
+                work();
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Main-thread dispatched action threw an exception.");
+            }
+        }
+
+        orig(self, ref gameTime);
+
+        _tickNumber++;
+        _events.Publish(new ServerTickEvent(_tickNumber, deltaMs));
+
+        // Periodic async SSC auto-save off the main thread
+        int autoSaveTicks = Math.Max(1800, _config.Ssc.AutoSaveIntervalSeconds * 60);
+        if (_ssc.IsEnabled && _tickNumber % autoSaveTicks == 0)
+        {
+            string worldName = Main.worldName ?? string.Empty;
+            foreach (IBoulderPlayer player in OnlinePlayers)
+            {
+                if (player.IsAuthenticated)
+                {
+                    _ = SavePlayerSscBackgroundAsync(player, worldName);
+                }
+            }
+        }
+
+        double tickDurationMs = Stopwatch.GetElapsedTime(tickStart).TotalMilliseconds;
+        _profiler.RecordTick(tickDurationMs);
+    }
+
+    private void OnOtapiGetData(object? sender, Hooks.MessageBuffer.GetDataEventArgs args)
+    {
+        if (args.Result == HookResult.Cancel || args.Instance is null)
+        {
+            return;
+        }
+
+        int clientId = args.Instance.whoAmI;
+        int payloadStart = args.ReadOffset;
+        int payloadLen = Math.Max(0, args.Length - (payloadStart - args.Start));
+        byte[] buf = args.Instance.readBuffer;
+
+        if (payloadStart < 0 || payloadStart + payloadLen > buf.Length)
+        {
+            args.Result = HookResult.Cancel;
+            return;
+        }
+
+        ReadOnlySpan<byte> payload = buf.AsSpan(payloadStart, payloadLen);
+
+        // Run zero-allocation middleware pipeline (Firewall + Plugins)
+        if (!_packets.Execute(clientId, PacketDirection.Inbound, args.PacketId, payload, out string? reason))
+        {
+            args.Result = HookResult.Cancel;
+            if (!string.IsNullOrEmpty(reason))
+            {
+                _logger.LogDebug("Dropped inbound packet {PacketId} from slot {Client}: {Reason}", args.PacketId, clientId, reason);
+            }
+
+            return;
+        }
+
+        // Built-in O(1) spatial region & TileEditEvent enforcement
+        if (args.PacketId == (byte)PacketId.TileEdit &&
+            CommonPacketParsers.TryParseTileEdit(payload, out TileEditPacket tileEdit))
+        {
+            OtapiPlayerAdapter? player = (uint)clientId < (uint)_players.Length ? _players[clientId] : null;
+            if (player is not null)
+            {
+                if (_config.Security.RequireLoginToBuild && !player.IsAuthenticated)
+                {
+                    args.Result = HookResult.Cancel;
+                    NetMessage.SendTileSquare(clientId, tileEdit.TileX, tileEdit.TileY, 1);
+                    return;
+                }
+
+                if (!player.HasPermission("boulder.build"))
+                {
+                    args.Result = HookResult.Cancel;
+                    NetMessage.SendTileSquare(clientId, tileEdit.TileX, tileEdit.TileY, 1);
+                    return;
+                }
+
+                if (!_regions.CanBuild(player, tileEdit.TileX, tileEdit.TileY, out RegionModel? blocking))
+                {
+                    args.Result = HookResult.Cancel;
+                    NetMessage.SendTileSquare(clientId, tileEdit.TileX, tileEdit.TileY, 1);
+                    player.SendMessage($"Region '{blocking?.Name}' is protected.", RgbaColor.Warning);
+                    return;
+                }
+
+                var evt = new TileEditEvent(player, tileEdit.Action, tileEdit.TileX, tileEdit.TileY, tileEdit.Data, tileEdit.Flags);
+                _events.Publish(evt);
+                if (evt.IsCancelled)
+                {
+                    args.Result = HookResult.Cancel;
+                    NetMessage.SendTileSquare(clientId, tileEdit.TileX, tileEdit.TileY, 1);
+                }
+            }
+        }
+    }
+
+    private void OnOtapiClientUuid(object? sender, Hooks.MessageBuffer.ClientUUIDReceivedEventArgs args)
+    {
+        if (args.Instance is null)
+        {
+            return;
+        }
+
+        int slot = args.Instance.whoAmI;
+        if ((uint)slot < (uint)_pendingUuids.Length)
+        {
+            string uuid = args.ClientUUID ?? string.Empty;
+            _pendingUuids[slot] = uuid;
+            if (_players[slot] is { } existing)
+            {
+                existing.ClientUuid = uuid;
+            }
+        }
+    }
+
+    private void OnTerrariaGreetPlayer(On.Terraria.NetMessage.orig_greetPlayer orig, int plr)
+    {
+        orig(plr);
+        if ((uint)plr >= (uint)_players.Length)
+        {
+            return;
+        }
+
+        string ip = ExtractIpAddress(plr);
+        string uuid = _pendingUuids[plr] ?? string.Empty;
+        var adapter = new OtapiPlayerAdapter(
+            plr,
+            _config.Security.DefaultGuestGroup,
+            ip,
+            uuid,
+            _permissions,
+            RunOnMainThread);
+        _players[plr] = adapter;
+
+        var joining = new PlayerJoiningEvent(plr, adapter.Name, ip, uuid);
+        _events.Publish(joining);
+        if (joining.IsCancelled)
+        {
+            adapter.Kick(joining.CancelReason ?? "Connection rejected by Boulder.");
+            return;
+        }
+
+        // Non-blocking async ban verification
+        _ = VerifyBansAsync(adapter);
+
+        _events.Publish(new PlayerJoinedEvent(adapter));
+
+        if (!string.IsNullOrWhiteSpace(_config.Server.Motd))
+        {
+            adapter.SendMessage(_config.Server.Motd, RgbaColor.Accent);
+        }
+
+        _logger.LogInformation("Player '{Name}' joined (slot={Slot}, ip={Ip}).", adapter.Name, plr, ip);
+    }
+
+    private void OnTerrariaRemoteClientReset(On.Terraria.RemoteClient.orig_Reset orig, RemoteClient self)
+    {
+        int slot = self.Id;
+        if ((uint)slot < (uint)_players.Length)
+        {
+            OtapiPlayerAdapter? leaving = _players[slot];
+            if (leaving is not null)
+            {
+                string name = leaving.Name;
+                if (_ssc.IsEnabled && leaving.IsAuthenticated)
+                {
+                    _ = SavePlayerSscBackgroundAsync(leaving, Main.worldName ?? string.Empty);
+                }
+
+                _players[slot] = null;
+                _pendingUuids[slot] = string.Empty;
+                _firewall.ResetClient(slot);
+                _events.Publish(new PlayerLeftEvent(slot, name, "Disconnected"));
+                _logger.LogInformation("Player '{Name}' left (slot={Slot}).", name, slot);
+            }
+        }
+
+        orig(self);
+    }
+
+    private void OnTerrariaIncomingChat(
+        On.Terraria.Chat.ChatCommandProcessor.orig_ProcessIncomingMessage orig,
+        ChatCommandProcessor self,
+        ChatMessage message,
+        int clientId)
+    {
+        OtapiPlayerAdapter? player = (uint)clientId < (uint)_players.Length ? _players[clientId] : null;
+        string text = message?.Text ?? string.Empty;
+
+        if (player is not null && !string.IsNullOrWhiteSpace(text))
+        {
+            string prefix = string.IsNullOrEmpty(_config.Server.CommandPrefix) ? "/" : _config.Server.CommandPrefix;
+            if (text.StartsWith(prefix, StringComparison.Ordinal))
+            {
+                string cmdText = text[prefix.Length..];
+                _ = DispatchPlayerCommandAsync(player, cmdText);
+                return;
+            }
+
+            var chatEvt = new PlayerChatEvent(player, text);
+            _events.Publish(chatEvt);
+            if (chatEvt.IsCancelled)
+            {
+                return;
+            }
+
+            if (!string.Equals(chatEvt.Message, text, StringComparison.Ordinal))
+            {
+                Broadcast($"<{player.Name}> {chatEvt.Message}");
+                return;
+            }
+        }
+
+        orig(self, message, clientId);
+    }
+
+    private void OnOtapiConsoleCommand(object? sender, Hooks.Main.CommandProcessEventArgs args)
+    {
+        if (string.IsNullOrWhiteSpace(args.Command))
+        {
+            return;
+        }
+
+        var consoleSender = new ConsoleCommandSender("Console", _consoleHub);
+        bool handled = _commands.DispatchAsync(consoleSender, args.Command).AsTask().GetAwaiter().GetResult();
+        if (handled)
+        {
+            args.Result = HookResult.Cancel;
+        }
+    }
+
+    private void OnOtapiNpcSpawn(object? sender, Hooks.NPC.SpawnEventArgs args)
+    {
+        if (Main.npc is null || (uint)args.Index >= (uint)Main.npc.Length)
+        {
+            return;
+        }
+
+        NPC? npc = Main.npc[args.Index];
+        if (npc is null)
+        {
+            return;
+        }
+
+        var evt = new NpcSpawnEvent(args.Index, npc.type, npc.position.X, npc.position.Y);
+        _events.Publish(evt);
+        if (evt.IsCancelled)
+        {
+            args.Result = HookResult.Cancel;
+        }
+    }
+
+    private void OnOtapiNpcKilled(object? sender, Hooks.NPC.KilledEventArgs args)
+    {
+        if (args.Npc is null)
+        {
+            return;
+        }
+
+        _events.Publish(new NpcKilledEvent(
+            args.Npc.whoAmI,
+            args.Npc.type,
+            args.Npc.FullName,
+            args.Npc.boss,
+            args.Npc.Center.X,
+            args.Npc.Center.Y));
+    }
+
+    private async Task VerifyBansAsync(OtapiPlayerAdapter player)
+    {
+        try
+        {
+            BanRecord? ban = await _bans.FindActiveBanAsync(player.Name, player.IpAddress, player.ClientUuid).ConfigureAwait(false);
+            if (ban is not null)
+            {
+                string exp = ban.ExpiresAtUtc.HasValue ? $" (expires {ban.ExpiresAtUtc:u})" : " (permanent)";
+                player.Kick($"You are banned: {ban.Reason}{exp}");
+            }
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Async ban check failed for '{Player}'.", player.Name);
+        }
+    }
+
+    private async Task DispatchPlayerCommandAsync(OtapiPlayerAdapter player, string cmdText)
+    {
+        try
+        {
+            await _commands.DispatchAsync(player, cmdText).ConfigureAwait(false);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error executing player command '{Command}' for '{Player}'.", cmdText, player.Name);
+        }
+    }
+
+    private async Task SavePlayerSscBackgroundAsync(IBoulderPlayer player, string worldName)
+    {
+        try
+        {
+            await _ssc.SavePlayerAsync(player, worldName).ConfigureAwait(false);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Failed to auto-save SSC snapshot for '{Player}'.", player.Name);
+        }
+    }
+
+    private string[] BuildLaunchArgs(string[] cliArgs)
+    {
+        var list = new List<string>(cliArgs);
+        bool HasFlag(string f) => list.Any(a => string.Equals(a, f, StringComparison.OrdinalIgnoreCase));
+
+        if (!HasFlag("-port"))
+        {
+            list.Add("-port");
+            list.Add(_config.Server.Port.ToString());
+        }
+
+        if (!HasFlag("-maxplayers"))
+        {
+            list.Add("-maxplayers");
+            list.Add(_config.Server.MaxPlayers.ToString());
+        }
+
+        if (!string.IsNullOrWhiteSpace(_config.Server.Password) && !HasFlag("-pass"))
+        {
+            list.Add("-pass");
+            list.Add(_config.Server.Password);
+        }
+
+        if (!string.IsNullOrWhiteSpace(_config.Server.WorldPath) && !HasFlag("-world"))
+        {
+            list.Add("-world");
+            list.Add(_config.Server.WorldPath);
+        }
+
+        return list.ToArray();
+    }
+
+    private static string ExtractIpAddress(int plr)
+    {
+        try
+        {
+            string? raw = Netplay.Clients?[plr]?.Socket?.GetRemoteAddress()?.ToString();
+            if (string.IsNullOrWhiteSpace(raw))
+            {
+                return "127.0.0.1";
+            }
+
+            int colon = raw.LastIndexOf(':');
+            return colon > 0 ? raw[..colon] : raw;
+        }
+        catch
+        {
+            return "127.0.0.1";
+        }
+    }
+
+    public void Dispose()
+    {
+        UninstallOtapiHooks();
+    }
+}
