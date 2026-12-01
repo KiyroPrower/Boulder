@@ -54,7 +54,7 @@ public sealed class BoulderConfig
         public string PluginsDirectory { get; set; } = "plugins";
         public string DatabasePath { get; set; } = "data/boulder.db";
         public string CommandPrefix { get; set; } = "/";
-        public string Motd { get; set; } = "Welcome to Boulder v0.5.0 — Next-Gen Terraria Server!";
+        public string Motd { get; set; } = "Welcome to Boulder v0.6.0-alpha.1 — Next-Gen Terraria Server!";
         public double SlowHandlerWarningMs { get; set; } = 10.0;
     }
 
