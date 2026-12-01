@@ -2,6 +2,7 @@ using System.Collections.Concurrent;
 using Boulder.Protocol;
 using Boulder.Sdk;
 using Boulder.Sdk.Commands;
+using Boulder.Sdk.Engine;
 using Boulder.Sdk.Events;
 using Microsoft.Extensions.Logging;
 
@@ -19,7 +20,8 @@ public sealed class HappinessConfig
     public string Mode { get; set; } = "dialogue";
 
     /// <summary>
-    /// When true, applies BuffID.Lovestruck (119) client-side during NPC dialogue, lowering price multiplier to 0.90x.
+    /// When true, keeps BuffID.Lovestruck (119) on Town NPCs client-side, lowering the price multiplier to 0.90x.
+    /// The client shows heart particles on those NPCs.
     /// </summary>
     public bool GrantLovestruckDiscount { get; set; } = true;
 }
@@ -29,6 +31,7 @@ public sealed class HappinessRemovalPlugin : BoulderPluginBase
     public const string PluginId = "boulder.happiness-removal";
     private const int BuffLovestruck = 119;
     private const int LovestruckDurationTicks = 600; // 10s
+    private static readonly TimeSpan LovestruckRefresh = TimeSpan.FromSeconds(2);
 
     private readonly ConcurrentDictionary<int, int> _activeNpcDialogues = new();
     private IPluginContext? _ctx;
@@ -49,6 +52,7 @@ public sealed class HappinessRemovalPlugin : BoulderPluginBase
         context.UsePacketMiddleware(new NpcTalkMiddleware(this));
         context.RegisterCommands(this);
         context.Subscribe<PlayerLeftEvent>(OnPlayerLeft);
+        context.RunEvery(LovestruckRefresh, RefreshLovestruck);
 
         context.Logger.LogInformation(
             "HappinessRemoval enabled (mode={Mode}, lovestruckDiscount={Discount}).",
@@ -109,6 +113,36 @@ public sealed class HappinessRemovalPlugin : BoulderPluginBase
         if (_config.GrantLovestruckDiscount)
         {
             player.SendNpcBuff(npcIndex, BuffLovestruck, LovestruckDurationTicks);
+        }
+    }
+
+    // A vanilla client computes shop prices once, at the click that opens the dialogue, before the server hears
+    // about it. A buff sent in response only changes the next conversation, so it has to be there already.
+    private void RefreshLovestruck()
+    {
+        if (_ctx is not { } ctx || !_config.GrantLovestruckDiscount ||
+            string.Equals(_config.Mode?.Trim(), "off", StringComparison.OrdinalIgnoreCase))
+        {
+            return;
+        }
+
+        IReadOnlyList<IBoulderPlayer> players = ctx.Server.OnlinePlayers;
+        if (players.Count == 0 || ctx.Server.World is not { } world)
+        {
+            return;
+        }
+
+        foreach (INpc npc in world.GetActiveNpcs())
+        {
+            if (!npc.IsTownNpc)
+            {
+                continue;
+            }
+
+            foreach (IBoulderPlayer player in players)
+            {
+                player.SendNpcBuff(npc.Index, BuffLovestruck, LovestruckDurationTicks);
+            }
         }
     }
 

@@ -44,6 +44,7 @@ public sealed class HappinessRemovalTests
         public bool? LastAnnivFlag { get; private set; }
         public int SyncWorldInfoCalls { get; private set; }
         public (int Npc, int Buff, int Ticks)? LastNpcBuff { get; private set; }
+        public System.Collections.Concurrent.ConcurrentQueue<(int Npc, int Buff, int Ticks)> NpcBuffs { get; } = new();
 
         public bool HasPermission(string permission) => true;
         public void SendMessage(string message, RgbaColor? color = null) { }
@@ -53,7 +54,11 @@ public sealed class HappinessRemovalTests
         public void Heal(int amount) { }
         public void Teleport(int tileX, int tileY) { }
         public void SendRawPacket(byte[] framedPacket) { }
-        public void SendNpcBuff(int npcIndex, int buffId, int durationTicks) => LastNpcBuff = (npcIndex, buffId, durationTicks);
+        public void SendNpcBuff(int npcIndex, int buffId, int durationTicks)
+        {
+            LastNpcBuff = (npcIndex, buffId, durationTicks);
+            NpcBuffs.Enqueue((npcIndex, buffId, durationTicks));
+        }
         public void SendWorldInfoOverride(bool? remixWorld = null, bool? tenthAnniversaryWorld = null)
         {
             WorldInfoOverrideCalls++;
@@ -85,6 +90,46 @@ public sealed class HappinessRemovalTests
         public ServerMetricsSnapshot GetMetricsSnapshot() => throw new NotImplementedException();
         public ValueTask SaveWorldAsync(CancellationToken ct = default) => ValueTask.CompletedTask;
         public void RequestShutdown(string reason = "") { }
+        public Boulder.Sdk.Engine.IWorld? World { get; set; }
+    }
+
+    private sealed class FakeNpc(int index, bool isTownNpc) : Boulder.Sdk.Engine.INpc
+    {
+        public int Index => index;
+        public int Type => 17;
+        public string FullName => "Npc";
+        public bool IsActive => true;
+        public bool IsBoss => false;
+        public bool IsTownNpc => isTownNpc;
+        public bool IsFriendly => isTownNpc;
+        public int Life { get; set; } = 250;
+        public int LifeMax => 250;
+        public float X => 0;
+        public float Y => 0;
+        public void Teleport(float x, float y) { }
+        public void Strike(int damage, float knockBack = 0f, int hitDirection = 0, bool crit = false) { }
+        public void Kill() { }
+    }
+
+    private sealed class FakeWorld : Boulder.Sdk.Engine.IWorld
+    {
+        public string Name => "Test";
+        public int Width => 4200;
+        public int Height => 1200;
+        public bool IsHardmode => false;
+        public bool IsDayTime => true;
+        public double Time => 0;
+        public int SpawnX => 2100;
+        public int SpawnY => 300;
+        public Boulder.Sdk.Engine.TileSnapshot? GetTile(int x, int y) => null;
+        public bool SetTile(int x, int y, ushort tileType, bool sync = true) => false;
+        public bool ClearTile(int x, int y, bool sync = true) => false;
+        public void SyncTileSquare(int x, int y, int width = 1, int height = 1) { }
+        public IReadOnlyList<Boulder.Sdk.Engine.INpc> GetActiveNpcs() => new Boulder.Sdk.Engine.INpc[] { new FakeNpc(7, true), new FakeNpc(8, false) };
+        public Boulder.Sdk.Engine.INpc? GetNpc(int index) => null;
+        public int SpawnNpc(int npcType, int tileX, int tileY) => -1;
+        public IReadOnlyList<Boulder.Sdk.Engine.IProjectile> GetActiveProjectiles() => Array.Empty<Boulder.Sdk.Engine.IProjectile>();
+        public Boulder.Sdk.Engine.IProjectile? GetProjectile(int index) => null;
     }
 
     [Fact]
@@ -139,6 +184,20 @@ public sealed class HappinessRemovalTests
             }
 
             Assert.Equal(1, player.SyncWorldInfoCalls); // Normal WorldInfo restored immediately!
+
+            // The client computes the price at the moment of the click, so the discount buff must already be on
+            // every Town NPC before any conversation: no talk packet is sent here.
+            player.NpcBuffs.Clear();
+            server.World = new FakeWorld();
+            var deadline = DateTime.UtcNow.AddSeconds(8);
+            while (player.NpcBuffs.IsEmpty && DateTime.UtcNow < deadline)
+            {
+                await Task.Delay(100);
+            }
+
+            Assert.Contains((7, 119, 600), player.NpcBuffs);
+            Assert.DoesNotContain(player.NpcBuffs, b => b.Npc == 8);
+            server.World = null;
 
             // 3. Test /happiness command + hot-reload
             var sender = new ConsoleCommandSender("Test", captureOutput: true);
