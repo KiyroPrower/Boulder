@@ -53,6 +53,15 @@ public sealed partial class LabPlugin
     private async Task CombatExample()
     {
         const string name = "AdvancedCombat";
+        // Isolate CombatExample in the sky test box above spawn so Town NPCs (e.g. the Guide, whose wooden
+        // arrow deals 12 base damage) cannot shoot the test zombie during the settle window.
+        await Game(() =>
+        {
+            PlayerA.position = new Vector2((_ox + 10) * 16, (_oy + 10) * 16 - PlayerA.height);
+            PlayerA.dead = false;
+            PlayerA.statLife = PlayerA.statLifeMax2 = 400;
+        });
+
         // The path a real client takes: packet 28, which makes the server run NPC.StrikeNPC for that player.
         // A fresh NPC next to the attacker each time, so despawn (which also zeroes life) cannot interfere.
         async Task<int> ClientStrike(int damage, bool crit)
@@ -60,6 +69,11 @@ public sealed partial class LabPlugin
             await ClearHostiles();
             (int zombie, byte generation) = await Game(() =>
             {
+                for (int i = 0; i < Main.maxProjectiles; i++)
+                {
+                    Main.projectile[i].active = false;
+                }
+
                 int index = NPC.NewNPC(new EntitySource_WorldEvent(), (int)PlayerA.position.X + 64, (int)PlayerA.position.Y, NPCID.Zombie);
                 NPC npc = Main.npc[index];
                 npc.life = npc.lifeMax = 100000;

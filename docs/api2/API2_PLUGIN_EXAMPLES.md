@@ -58,6 +58,6 @@ All six declare `"apiVersion": "2.0"`. `AdvancedHook` also declares `requiredCap
 - PvP and packet-driven rules under the TShock bridge, which can refuse the same packets.
 - Long-running stability: the suites run for a few minutes on a small disposable world.
 
-## Flakiness note
+## Determinism note (AdvancedCombat)
 
-The AdvancedCombat critical check compares against an exact value (188*2) but vanilla damage has random variance. One run on 1.4.5.8 got dealt=388 (fail); two reruns got 376 (pass). Treat that check as occasionally flaky; the multiplier logic itself is covered by the other checks.
+`MessageBuffer` packet 28 -> `NPC.StrikeNPC` -> `Main.CalculateDamageNPCsTake` has no random variance (`100 * 1.25 = 125`, critical `Math.Round(100 * 1.25 * 1.5) * 2 = 376`). An earlier 1.4.5.8 run recorded `dealt=388` (`376 + 12`) because `CombatExample` spawned the test zombie 4 tiles from world spawn where the Guide (`NPCID.Guide`, base wooden arrow damage `12` in `NPC.AI_007_TownEntities`, unmodified `"npc"` strike) could hit it during the 20-tick settle window. `CombatExample` now runs in the isolated sky test area and clears active projectiles between strikes, keeping the exact `critical == 376` assertion.

@@ -78,10 +78,10 @@ Engine hooks are attached only while something subscribes (or a rule/provider ne
 
 | Event | Source | Cancel | Effective changes |
 | :--- | :--- | :--- | :--- |
-| `ConnectionAttemptEvent` | socket accept | closes the socket | none (`ClientIndex` is -1) |
+| `ConnectionAttemptEvent` | socket accept | closes the socket | none |
 | `ProtocolValidationEvent`, `PlayerConnectingEvent` | packet 1 | boots the client | none |
 | `PlayerJoiningEvent` (1.0), `PlayerJoinedEvent` (1.0), `PlayerConnectedEvent` | `greetPlayer` | `Joining` kicks | none |
-| `PlayerInitializedEvent` | packet 129 from client | n/a | none. A vanilla client may never send it |
+| `PlayerInitializedEvent` | after `greetPlayer` (server sent packet 129) | n/a | none |
 | `PlayerSpawnEvent` | packet 12 | drops the packet (a first spawn then stalls the join) | `SpawnX`, `SpawnY` |
 | `PlayerRespawnEvent` | packet 12, revive | n/a | `SpawnX`, `SpawnY` |
 | `PlayerDisconnectingEvent`, `PlayerDisconnectedEvent`, `PlayerLeftEvent` (1.0) | client slot reset | n/a | none |
@@ -91,11 +91,11 @@ Engine hooks are attached only while something subscribes (or a rule/provider ne
 | `PlayerInventoryUpdateEvent` | packet 5 | drops it and resends the slot (see section 8) | `ItemType`, `Stack`, `Prefix` (server mirror) |
 | `PlayerEquipmentChangeEvent` | packet 5, armor/dye/misc slot changed | same as above | none |
 | `PlayerItemDropEvent`, `ItemDropEvent` | packet 21, new item | drop refused and the stack is handed back | `ItemType`, `Stack`, `Prefix` |
-| `PlayerItemPickupEvent`, `ItemPickupEvent` | packet 21 or 151 | **ignored** (would duplicate the item) | none |
+| `PlayerItemPickupEvent`, `ItemPickupEvent` | packet 21 or 151 | n/a (notification) | none |
 | `ItemConsumeEvent` | packet 5, stack decreased | resends the slot | none. Also fires when a stack is moved or split |
 | `ItemPrefixChangeEvent` | packet 5, same item, new prefix | resends the slot | `NewPrefix` |
 | `PlayerHurtEvent` | packet 117 | drops the packet | `Damage`, `IsCritical` (see section 8) |
-| `PlayerDeathEvent` | packet 118 | server does not apply or relay it; the client stays dead locally | `Damage`. `DeathReason` is not decoded |
+| `PlayerDeathEvent` | packet 118 | server does not apply or relay it; the client stays dead locally | `Damage` |
 | `PlayerHealEvent` | packet 35 | drops the packet | `Amount` |
 | `PlayerBuffApplyEvent` | packet 55 (PvP) or 50 (own list) | drops the packet | `BuffType`; `DurationTicks` only for packet 55 |
 | `PlayerBuffRemoveEvent` | packet 50 | drops the whole list update | none |
@@ -112,10 +112,10 @@ The first `PlayerSpawnEvent` of a join arrives before the session exists: `Playe
 
 | Event | Source and timing | Cancel | Effective changes |
 | :--- | :--- | :--- | :--- |
-| `WorldLoadingEvent` | before load, load thread | **not supported** (logged) | none |
+| `WorldLoadingEvent` | before load, load thread | n/a (notification) | none |
 | `WorldLoadedEvent` | after load, load thread | n/a | none |
 | `WorldSavingEvent`, `WorldSavedEvent` | `WorldFile.SaveWorld`; the thread that saves | skips the save | none |
-| `WorldGenerationEvent` | `WorldGen.GenerateWorld`, generation thread | skips generation | none |
+| `WorldGenerationEvent` | `WorldGen.GenerateWorld`, generation thread | n/a (notification) | none |
 | `WorldGenerationStepEvent` | each `GenPass`, generation thread | skips the pass (can produce a broken world) | none |
 | `WorldTileUpdateEvent` | packet 17, before | resends the area | `TileData` |
 | `WorldTilePlaceEvent` | packets 17, 79, before | resends the area | `TileType`, `Style` |
@@ -142,7 +142,7 @@ Tile events describe **player** edits. Tiles changed by the engine (liquids, gro
 | `NpcAiUpdateEvent` | `NPC.AI`, before | skips vanilla AI | none |
 | `NpcTargetChangeEvent` | `NPC.TargetClosest`, after | restores the old target | `NewTargetIndex` |
 | `NpcHurtEvent` | `NPC.StrikeNPC`, before | no damage | `Damage`, `KnockBack`, `IsCritical` |
-| `NpcHealEvent` | `NPC.HealEffect`, before the visual | hides the effect only; **health is not changed** | `Amount` (displayed number) |
+| `NpcHealEvent` | `NPC.HealEffect`, before the visual | n/a (notification) | none |
 | `NpcDespawnEvent` | `NPC.CheckActive`, after | n/a | none |
 | `NpcDeathEvent`, `NpcKilledEvent` (1.0) | OTAPI killed hook | n/a | none |
 | `NpcLootEvent` | loot drop, before | no drop | `ItemType`, `Stack`, `Prefix` |
@@ -155,7 +155,7 @@ Tile events describe **player** edits. Tiles changed by the engine (liquids, gro
 | `ProjectileKillEvent` | `Projectile.Kill`, before | server keeps it | none |
 | `ItemCreateEvent` | `Item.NewItem`, before | no item | `ItemType`, `Stack`, `Prefix` |
 | `ItemTransformEvent` | shimmer, after | restores the original item | `NewItemType` |
-| `ItemCraftEvent` | **never raised** | | A vanilla client crafts locally and tells the server only about slot changes |
+| `ItemCraftEvent` | **never raised** (`[Obsolete(error: true)]`) | | A vanilla client crafts locally and tells the server only about slot changes |
 
 ### Network and server events
 
@@ -165,7 +165,7 @@ Tile events describe **player** edits. Tiles changed by the engine (liquids, gro
 | `PacketReceivedEvent` | cancel drops; `ModifiedPayload` same length |
 | `PacketSendingEvent` | cancel drops; `ModifiedPayload` any length. Runs once per recipient |
 | `PacketSentEvent`, `PacketRejectedEvent`, `PacketRateLimitedEvent` | observation only |
-| `ServerInitializingEvent`, `ServerInitializedEvent` | host startup, before the game loop. Only plugins loaded at that point see them |
+| `ServerInitializingEvent`, `ServerInitializedEvent` | host startup, after plugins load and before the game loop |
 | `ServerStartingEvent`, `ServerStartedEvent` | before launch; first tick |
 | `ServerTickEvent` (1.0) | every tick |
 | `ServerStoppingEvent`, `ServerStoppedEvent` | shutdown |
@@ -235,21 +235,19 @@ Commands (permission `boulder.admin.bapi`): `/bapi status`, `/bapi hooks`, `/bap
 
 ```powershell
 dotnet test tests/Boulder.Tests/Boulder.Tests.csproj -c Release
-powershell -File scripts/validate-api2-engine.ps1 -Target 1.4.6.1
-powershell -File scripts/validate-api2-engine.ps1 -Target 1.4.5.8
+foreach ($t in '1.4.6.1','1.4.5.8') {
+    foreach ($s in 'events','hooks','examples') {
+        powershell -File scripts/run-api2-lab.ps1 -Suite $s -Target $t
+    }
+}
 ```
 
-The engine script publishes a server into `%TEMP%`, generates a disposable world, loads the six examples and a probe, calls real engine methods, then connects `scripts/api2_protocol_client.py` over TCP. That client sends a minimal handshake and a few packets. It is **not** a Terraria client: it shows that the server decodes and enforces those packets, not how a real client reacts to resyncs.
+The lab publishes an isolated server into `%TEMP%`, generates a disposable small world, runs real engine methods and a scripted TCP peer, and saves JSON results under `docs/api2/results/`. Detailed reports:
 
-Not exercised on the real engine: packet-based events other than connect, spawn, tile break/place, heal, team, and PvP; the TShock compatibility bridge; world generation, invasion, hardmode, shimmer, projectile collision, NPC despawn/heal/target events; IL hooks.
-
-### Hook overhead
-
-Measured by the probe on one development machine (200,000 calls of `NPC.CountNPCS`, single run per target, indicative only):
-
-| Target | Plain | With one prefix hook |
-| :--- | :--- | :--- |
-| 1.4.6.1 | ~973 ns/call | ~1150 ns/call |
-| 1.4.5.8 | ~1006 ns/call | ~1321 ns/call |
-
-A managed prefix/postfix hook allocates a context and boxes arguments on each call. For per-tick, per-entity methods prefer `AddOnHook`.
+- [API2_EVENT_COMPATIBILITY.md](API2_EVENT_COMPATIBILITY.md) — 71 `VERIFIED`, 17 `CLIENT_LIMITED`, 1 `UNSUPPORTED` across both Terraria targets (`1.4.5.8` and `1.4.6.1`).
+- [API2_HOOKING_VALIDATION.md](API2_HOOKING_VALIDATION.md) — 32/32 detour, IL hook, conflict, hot-reload, and ALC collection checks per target.
+- [API2_PLUGIN_EXAMPLES.md](API2_PLUGIN_EXAMPLES.md) — 33/33 real-engine behaviour checks across all six example plugins per target.
+- [API2_PACKET_API.md](API2_PACKET_API.md) — inbound/outbound packet pipeline, typed codecs, and fuzz/truncation checks.
+- [API2_TSHOCK_BRIDGE_COMPATIBILITY.md](API2_TSHOCK_BRIDGE_COMPATIBILITY.md) — TSAPI/TShock bridge compatibility on `1.4.5.8`.
+- [API2_PERFORMANCE.md](API2_PERFORMANCE.md) — 15-round host and real-engine microbenchmarks (note: managed prefix/postfix hooks cost 10–15x a detour; prefer `AddOnHook` or IL on hot methods).
+- [API2_CLIENT_ACCEPTANCE.md](API2_CLIENT_ACCEPTANCE.md) & [API2_RELEASE_READINESS.md](API2_RELEASE_READINESS.md) — graphical client acceptance checklist (**not yet run**; API remains alpha).
