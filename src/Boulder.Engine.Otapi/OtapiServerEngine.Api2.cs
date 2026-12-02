@@ -50,7 +50,7 @@ public sealed partial class OtapiServerEngine : IPacketTransport
 
     private void ActivateApi2()
     {
-        var view = new OtapiPacketView(i => (uint)i < (uint)_players.Length ? _players[i] : null, _logger);
+        var view = new OtapiPacketView(i => (uint)i < (uint)_players.Length ? _players[i] : null);
         _translator = new PacketEventTranslator(_events, () => GameplayRules, view);
         _bridge = new EngineEventBridge(_events, () => GameplayRules, () => Extensibility, GetPlayer, _logger);
         if (Extensibility is Boulder.Core.Extensibility.ExtensibilityRegistry registry)
@@ -240,16 +240,24 @@ public sealed partial class OtapiServerEngine : IPacketTransport
 
             if (changed)
             {
-                args.Data = framed;
-                args.Offset = 0;
-                args.Size = framed.Length;
+                // OTAPI's InvokeSendBytes transmits its own parameters, not args.Data: assigning the new buffer
+                // has no effect. Cancel the original send and hand the modified copy to the socket instead.
+                args.Result = HookResult.Cancel;
+                args.Socket.AsyncSend(framed, 0, framed.Length, args.Callback, args.State);
+                PublishSent(args.RemoteClient, packetId, framed.Length);
+                return;
             }
         }
 
+        PublishSent(args.RemoteClient, packetId, args.Size);
+    }
+
+    /// <summary>Raised as the buffer is handed to the socket layer.</summary>
+    private void PublishSent(int clientId, byte packetId, int length)
+    {
         if (_events.HasSubscribers<PacketSentEvent>())
         {
-            // Fired as the buffer is handed to the socket layer.
-            _events.Publish(new PacketSentEvent(args.RemoteClient, (PacketId)packetId, args.Size));
+            _events.Publish(new PacketSentEvent(clientId, (PacketId)packetId, length));
         }
     }
 

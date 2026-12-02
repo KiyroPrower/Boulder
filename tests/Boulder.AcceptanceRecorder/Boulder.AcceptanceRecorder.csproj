@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>Records every Boulder event during manual acceptance with a real Terraria client.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <None Update="plugin.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Boulder.Sdk\Boulder.Sdk.csproj" Private="false" ExcludeAssets="runtime" />
+    <ProjectReference Include="..\..\src\Boulder.Protocol\Boulder.Protocol.csproj" Private="false" ExcludeAssets="runtime" />
+  </ItemGroup>
+</Project>

@@ -254,11 +254,11 @@ public static class Program
             engine.PrepareEnvironment(StripBoulderArgs(args));
         }
 
-        eventBus.Publish(new ServerInitializingEvent(engine.Version, capabilities.VersionInfo.TerrariaVersion));
-
         // 4. Load all hot-reloadable plugins from plugins/
         int pluginCount = await pluginManager.LoadAllFromDirectoryAsync().ConfigureAwait(false);
         logger.LogInformation("Plugin host ready ({Count} plugin(s) loaded from '{Dir}').", pluginCount, pluginManager.PluginsDirectory);
+        // Published after plugin load: before it, no plugin could be subscribed.
+        eventBus.Publish(new ServerInitializingEvent(engine.Version, capabilities.VersionInfo.TerrariaVersion));
         eventBus.Publish(new ServerInitializedEvent(pluginCount, config.Engine.TileStorage.Provider));
 
         // 5. Start non-blocking Kestrel Web Admin Dashboard + REST/WS API

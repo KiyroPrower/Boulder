@@ -329,7 +329,7 @@ internal sealed class EngineEventBridge : IDisposable
 
         if (entity is Projectile projectile && Wants<ProjectileDamageEvent>())
         {
-            var evt = new ProjectileDamageEvent(projectile.whoAmI, projectile.type, projectile.owner, self.whoAmI, false, damage);
+            var evt = new ProjectileDamageEvent(projectile.whoAmI, projectile.type, projectile.owner, self.whoAmI, damage);
             if (!Passes(evt))
             {
                 self.netUpdate = true;
@@ -379,19 +379,17 @@ internal sealed class EngineEventBridge : IDisposable
 
     private void OnNpcHealEffect(On.Terraria.NPC.orig_HealEffect_int_bool orig, NPC self, int healAmount, bool broadcast)
     {
-        var evt = new NpcHealEvent(self.whoAmI, self.type, healAmount);
-        if (Passes(evt))
-        {
-            orig(self, evt.Amount, broadcast);
-        }
+        _events.Publish(new NpcHealEvent(self.whoAmI, self.type, healAmount));
+        orig(self, healAmount, broadcast);
     }
 
     private void OnNpcCheckActive(On.Terraria.NPC.orig_CheckActive orig, NPC self)
     {
-        bool wasActive = self.active;
+        bool wasAlive = self.active && self.life > 0;
         int type = self.type;
         orig(self);
-        if (wasActive && !self.active && self.life > 0)
+        // On a server CheckActive also zeroes life when it despawns, so only the earlier value is meaningful.
+        if (wasAlive && !self.active)
         {
             _events.Publish(new NpcDespawnEvent(self.whoAmI, type, self.TypeName));
         }
@@ -583,9 +581,11 @@ internal sealed class EngineEventBridge : IDisposable
     }
 
     private bool OnGenerateWorld(On.Terraria.WorldGen.orig_GenerateWorld orig,
-        Terraria.WorldBuilding.GenerationProgress progress, Terraria.WorldBuilding.WorldGenerator.Controller controller) =>
-        Passes(new WorldGenerationEvent(Main.worldName ?? string.Empty, Main.ActiveWorldFileData?.Seed ?? 0, Main.maxTilesX, Main.maxTilesY)) &&
-        orig(progress, controller);
+        Terraria.WorldBuilding.GenerationProgress progress, Terraria.WorldBuilding.WorldGenerator.Controller controller)
+    {
+        _events.Publish(new WorldGenerationEvent(Main.worldName ?? string.Empty, Main.ActiveWorldFileData?.Seed ?? 0, Main.maxTilesX, Main.maxTilesY));
+        return orig(progress, controller);
+    }
 
     private void OnGenPassApply(On.Terraria.WorldBuilding.GenPass.orig_Apply orig, Terraria.WorldBuilding.GenPass self,
         Terraria.WorldBuilding.GenerationProgress progress, Terraria.IO.GameConfiguration configuration)
@@ -667,7 +667,7 @@ internal sealed class EngineEventBridge : IDisposable
     private void OnConnectionAccepted(On.Terraria.Netplay.orig_OnConnectionAccepted orig, ISocket client)
     {
         string address = client.GetRemoteAddress()?.ToString() ?? "unknown";
-        if (Wants<ConnectionAttemptEvent>() && !Passes(new ConnectionAttemptEvent(-1, address)))
+        if (Wants<ConnectionAttemptEvent>() && !Passes(new ConnectionAttemptEvent(address)))
         {
             client.Close();
             return;

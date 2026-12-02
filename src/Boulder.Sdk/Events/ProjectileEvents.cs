@@ -89,26 +89,27 @@ public sealed class ProjectileCollisionEvent : CancellableBoulderEvent
     public float VelocityY { get; }
 }
 
-/// <summary>Fired when a projectile deals damage to an NPC or player. Final damage is modifiable.</summary>
+/// <summary>
+/// Fired when a projectile damages an NPC on the server (<c>NPC.StrikeNPC</c>). Hits on players are decided by
+/// the hit player's client and do not raise this event.
+/// </summary>
 public sealed class ProjectileDamageEvent : CancellableBoulderEvent
 {
     private int _damage;
 
-    public ProjectileDamageEvent(int projectileIndex, int projectileType, int ownerPlayerIndex, int targetEntityIndex, bool targetIsPlayer, int damage)
+    public ProjectileDamageEvent(int projectileIndex, int projectileType, int ownerPlayerIndex, int targetNpcIndex, int damage)
     {
         ProjectileIndex = projectileIndex;
         ProjectileType = projectileType;
         OwnerPlayerIndex = ownerPlayerIndex;
-        TargetEntityIndex = targetEntityIndex;
-        TargetIsPlayer = targetIsPlayer;
+        TargetNpcIndex = targetNpcIndex;
         _damage = damage;
     }
 
     public int ProjectileIndex { get; }
     public int ProjectileType { get; }
     public int OwnerPlayerIndex { get; }
-    public int TargetEntityIndex { get; }
-    public bool TargetIsPlayer { get; }
+    public int TargetNpcIndex { get; }
     public int Damage { get => _damage; set => SetMutated(ref _damage, value, nameof(Damage)); }
 }
 

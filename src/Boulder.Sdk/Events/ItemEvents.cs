@@ -86,8 +86,8 @@ public sealed class ItemDropEvent : CancellableBoulderEvent
     public IBoulderPlayer? DroppedBy { get; }
 }
 
-/// <summary>Fired when a world item is claimed/picked up by a player.</summary>
-public sealed class ItemPickupEvent : CancellableBoulderEvent
+/// <summary>Notification: a player took a world item. Not cancellable (see <see cref="PlayerItemPickupEvent"/>).</summary>
+public sealed class ItemPickupEvent : BoulderEvent
 {
     public ItemPickupEvent(IBoulderPlayer player, int worldItemIndex, int itemType, int stack)
     {
@@ -122,7 +122,8 @@ public sealed class ItemTransformEvent : CancellableBoulderEvent
     public string Reason { get; }
 }
 
-/// <summary>Fired when a player crafts an item (detected via server crafting rules or recipe hook).</summary>
+/// <summary>Never raised: a vanilla client crafts locally and the server only sees inventory slots change.</summary>
+[Obsolete("ItemCraftEvent is never raised: vanilla crafting is not observable by a server. Watch PlayerInventoryUpdateEvent instead.", true)]
 public sealed class ItemCraftEvent : CancellableBoulderEvent
 {
     private int _resultStack;

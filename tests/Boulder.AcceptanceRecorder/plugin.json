@@ -1,0 +1,10 @@
+{
+  "id": "boulder.acceptance",
+  "name": "Boulder Acceptance Recorder",
+  "version": "1.0.0",
+  "author": "Boulder Team",
+  "description": "Records events during manual acceptance with a real client. Disposable test servers only.",
+  "entryAssembly": "Boulder.AcceptanceRecorder.dll",
+  "apiVersion": "2.0",
+  "dependencies": []
+}

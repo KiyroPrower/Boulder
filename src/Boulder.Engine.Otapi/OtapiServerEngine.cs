@@ -741,12 +741,7 @@ public sealed partial class OtapiServerEngine : IBoulderServer, IDisposable
     /// </summary>
     private Task OnTerrariaServerLoadWorld(On.Terraria.WorldGen.orig_serverLoadWorld orig)
     {
-        var loading = new WorldLoadingEvent(Main.worldPathName ?? string.Empty);
-        _events.Publish(loading);
-        if (loading.IsCancelled)
-        {
-            _logger.LogWarning("WorldLoadingEvent cannot cancel a dedicated server's world load; continuing.");
-        }
+        _events.Publish(new WorldLoadingEvent(Main.worldPathName ?? string.Empty));
 
         var tcs = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         var thread = new Thread(() =>
@@ -1004,6 +999,8 @@ public sealed partial class OtapiServerEngine : IBoulderServer, IDisposable
 
         _events.Publish(new PlayerJoinedEvent(adapter));
         _events.Publish(new PlayerConnectedEvent(adapter));
+        // Vanilla sends packet 129 (finished connecting) right before greetPlayer; clients never send it back.
+        _events.Publish(new PlayerInitializedEvent(adapter));
 
         bool tshockHandlesMotd = _compatBridge.IsActive &&
             File.Exists(Path.Combine(AppContext.BaseDirectory, "tshock", "motd.txt"));
@@ -1395,6 +1392,8 @@ public sealed partial class OtapiServerEngine : IBoulderServer, IDisposable
         _events.Publish(evt);
         if (evt.IsCancelled)
         {
+            // NewNPC has already marked the slot active when this hook runs, and cancelling only skips the sync.
+            npc.active = false;
             args.Result = HookResult.Cancel;
         }
     }

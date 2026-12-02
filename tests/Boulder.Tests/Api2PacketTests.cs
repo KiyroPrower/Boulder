@@ -313,6 +313,5 @@ public class Api2PacketTests
         public void ResyncTeam(int clientId) => Calls.Add("team");
         public void DestroyClientProjectile(int clientId, int key, float x, float y) => Calls.Add("destroy");
         public void ReturnDroppedItem(int clientId, int itemType, int stack, int prefix) => Calls.Add($"return:{itemType}x{stack}");
-        public void Warn(string message) => Calls.Add("warn");
     }
 }

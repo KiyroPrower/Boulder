@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>Test plugin that hooks real Terraria methods. Used by the "hooks" validation suite.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <None Update="plugin.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Boulder.Sdk\Boulder.Sdk.csproj" Private="false" ExcludeAssets="runtime" />
+    <ProjectReference Include="..\..\src\Boulder.Protocol\Boulder.Protocol.csproj" Private="false" ExcludeAssets="runtime" />
+    <ProjectReference Include="..\..\src\Boulder.Hooking\Boulder.Hooking.csproj" Private="false" ExcludeAssets="runtime" />
+    <PackageReference Include="OTAPI.Upcoming" Version="$(OtapiUpcomingVersion)" ExcludeAssets="runtime" />
+  </ItemGroup>
+</Project>

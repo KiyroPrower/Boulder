@@ -1,0 +1,1358 @@
+[
+  {
+    "subject": "lab",
+    "check": "every public event is observed by the lab",
+    "ok": true,
+    "note": ""
+  },
+  {
+    "subject": "ServerInitializingEvent",
+    "check": "observe",
+    "ok": true,
+    "note": "fired 1 time(s)"
+  },
+  {
+    "subject": "ServerInitializedEvent",
+    "check": "observe",
+    "ok": true,
+    "note": "fired 1 time(s)"
+  },
+  {
+    "subject": "ServerStartingEvent",
+    "check": "observe",
+    "ok": true,
+    "note": "fired 1 time(s)"
+  },
+  {
+    "subject": "ServerStartedEvent",
+    "check": "observe",
+    "ok": true,
+    "note": "fired 1 time(s)"
+  },
+  {
+    "subject": "ServerTickEvent",
+    "check": "observe",
+    "ok": true,
+    "note": "fired 64 time(s)"
+  },
+  {
+    "subject": "WorldLoadingEvent",
+    "check": "observe",
+    "ok": true,
+    "note": "fired 1 time(s)"
+  },
+  {
+    "subject": "WorldLoadedEvent",
+    "check": "observe",
+    "ok": true,
+    "note": "fired 1 time(s)"
+  },
+  {
+    "subject": "WorldGenerationEvent",
+    "check": "observe",
+    "ok": true,
+    "note": "fired 1 time(s)"
+  },
+  {
+    "subject": "WorldGenerationStepEvent",
+    "check": "observe",
+    "ok": true,
+    "note": "fired 106 time(s)"
+  },
+  {
+    "subject": "WorldGenerationStepEvent",
+    "check": "cancel",
+    "ok": true,
+    "note": "passSeen=True potTiles=360 (a normal small world has thousands)"
+  },
+  {
+    "subject": "ServerErrorEvent",
+    "check": "observe",
+    "ok": true,
+    "note": ""
+  },
+  {
+    "subject": "ConnectionAttemptEvent",
+    "check": "cancel",
+    "ok": true,
+    "note": "joined=False"
+  },
+  {
+    "subject": "ProtocolValidationEvent",
+    "check": "cancel",
+    "ok": true,
+    "note": "joined=False disconnectPacket=True"
+  },
+  {
+    "subject": "PlayerConnectingEvent",
+    "check": "cancel",
+    "ok": true,
+    "note": "joined=False disconnectPacket=True"
+  },
+  {
+    "subject": "PlayerJoiningEvent",
+    "check": "cancel",
+    "ok": true,
+    "note": "kickPacket=True joinedEvents=0"
+  },
+  {
+    "subject": "lab",
+    "check": "two clients joined",
+    "ok": true,
+    "note": ""
+  },
+  {
+    "subject": "ConnectionAttemptEvent",
+    "check": "observe",
+    "ok": true,
+    "note": "fired 2 time(s) for 2 joins"
+  },
+  {
+    "subject": "ConnectionEstablishedEvent",
+    "check": "observe",
+    "ok": true,
+    "note": "fired 2 time(s) for 2 joins"
+  },
+  {
+    "subject": "ProtocolValidationEvent",
+    "check": "observe",
+    "ok": true,
+    "note": "fired 2 time(s) for 2 joins"
+  },
+  {
+    "subject": "PlayerConnectingEvent",
+    "check": "observe",
+    "ok": true,
+    "note": "fired 2 time(s) for 2 joins"
+  },
+  {
+    "subject": "PlayerJoiningEvent",
+    "check": "observe",
+    "ok": true,
+    "note": "fired 2 time(s) for 2 joins"
+  },
+  {
+    "subject": "PlayerJoinedEvent",
+    "check": "observe",
+    "ok": true,
+    "note": "fired 2 time(s) for 2 joins"
+  },
+  {
+    "subject": "PlayerConnectedEvent",
+    "check": "observe",
+    "ok": true,
+    "note": "fired 2 time(s) for 2 joins"
+  },
+  {
+    "subject": "PlayerInitializedEvent",
+    "check": "observe",
+    "ok": true,
+    "note": "fired 2 time(s) for 2 joins"
+  },
+  {
+    "subject": "PlayerSpawnEvent",
+    "check": "observe",
+    "ok": false,
+    "note": "fired 0 time(s) for 2 joins"
+  },
+  {
+    "subject": "PacketReceivedEvent",
+    "check": "observe",
+    "ok": true,
+    "note": "event=True vanillaApplied=True"
+  },
+  {
+    "subject": "PacketReceivedEvent",
+    "check": "cancel",
+    "ok": true,
+    "note": "event=True appliedDespiteCancel=False"
+  },
+  {
+    "subject": "PacketReceivedEvent",
+    "check": "mutate:ModifiedPayload",
+    "ok": true,
+    "note": "event=True observer received 7"
+  },
+  {
+    "subject": "PacketSendingEvent",
+    "check": "observe",
+    "ok": true,
+    "note": "event=True"
+  },
+  {
+    "subject": "PacketSendingEvent",
+    "check": "cancel",
+    "ok": true,
+    "note": "event=True delivered=False"
+  },
+  {
+    "subject": "PacketSendingEvent",
+    "check": "mutate:ModifiedPayload",
+    "ok": true,
+    "note": "event=True observer received 9"
+  },
+  {
+    "subject": "PacketSentEvent",
+    "check": "observe",
+    "ok": true,
+    "note": "bytes=6"
+  },
+  {
+    "subject": "PacketRejectedEvent",
+    "check": "observe",
+    "ok": true,
+    "note": "reason=lab-reason by=boulder.eventlab"
+  },
+  {
+    "subject": "PlayerHealEvent",
+    "check": "observe",
+    "ok": true,
+    "note": "event=True vanillaApplied=True"
+  },
+  {
+    "subject": "PlayerHealEvent",
+    "check": "cancel",
+    "ok": true,
+    "note": "event=True appliedDespiteCancel=False"
+  },
+  {
+    "subject": "PlayerHealEvent",
+    "check": "mutate:Amount",
+    "ok": true,
+    "note": "event=True relayed amount 3"
+  },
+  {
+    "subject": "PlayerHurtEvent",
+    "check": "observe",
+    "ok": true,
+    "note": "event=True vanillaApplied=True"
+  },
+  {
+    "subject": "PlayerHurtEvent",
+    "check": "cancel",
+    "ok": true,
+    "note": "event=True appliedDespiteCancel=False"
+  },
+  {
+    "subject": "PlayerHurtEvent",
+    "check": "mutate:Damage",
+    "ok": true,
+    "note": "event=True serverLife=399"
+  },
+  {
+    "subject": "PlayerHurtEvent",
+    "check": "mutate:Damage(PvP, victim receives it)",
+    "ok": false,
+    "note": "event=False victim client received damage 5 consumedBeforeBoulder=117x1"
+  },
+  {
+    "subject": "PlayerHurtEvent",
+    "check": "mutate:IsCritical",
+    "ok": false,
+    "note": "event=False victim client received crit flag consumedBeforeBoulder=117x1"
+  },
+  {
+    "subject": "PlayerBuffApplyEvent",
+    "check": "observe",
+    "ok": true,
+    "note": "event=True vanillaApplied=True"
+  },
+  {
+    "subject": "PlayerBuffApplyEvent",
+    "check": "cancel",
+    "ok": true,
+    "note": "event=True appliedDespiteCancel=False"
+  },
+  {
+    "subject": "PlayerBuffApplyEvent",
+    "check": "mutate:DurationTicks",
+    "ok": true,
+    "note": "event=True victim received 77 ticks"
+  },
+  {
+    "subject": "PlayerBuffRemoveEvent",
+    "check": "observe",
+    "ok": false,
+    "note": "event=False vanillaApplied=True consumedBeforeBoulder=50x2"
+  },
+  {
+    "subject": "PlayerBuffRemoveEvent",
+    "check": "cancel",
+    "ok": false,
+    "note": "event=False appliedDespiteCancel=True consumedBeforeBoulder=50x2"
+  },
+  {
+    "subject": "PlayerPvpToggleEvent",
+    "check": "observe",
+    "ok": true,
+    "note": "event=True vanillaApplied=True"
+  },
+  {
+    "subject": "PlayerPvpToggleEvent",
+    "check": "cancel",
+    "ok": true,
+    "note": "event=True appliedDespiteCancel=False"
+  },
+  {
+    "subject": "PlayerPvpToggleEvent",
+    "check": "mutate:Enabled",
+    "ok": true,
+    "note": "event=True hostile=False"
+  },
+  {
+    "subject": "PlayerTeamChangeEvent",
+    "check": "observe",
+    "ok": true,
+    "note": "event=True vanillaApplied=True"
+  },
+  {
+    "subject": "PlayerTeamChangeEvent",
+    "check": "cancel",
+    "ok": true,
+    "note": "event=True appliedDespiteCancel=False"
+  },
+  {
+    "subject": "PlayerTeamChangeEvent",
+    "check": "mutate:NewTeam",
+    "ok": true,
+    "note": "event=True team=4"
+  },
+  {
+    "subject": "PlayerTeleportEvent",
+    "check": "observe",
+    "ok": false,
+    "note": "event=False vanillaApplied=False consumedBeforeBoulder=65x1"
+  },
+  {
+    "subject": "PlayerTeleportEvent",
+    "check": "cancel",
+    "ok": false,
+    "note": "event=False appliedDespiteCancel=False consumedBeforeBoulder=65x1"
+  },
+  {
+    "subject": "PlayerTeleportEvent",
+    "check": "mutate:TargetX",
+    "ok": false,
+    "note": "event=False x=33598 wanted=33438 consumedBeforeBoulder=65x1"
+  },
+  {
+    "subject": "PlayerMoveEvent",
+    "check": "observe",
+    "ok": true,
+    "note": "event=True vanillaApplied=True"
+  },
+  {
+    "subject": "PlayerMoveEvent",
+    "check": "cancel",
+    "ok": true,
+    "note": "event=True appliedDespiteCancel=False"
+  },
+  {
+    "subject": "PlayerItemUseEvent",
+    "check": "observe",
+    "ok": true,
+    "note": "event=True vanillaApplied=True"
+  },
+  {
+    "subject": "PlayerItemUseEvent",
+    "check": "cancel",
+    "ok": true,
+    "note": "event=True appliedDespiteCancel=False"
+  },
+  {
+    "subject": "ItemUseEvent",
+    "check": "observe",
+    "ok": true,
+    "note": "event=True vanillaApplied=True"
+  },
+  {
+    "subject": "ItemUseEvent",
+    "check": "cancel",
+    "ok": true,
+    "note": "event=True appliedDespiteCancel=False"
+  },
+  {
+    "subject": "PlayerSpawnEvent",
+    "check": "observe",
+    "ok": false,
+    "note": "event=False vanillaApplied=False consumedBeforeBoulder=12x1"
+  },
+  {
+    "subject": "PlayerSpawnEvent",
+    "check": "cancel",
+    "ok": false,
+    "note": "event=False appliedDespiteCancel=False consumedBeforeBoulder=12x1"
+  },
+  {
+    "subject": "PlayerSpawnEvent",
+    "check": "mutate:SpawnX",
+    "ok": false,
+    "note": "event=False serverSpawnX=-1 consumedBeforeBoulder=12x1"
+  },
+  {
+    "subject": "PlayerRespawnEvent",
+    "check": "observe",
+    "ok": false,
+    "note": " consumedBeforeBoulder=12x1"
+  },
+  {
+    "subject": "PlayerRespawnEvent",
+    "check": "mutate:SpawnX",
+    "ok": false,
+    "note": "event=False serverSpawnX=-1 consumedBeforeBoulder=12x1"
+  },
+  {
+    "subject": "PlayerDeathEvent",
+    "check": "observe",
+    "ok": false,
+    "note": "event=False vanillaApplied=True consumedBeforeBoulder=118x1"
+  },
+  {
+    "subject": "PlayerDeathEvent",
+    "check": "cancel",
+    "ok": false,
+    "note": "event=False appliedDespiteCancel=True consumedBeforeBoulder=118x1"
+  },
+  {
+    "subject": "PlayerDeathEvent",
+    "check": "mutate:Damage",
+    "ok": false,
+    "note": "event=False observer received damage 123 consumedBeforeBoulder=118x1"
+  },
+  {
+    "subject": "PlayerInventoryUpdateEvent",
+    "check": "observe",
+    "ok": true,
+    "note": "event=True vanillaApplied=True"
+  },
+  {
+    "subject": "PlayerInventoryUpdateEvent",
+    "check": "cancel",
+    "ok": true,
+    "note": "event=True appliedDespiteCancel=False"
+  },
+  {
+    "subject": "PlayerInventoryUpdateEvent",
+    "check": "mutate:Stack",
+    "ok": true,
+    "note": "event=True stack=2"
+  },
+  {
+    "subject": "PlayerInventoryUpdateEvent",
+    "check": "mutate:ItemType",
+    "ok": true,
+    "note": "event=True type=3"
+  },
+  {
+    "subject": "PlayerInventoryChangeEvent",
+    "check": "observe",
+    "ok": true,
+    "note": ""
+  },
+  {
+    "subject": "PlayerEquipmentChangeEvent",
+    "check": "observe",
+    "ok": true,
+    "note": "event=True vanillaApplied=True"
+  },
+  {
+    "subject": "PlayerEquipmentChangeEvent",
+    "check": "cancel",
+    "ok": true,
+    "note": "event=True appliedDespiteCancel=False"
+  },
+  {
+    "subject": "ItemConsumeEvent",
+    "check": "observe",
+    "ok": true,
+    "note": "event=True vanillaApplied=True"
+  },
+  {
+    "subject": "ItemConsumeEvent",
+    "check": "cancel",
+    "ok": true,
+    "note": "event=True appliedDespiteCancel=False"
+  },
+  {
+    "subject": "ItemPrefixChangeEvent",
+    "check": "observe",
+    "ok": true,
+    "note": "event=True vanillaApplied=True"
+  },
+  {
+    "subject": "ItemPrefixChangeEvent",
+    "check": "cancel",
+    "ok": true,
+    "note": "event=True appliedDespiteCancel=False"
+  },
+  {
+    "subject": "ItemPrefixChangeEvent",
+    "check": "mutate:NewPrefix",
+    "ok": true,
+    "note": "event=True prefix=2"
+  },
+  {
+    "subject": "PlayerItemDropEvent",
+    "check": "observe",
+    "ok": true,
+    "note": "event=True vanillaApplied=True"
+  },
+  {
+    "subject": "PlayerItemDropEvent",
+    "check": "cancel",
+    "ok": true,
+    "note": "event=True appliedDespiteCancel=False"
+  },
+  {
+    "subject": "PlayerItemDropEvent",
+    "check": "mutate:Stack",
+    "ok": true,
+    "note": "event=True world stack 2"
+  },
+  {
+    "subject": "ItemDropEvent",
+    "check": "observe",
+    "ok": true,
+    "note": "event=True vanillaApplied=True"
+  },
+  {
+    "subject": "ItemDropEvent",
+    "check": "cancel",
+    "ok": true,
+    "note": "event=True appliedDespiteCancel=False"
+  },
+  {
+    "subject": "PlayerItemDropEvent",
+    "check": "cancel returns the stack",
+    "ok": true,
+    "note": "distance=18"
+  },
+  {
+    "subject": "ItemPickupEvent",
+    "check": "observe",
+    "ok": true,
+    "note": ""
+  },
+  {
+    "subject": "PlayerItemPickupEvent",
+    "check": "observe",
+    "ok": true,
+    "note": "event=True"
+  },
+  {
+    "subject": "PlayerChatEvent",
+    "check": "observe",
+    "ok": false,
+    "note": "event=False vanillaApplied=True consumedBeforeBoulder=82x1"
+  },
+  {
+    "subject": "PlayerChatEvent",
+    "check": "cancel",
+    "ok": false,
+    "note": "event=False appliedDespiteCancel=True consumedBeforeBoulder=82x1"
+  },
+  {
+    "subject": "PlayerChatEvent",
+    "check": "mutate:Message",
+    "ok": false,
+    "note": "event=False observer got the rewritten text consumedBeforeBoulder=82x1"
+  },
+  {
+    "subject": "PlayerCommandEvent",
+    "check": "observe",
+    "ok": false,
+    "note": "event=False vanillaApplied=False consumedBeforeBoulder=82x1 [LabBeta was disconnected before this case; rejoined=True]"
+  },
+  {
+    "subject": "PlayerCommandEvent",
+    "check": "cancel",
+    "ok": false,
+    "note": "event=False appliedDespiteCancel=False consumedBeforeBoulder=82x1"
+  },
+  {
+    "subject": "PlayerCommandEvent",
+    "check": "mutate:RawCommand",
+    "ok": false,
+    "note": "event=False the rewritten command ran consumedBeforeBoulder=82x1"
+  },
+  {
+    "subject": "NpcInteractionEvent",
+    "check": "observe",
+    "ok": true,
+    "note": "event=True vanillaApplied=True"
+  },
+  {
+    "subject": "NpcInteractionEvent",
+    "check": "cancel",
+    "ok": true,
+    "note": "event=True appliedDespiteCancel=False"
+  },
+  {
+    "subject": "NpcInteractionEvent",
+    "check": "cancel:release",
+    "ok": false,
+    "note": "bunnies 0-\u003E0 consumedBeforeBoulder=71x1"
+  },
+  {
+    "subject": "TileEditEvent",
+    "check": "observe",
+    "ok": true,
+    "note": "event=True vanillaApplied=True [LabAlpha was disconnected before this case; rejoined=True]"
+  },
+  {
+    "subject": "TileEditEvent",
+    "check": "cancel",
+    "ok": true,
+    "note": "event=True appliedDespiteCancel=False"
+  },
+  {
+    "subject": "WorldTileUpdateEvent",
+    "check": "observe",
+    "ok": true,
+    "note": "event=True vanillaApplied=True"
+  },
+  {
+    "subject": "WorldTileUpdateEvent",
+    "check": "cancel",
+    "ok": true,
+    "note": "event=True appliedDespiteCancel=False"
+  },
+  {
+    "subject": "WorldTileUpdateEvent",
+    "check": "mutate:TileData",
+    "ok": true,
+    "note": "event=True type=1"
+  },
+  {
+    "subject": "WorldTilePlaceEvent",
+    "check": "observe",
+    "ok": true,
+    "note": "event=True vanillaApplied=True"
+  },
+  {
+    "subject": "WorldTilePlaceEvent",
+    "check": "cancel",
+    "ok": true,
+    "note": "event=True appliedDespiteCancel=False"
+  },
+  {
+    "subject": "WorldTilePlaceEvent",
+    "check": "mutate:TileType",
+    "ok": true,
+    "note": "event=True type=1"
+  },
+  {
+    "subject": "WorldTilePlaceEvent (packet 79)",
+    "check": "observe",
+    "ok": true,
+    "note": "event=True vanillaApplied=True"
+  },
+  {
+    "subject": "WorldTilePlaceEvent (packet 79)",
+    "check": "cancel",
+    "ok": true,
+    "note": "event=True appliedDespiteCancel=False"
+  },
+  {
+    "subject": "WorldTileBreakEvent",
+    "check": "observe",
+    "ok": true,
+    "note": "event=True vanillaApplied=True"
+  },
+  {
+    "subject": "WorldTileBreakEvent",
+    "check": "cancel",
+    "ok": true,
+    "note": "event=True appliedDespiteCancel=False"
+  },
+  {
+    "subject": "WorldWallUpdateEvent",
+    "check": "observe",
+    "ok": true,
+    "note": "event=True vanillaApplied=True"
+  },
+  {
+    "subject": "WorldWallUpdateEvent",
+    "check": "cancel",
+    "ok": true,
+    "note": "event=True appliedDespiteCancel=False"
+  },
+  {
+    "subject": "WorldWallUpdateEvent",
+    "check": "mutate:WallType",
+    "ok": true,
+    "note": "event=True wall=4"
+  },
+  {
+    "subject": "WorldLiquidUpdateEvent",
+    "check": "observe",
+    "ok": true,
+    "note": "event=True vanillaApplied=True"
+  },
+  {
+    "subject": "WorldLiquidUpdateEvent",
+    "check": "cancel",
+    "ok": true,
+    "note": "event=True appliedDespiteCancel=False"
+  },
+  {
+    "subject": "WorldLiquidUpdateEvent",
+    "check": "mutate:Amount",
+    "ok": true,
+    "note": "event=True liquid=64"
+  },
+  {
+    "subject": "WorldLiquidUpdateEvent",
+    "check": "mutate:LiquidType",
+    "ok": true,
+    "note": "event=True liquidType=2"
+  },
+  {
+    "subject": "PlayerInteractionEvent (door)",
+    "check": "observe",
+    "ok": true,
+    "note": "event=True vanillaApplied=True"
+  },
+  {
+    "subject": "PlayerInteractionEvent (door)",
+    "check": "cancel",
+    "ok": true,
+    "note": "event=True appliedDespiteCancel=False"
+  },
+  {
+    "subject": "PlayerInteractionEvent (switch)",
+    "check": "observe",
+    "ok": true,
+    "note": "event=True vanillaApplied=True"
+  },
+  {
+    "subject": "PlayerInteractionEvent (switch)",
+    "check": "cancel",
+    "ok": true,
+    "note": "event=True appliedDespiteCancel=False"
+  },
+  {
+    "subject": "PlayerInteractionEvent (sign-read)",
+    "check": "observe",
+    "ok": true,
+    "note": "event=True vanillaApplied=True"
+  },
+  {
+    "subject": "PlayerInteractionEvent (sign-read)",
+    "check": "cancel",
+    "ok": true,
+    "note": "event=True appliedDespiteCancel=False"
+  },
+  {
+    "subject": "PlayerInteractionEvent (sign-edit)",
+    "check": "observe",
+    "ok": true,
+    "note": "event=True vanillaApplied=True"
+  },
+  {
+    "subject": "PlayerInteractionEvent (sign-edit)",
+    "check": "cancel",
+    "ok": true,
+    "note": "event=True appliedDespiteCancel=False"
+  },
+  {
+    "subject": "WorldChestOpenEvent",
+    "check": "observe",
+    "ok": true,
+    "note": "event=True vanillaApplied=True"
+  },
+  {
+    "subject": "WorldChestOpenEvent",
+    "check": "cancel",
+    "ok": true,
+    "note": "event=True appliedDespiteCancel=False"
+  },
+  {
+    "subject": "WorldChestCloseEvent",
+    "check": "observe",
+    "ok": true,
+    "note": "previous=180 expected=180"
+  },
+  {
+    "subject": "NpcSpawnAttemptEvent",
+    "check": "observe",
+    "ok": true,
+    "note": "fired=1 index=6"
+  },
+  {
+    "subject": "NpcSpawnAttemptEvent",
+    "check": "cancel",
+    "ok": true,
+    "note": "fired=1 returned=200"
+  },
+  {
+    "subject": "NpcSpawnAttemptEvent",
+    "check": "mutate:NpcType",
+    "ok": true,
+    "note": "fired=1 type=21"
+  },
+  {
+    "subject": "NpcSpawnEvent",
+    "check": "observe",
+    "ok": true,
+    "note": "fired=1 "
+  },
+  {
+    "subject": "NpcSpawnEvent",
+    "check": "cancel",
+    "ok": true,
+    "note": "fired=1 zombies 1-\u003E1 index=2"
+  },
+  {
+    "subject": "NpcAiUpdateEvent",
+    "check": "observe",
+    "ok": true,
+    "note": "fired=1 vanilla AI changed the NPC"
+  },
+  {
+    "subject": "NpcAiUpdateEvent",
+    "check": "cancel",
+    "ok": true,
+    "note": "fired=1 AI state unchanged"
+  },
+  {
+    "subject": "NpcTargetChangeEvent",
+    "check": "observe",
+    "ok": true,
+    "note": "fired=1 target=0"
+  },
+  {
+    "subject": "NpcTargetChangeEvent",
+    "check": "cancel",
+    "ok": true,
+    "note": "fired=1 target=255"
+  },
+  {
+    "subject": "NpcTargetChangeEvent",
+    "check": "mutate:NewTargetIndex",
+    "ok": true,
+    "note": "fired=1 target=1 wanted=1"
+  },
+  {
+    "subject": "NpcHurtEvent",
+    "check": "observe",
+    "ok": true,
+    "note": "fired=1 dealt=100"
+  },
+  {
+    "subject": "NpcHurtEvent",
+    "check": "cancel",
+    "ok": true,
+    "note": "fired=1 dealt=0"
+  },
+  {
+    "subject": "NpcHurtEvent",
+    "check": "mutate:Damage",
+    "ok": true,
+    "note": "fired=1 dealt=7"
+  },
+  {
+    "subject": "NpcHurtEvent",
+    "check": "mutate:IsCritical",
+    "ok": true,
+    "note": "fired=1 dealt=200"
+  },
+  {
+    "subject": "NpcHurtEvent",
+    "check": "mutate:KnockBack",
+    "ok": true,
+    "note": "fired=1 vx=0"
+  },
+  {
+    "subject": "NpcHealEvent",
+    "check": "observe",
+    "ok": true,
+    "note": "fired=1 notification of HealEffect"
+  },
+  {
+    "subject": "NpcDespawnEvent",
+    "check": "observe",
+    "ok": true,
+    "note": "despawned=True"
+  },
+  {
+    "subject": "NpcDeathEvent",
+    "check": "observe",
+    "ok": true,
+    "note": "fired=3 "
+  },
+  {
+    "subject": "NpcKilledEvent",
+    "check": "observe",
+    "ok": true,
+    "note": "fired=3 "
+  },
+  {
+    "subject": "NpcLootEvent",
+    "check": "observe",
+    "ok": true,
+    "note": "fired=3 gel dropped"
+  },
+  {
+    "subject": "NpcLootEvent",
+    "check": "cancel",
+    "ok": true,
+    "note": "fired=3 no gel in the world"
+  },
+  {
+    "subject": "NpcLootEvent",
+    "check": "mutate:ItemType",
+    "ok": true,
+    "note": "fired=3 gel replaced by iron bar"
+  },
+  {
+    "subject": "NpcDropEvent",
+    "check": "observe",
+    "ok": true,
+    "note": "fired=3 gel dropped"
+  },
+  {
+    "subject": "NpcDropEvent",
+    "check": "cancel",
+    "ok": true,
+    "note": "fired=3 no gel in the world"
+  },
+  {
+    "subject": "NpcDropEvent",
+    "check": "mutate:ItemType",
+    "ok": true,
+    "note": "fired=3 iron bar in the world"
+  },
+  {
+    "subject": "ProjectileSpawnEvent",
+    "check": "observe",
+    "ok": true,
+    "note": "fired=1 "
+  },
+  {
+    "subject": "ProjectileSpawnEvent",
+    "check": "cancel",
+    "ok": true,
+    "note": "fired=1 returned=1000"
+  },
+  {
+    "subject": "ProjectileSpawnEvent",
+    "check": "mutate:Damage",
+    "ok": true,
+    "note": "fired=1 damage=77"
+  },
+  {
+    "subject": "ProjectileSpawnEvent",
+    "check": "mutate:VelocityX",
+    "ok": true,
+    "note": "fired=1 vx=6"
+  },
+  {
+    "subject": "ProjectileSpawnEvent",
+    "check": "mutate:VelocityY",
+    "ok": true,
+    "note": "fired=1 vy=-3"
+  },
+  {
+    "subject": "ProjectileSpawnEvent",
+    "check": "mutate:KnockBack",
+    "ok": true,
+    "note": "fired=1 kb=9"
+  },
+  {
+    "subject": "ProjectileSpawnEvent",
+    "check": "mutate:ProjectileType",
+    "ok": true,
+    "note": "fired=1 type=2"
+  },
+  {
+    "subject": "ProjectileSpawnEvent (packet 27)",
+    "check": "observe",
+    "ok": true,
+    "note": "event=True vanillaApplied=True"
+  },
+  {
+    "subject": "ProjectileSpawnEvent (packet 27)",
+    "check": "cancel",
+    "ok": true,
+    "note": "event=True appliedDespiteCancel=False"
+  },
+  {
+    "subject": "ProjectileSpawnEvent (packet 27)",
+    "check": "mutate:Damage",
+    "ok": true,
+    "note": "event=True server projectile damage 3"
+  },
+  {
+    "subject": "ProjectileUpdateEvent",
+    "check": "observe",
+    "ok": true,
+    "note": "fired=1 arrow AI advanced its counter"
+  },
+  {
+    "subject": "ProjectileUpdateEvent",
+    "check": "cancel",
+    "ok": true,
+    "note": "fired=1 counter unchanged"
+  },
+  {
+    "subject": "ProjectileKillEvent",
+    "check": "observe",
+    "ok": true,
+    "note": "fired=1 "
+  },
+  {
+    "subject": "ProjectileKillEvent",
+    "check": "cancel",
+    "ok": true,
+    "note": "fired=1 still active"
+  },
+  {
+    "subject": "ProjectileCollisionEvent",
+    "check": "observe",
+    "ok": true,
+    "note": "fired=1 velocity {X:0 Y:10} -\u003E {X:0 Y:9}"
+  },
+  {
+    "subject": "ProjectileCollisionEvent",
+    "check": "cancel",
+    "ok": true,
+    "note": "fired=1 velocity {X:0 Y:10} -\u003E {X:0 Y:10}"
+  },
+  {
+    "subject": "ProjectileDamageEvent",
+    "check": "observe",
+    "ok": true,
+    "note": "fired=1 dealt=109"
+  },
+  {
+    "subject": "ProjectileDamageEvent",
+    "check": "cancel",
+    "ok": true,
+    "note": "fired=2 dealt=0"
+  },
+  {
+    "subject": "ProjectileDamageEvent",
+    "check": "mutate:Damage",
+    "ok": true,
+    "note": "fired=2 dealt=1"
+  },
+  {
+    "subject": "ItemCreateEvent",
+    "check": "observe",
+    "ok": true,
+    "note": "fired=1 "
+  },
+  {
+    "subject": "ItemCreateEvent",
+    "check": "cancel",
+    "ok": true,
+    "note": "fired=1 returned=400"
+  },
+  {
+    "subject": "ItemCreateEvent",
+    "check": "mutate:ItemType",
+    "ok": true,
+    "note": "fired=1 "
+  },
+  {
+    "subject": "ItemCreateEvent",
+    "check": "mutate:Stack",
+    "ok": true,
+    "note": "fired=1 stack=9"
+  },
+  {
+    "subject": "ItemCreateEvent",
+    "check": "mutate:Prefix",
+    "ok": true,
+    "note": "fired=1 prefix=1"
+  },
+  {
+    "subject": "ItemTransformEvent",
+    "check": "observe",
+    "ok": true,
+    "note": "fired=1 3 -\u003E 2"
+  },
+  {
+    "subject": "ItemTransformEvent",
+    "check": "cancel",
+    "ok": true,
+    "note": "fired=1 3 -\u003E 3"
+  },
+  {
+    "subject": "ItemTransformEvent",
+    "check": "mutate:NewItemType",
+    "ok": true,
+    "note": "fired=1 3 -\u003E 22"
+  },
+  {
+    "subject": "PlayerSpawnEvent",
+    "check": "mutate:SpawnY",
+    "ok": false,
+    "note": "event=False serverSpawnY=-1 consumedBeforeBoulder=12x1"
+  },
+  {
+    "subject": "PlayerRespawnEvent",
+    "check": "mutate:SpawnY",
+    "ok": false,
+    "note": "event=False serverSpawnY=-1 consumedBeforeBoulder=12x1"
+  },
+  {
+    "subject": "PlayerTeleportEvent",
+    "check": "mutate:TargetY",
+    "ok": false,
+    "note": "event=False relayedY=4870 wanted=3920 consumedBeforeBoulder=65x1"
+  },
+  {
+    "subject": "PlayerInventoryUpdateEvent",
+    "check": "mutate:Prefix",
+    "ok": true,
+    "note": "event=True prefix=2"
+  },
+  {
+    "subject": "PlayerBuffApplyEvent",
+    "check": "mutate:BuffType",
+    "ok": true,
+    "note": "event=True victim received buff 24"
+  },
+  {
+    "subject": "PlayerItemDropEvent",
+    "check": "mutate:ItemType",
+    "ok": true,
+    "note": "event=True world item replaced"
+  },
+  {
+    "subject": "PlayerItemDropEvent",
+    "check": "mutate:Prefix",
+    "ok": true,
+    "note": "event=True world item prefix"
+  },
+  {
+    "subject": "ItemDropEvent",
+    "check": "mutate:ItemType",
+    "ok": true,
+    "note": "event=True world item replaced"
+  },
+  {
+    "subject": "ItemDropEvent",
+    "check": "mutate:Stack",
+    "ok": true,
+    "note": "event=True world stack 4"
+  },
+  {
+    "subject": "ItemDropEvent",
+    "check": "mutate:Prefix",
+    "ok": true,
+    "note": "event=True world item prefix"
+  },
+  {
+    "subject": "WorldTilePlaceEvent",
+    "check": "mutate:Style",
+    "ok": false,
+    "note": "event=False frameY=0 (torch style 1 is 22) consumedBeforeBoulder=17x1"
+  },
+  {
+    "subject": "WorldTimeUpdateEvent",
+    "check": "mutate:IsDayTime",
+    "ok": true,
+    "note": "day=True"
+  },
+  {
+    "subject": "WorldWeatherUpdateEvent",
+    "check": "mutate:IsRaining",
+    "ok": true,
+    "note": "raining=False"
+  },
+  {
+    "subject": "WorldInvasionEvent",
+    "check": "mutate:InvasionType",
+    "ok": true,
+    "note": "fired=1 type=3"
+  },
+  {
+    "subject": "NpcSpawnAttemptEvent",
+    "check": "mutate:X",
+    "ok": true,
+    "note": "fired=1 x=34080"
+  },
+  {
+    "subject": "NpcSpawnAttemptEvent",
+    "check": "mutate:Y",
+    "ok": true,
+    "note": "fired=1 y=4032"
+  },
+  {
+    "subject": "NpcLootEvent",
+    "check": "mutate:Stack",
+    "ok": true,
+    "note": "fired=1 gel stack 30"
+  },
+  {
+    "subject": "NpcLootEvent",
+    "check": "mutate:Prefix",
+    "ok": true,
+    "note": "fired=1 prefixed drop"
+  },
+  {
+    "subject": "NpcDropEvent",
+    "check": "mutate:Stack",
+    "ok": true,
+    "note": "fired=1 gel stack 31"
+  },
+  {
+    "subject": "WorldTimeUpdateEvent",
+    "check": "observe",
+    "ok": true,
+    "note": "night=True"
+  },
+  {
+    "subject": "WorldTimeUpdateEvent",
+    "check": "cancel",
+    "ok": true,
+    "note": "stillDay=True"
+  },
+  {
+    "subject": "WorldTimeUpdateEvent",
+    "check": "mutate:Time",
+    "ok": true,
+    "note": "time=5009"
+  },
+  {
+    "subject": "WorldWeatherUpdateEvent",
+    "check": "observe",
+    "ok": true,
+    "note": ""
+  },
+  {
+    "subject": "WorldWeatherUpdateEvent",
+    "check": "cancel",
+    "ok": true,
+    "note": "raining=False"
+  },
+  {
+    "subject": "WorldWeatherUpdateEvent",
+    "check": "mutate:WindSpeedTarget",
+    "ok": true,
+    "note": "wind=0,5"
+  },
+  {
+    "subject": "WorldEventStartEvent",
+    "check": "observe (polled)",
+    "ok": true,
+    "note": ""
+  },
+  {
+    "subject": "WorldEventEndEvent",
+    "check": "observe",
+    "ok": true,
+    "note": ""
+  },
+  {
+    "subject": "WorldEventStartEvent",
+    "check": "cancel (polled)",
+    "ok": true,
+    "note": "bloodMoon=False"
+  },
+  {
+    "subject": "WorldEventStartEvent",
+    "check": "cancel (meteor)",
+    "ok": true,
+    "note": "event=True meteorDropped=False"
+  },
+  {
+    "subject": "WorldEventStartEvent (boss summon)",
+    "check": "observe",
+    "ok": false,
+    "note": "event=False vanillaApplied=False consumedBeforeBoulder=61x1"
+  },
+  {
+    "subject": "WorldEventStartEvent (boss summon)",
+    "check": "cancel",
+    "ok": false,
+    "note": "event=False appliedDespiteCancel=False consumedBeforeBoulder=61x1"
+  },
+  {
+    "subject": "WorldInvasionEvent",
+    "check": "observe",
+    "ok": true,
+    "note": "type=1"
+  },
+  {
+    "subject": "WorldInvasionEvent",
+    "check": "cancel",
+    "ok": true,
+    "note": "type=0"
+  },
+  {
+    "subject": "WorldInvasionEvent",
+    "check": "mutate:InvasionSize",
+    "ok": true,
+    "note": "size=7"
+  },
+  {
+    "subject": "WorldSavedEvent",
+    "check": "observe",
+    "ok": true,
+    "note": ""
+  },
+  {
+    "subject": "WorldSavingEvent",
+    "check": "observe",
+    "ok": true,
+    "note": ""
+  },
+  {
+    "subject": "WorldSavingEvent",
+    "check": "cancel",
+    "ok": true,
+    "note": "world file untouched"
+  },
+  {
+    "subject": "WorldEventStartEvent",
+    "check": "cancel (hardmode)",
+    "ok": true,
+    "note": "hardMode=False"
+  },
+  {
+    "subject": "PacketRateLimitedEvent",
+    "check": "observe",
+    "ok": true,
+    "note": "limit=600 count=601 action=drop"
+  },
+  {
+    "subject": "PlayerDisconnectingEvent",
+    "check": "observe",
+    "ok": true,
+    "note": ""
+  },
+  {
+    "subject": "PlayerDisconnectedEvent",
+    "check": "observe",
+    "ok": true,
+    "note": ""
+  },
+  {
+    "subject": "PlayerLeftEvent",
+    "check": "observe",
+    "ok": true,
+    "note": ""
+  },
+  {
+    "subject": "ConnectionClosedEvent",
+    "check": "observe",
+    "ok": true,
+    "note": ""
+  },
+  {
+    "subject": "ServerStoppingEvent",
+    "check": "observe",
+    "ok": true,
+    "note": ""
+  },
+  {
+    "subject": "ServerStoppedEvent",
+    "check": "observe",
+    "ok": true,
+    "note": ""
+  }
+]

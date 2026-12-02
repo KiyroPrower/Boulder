@@ -1,6 +1,5 @@
 using Boulder.Protocol;
 using Boulder.Sdk;
-using Microsoft.Extensions.Logging;
 using Microsoft.Xna.Framework;
 using Terraria;
 using Terraria.DataStructures;
@@ -12,13 +11,8 @@ namespace Boulder.Engine.Otapi.Events;
 internal sealed class OtapiPacketView : IPacketEngineView
 {
     private readonly Func<int, IBoulderPlayer?> _getPlayer;
-    private readonly ILogger _logger;
 
-    public OtapiPacketView(Func<int, IBoulderPlayer?> getPlayer, ILogger logger)
-    {
-        _getPlayer = getPlayer;
-        _logger = logger;
-    }
+    public OtapiPacketView(Func<int, IBoulderPlayer?> getPlayer) => _getPlayer = getPlayer;
 
     private static Player? Native(int index) => (uint)index < (uint)Main.player.Length ? Main.player[index] : null;
 
@@ -126,6 +120,4 @@ internal sealed class OtapiPacketView : IPacketEngineView
             Item.NewItem(new EntitySource_WorldEvent(), center, itemType, stack, prefix);
         }
     }
-
-    public void Warn(string message) => _logger.LogWarning("{Message}", message);
 }

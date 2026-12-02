@@ -1,18 +1,11 @@
 namespace Boulder.Sdk.Events;
 
-/// <summary>Fired when a TCP/network connection attempt is received for a remote client slot before greeting.</summary>
+/// <summary>Fired when a socket connection is accepted, before a client slot is assigned. Cancelling closes it.</summary>
 public sealed class ConnectionAttemptEvent : CancellableBoulderEvent
 {
-    public ConnectionAttemptEvent(int clientIndex, string ipAddress, string? protocolVersion = null)
-    {
-        ClientIndex = clientIndex;
-        IpAddress = ipAddress;
-        ProtocolVersion = protocolVersion ?? string.Empty;
-    }
+    public ConnectionAttemptEvent(string ipAddress) => IpAddress = ipAddress;
 
-    public int ClientIndex { get; }
     public string IpAddress { get; }
-    public string ProtocolVersion { get; }
 }
 
 /// <summary>Fired when a player begins the Terraria connection handshake (Packet 1 / ConnectRequest).</summary>
@@ -37,7 +30,10 @@ public sealed class PlayerConnectedEvent : BoulderEvent
     public IBoulderPlayer Player { get; }
 }
 
-/// <summary>Fired once a player completes initial world/inventory sync (Packet 129 / FinishedConnectingToServer).</summary>
+/// <summary>
+/// Notification: the server finished the join sequence for a player (it sent packet 129). Raised right after
+/// <see cref="PlayerConnectedEvent"/>.
+/// </summary>
 public sealed class PlayerInitializedEvent : BoulderEvent
 {
     public PlayerInitializedEvent(IBoulderPlayer player) => Player = player;
@@ -112,26 +108,26 @@ public sealed class PlayerDisconnectedEvent : BoulderEvent
     public string Reason { get; }
 }
 
-/// <summary>Fired when a player dies (Player.KillMe / Packet 118 PlayerDeathV2).</summary>
+/// <summary>
+/// Fired when a client reports its own death (packet 118). Cancelling keeps the server and other players from
+/// applying it; the reporting vanilla client stays dead locally. The death reason text is not decoded.
+/// </summary>
 public sealed class PlayerDeathEvent : CancellableBoulderEvent
 {
     private double _damage;
-    private string _deathReason;
 
-    public PlayerDeathEvent(IBoulderPlayer player, double damage, int hitDirection, bool pvp, string deathReason)
+    public PlayerDeathEvent(IBoulderPlayer player, double damage, int hitDirection, bool pvp)
     {
         Player = player;
         _damage = damage;
         HitDirection = hitDirection;
         IsPvp = pvp;
-        _deathReason = deathReason;
     }
 
     public IBoulderPlayer Player { get; }
     public double Damage { get => _damage; set => SetMutated(ref _damage, value, nameof(Damage)); }
     public int HitDirection { get; }
     public bool IsPvp { get; }
-    public string DeathReason { get => _deathReason; set => SetMutated(ref _deathReason, value, nameof(DeathReason)); }
 }
 
 /// <summary>Fired when a player takes damage (Player.Hurt / Packet 117 PlayerHurtV2). Damage and crit are modifiable.</summary>
@@ -321,8 +317,11 @@ public sealed class PlayerItemDropEvent : CancellableBoulderEvent
     public float Y { get; }
 }
 
-/// <summary>Fired when a player claims/picks up a dropped world item (Packet 22 ItemOwner).</summary>
-public sealed class PlayerItemPickupEvent : CancellableBoulderEvent
+/// <summary>
+/// Notification: a client reported that it took a world item reserved for it. It cannot be cancelled, because
+/// the vanilla client already holds the item and keeping the world copy would duplicate it.
+/// </summary>
+public sealed class PlayerItemPickupEvent : BoulderEvent
 {
     public PlayerItemPickupEvent(IBoulderPlayer player, int worldItemIndex, int itemType, int stack)
     {

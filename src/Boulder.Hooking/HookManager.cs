@@ -248,7 +248,7 @@ public sealed class HookManager : IHookManager
         string hookId = NextHookId(ownerId, kind);
         string sig = FormatSignature(target);
         bool highRisk = IsHighRiskTarget(sig);
-        DetourConfig config = CreateDetourConfig(hookId, options);
+        DetourConfig config = CreateDetourConfig(ownerId, options);
 
         ManagedHookEntry? entryRef = null;
         var state = new PrefixPostfixDispatchState(
@@ -307,7 +307,7 @@ public sealed class HookManager : IHookManager
         string hookId = NextHookId(ownerId, HookKind.OnDetour);
         string sig = FormatSignature(target);
         bool highRisk = IsHighRiskTarget(sig);
-        DetourConfig config = CreateDetourConfig(hookId, options);
+        DetourConfig config = CreateDetourConfig(ownerId, options);
 
         try
         {
@@ -350,7 +350,7 @@ public sealed class HookManager : IHookManager
         string hookId = NextHookId(ownerId, HookKind.ILHook);
         string sig = FormatSignature(target);
         bool highRisk = true; // All IL patches are explicitly audited as high-risk advanced operations.
-        DetourConfig config = CreateDetourConfig(hookId, options);
+        DetourConfig config = CreateDetourConfig(ownerId, options);
 
         try
         {
@@ -632,8 +632,9 @@ public sealed class HookManager : IHookManager
     private string NextHookId(string ownerId, HookKind kind) =>
         $"{ownerId}:{kind.ToString().ToLowerInvariant()}:{Interlocked.Increment(ref _sequence)}";
 
-    private static DetourConfig CreateDetourConfig(string hookId, HookOptions options) =>
-        new(hookId, priority: options.Priority, before: options.Before, after: options.After);
+    // The MonoMod config id is the owner, because Before/After match ids and plugins can only know owner ids.
+    private static DetourConfig CreateDetourConfig(string ownerId, HookOptions options) =>
+        new(ownerId, priority: options.Priority, before: options.Before, after: options.After);
 
     private static bool IsHighRiskTarget(string signature)
     {

@@ -1,0 +1,11 @@
+{
+  "id": "boulder.hooklab",
+  "name": "Boulder Hook Lab",
+  "version": "1.0.0",
+  "author": "Boulder Team",
+  "description": "Hooks real Terraria methods for the hooks validation suite.",
+  "entryAssembly": "Boulder.HookLab.dll",
+  "apiVersion": "2.0",
+  "loadOrder": 100,
+  "dependencies": []
+}

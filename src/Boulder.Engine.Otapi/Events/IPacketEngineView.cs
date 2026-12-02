@@ -33,5 +33,4 @@ internal interface IPacketEngineView
     void ResyncTeam(int clientId);
     void DestroyClientProjectile(int clientId, int key, float x, float y);
     void ReturnDroppedItem(int clientId, int itemType, int stack, int prefix);
-    void Warn(string message);
 }

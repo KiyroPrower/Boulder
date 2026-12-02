@@ -2,6 +2,7 @@ using System.Diagnostics;
 using System.Linq.Expressions;
 using System.Reflection;
 using System.Reflection.Emit;
+using System.Runtime.ExceptionServices;
 using Microsoft.Extensions.Logging;
 
 namespace Boulder.Hooking;
@@ -60,6 +61,7 @@ public sealed class PrefixPostfixDispatchState
         long start = Stopwatch.GetTimestamp();
         Exception? hookFailure = null;
         var ctx = new HookInvocationContext(_ownerId, _target, instance, args);
+        object?[] originalArgs = (object?[])args.Clone();
 
         if (_prefix is not null)
         {
@@ -78,10 +80,16 @@ public sealed class PrefixPostfixDispatchState
         object? result;
         if (ctx.IsCancelled)
         {
-            result = ctx.ReturnValue;
+            result = Accept(ctx.ReturnValue, null, ref hookFailure);
         }
         else
         {
+            if (!ArgumentsFit(ctx.Arguments))
+            {
+                hookFailure = Reject("Prefix assigned an argument of the wrong type; the original arguments were used.");
+                Array.Copy(originalArgs, ctx.Arguments, originalArgs.Length);
+            }
+
             result = InvokeOrig(orig, instance, ctx.Arguments);
             ctx.ReturnValue = result;
         }
@@ -91,7 +99,7 @@ public sealed class PrefixPostfixDispatchState
             try
             {
                 _postfix(ctx);
-                result = ctx.ReturnValue;
+                result = Accept(ctx.ReturnValue, result, ref hookFailure);
             }
             catch (Exception ex)
             {
@@ -117,17 +125,62 @@ public sealed class PrefixPostfixDispatchState
         return result;
     }
 
-    private object? InvokeOrig(Delegate orig, object? instance, object?[] args)
+    /// <summary>A value the shim cannot cast would throw inside the game's own call, so it is refused here.</summary>
+    private object? Accept(object? proposed, object? fallback, ref Exception? failure)
     {
-        if (_target.IsStatic)
+        Type type = _target.ReturnType;
+        if (type == typeof(void) || proposed is null || type.IsInstanceOfType(proposed))
         {
-            return orig.DynamicInvoke(args);
+            return proposed;
         }
 
-        var fullArgs = new object?[args.Length + 1];
-        fullArgs[0] = instance;
-        Array.Copy(args, 0, fullArgs, 1, args.Length);
-        return orig.DynamicInvoke(fullArgs);
+        failure = Reject($"Hook returned '{proposed.GetType().Name}' where '{type.Name}' is required; the value was ignored.");
+        return fallback;
+    }
+
+    private bool ArgumentsFit(object?[] arguments)
+    {
+        ParameterInfo[] parameters = _target.GetParameters();
+        for (int i = 0; i < parameters.Length; i++)
+        {
+            Type type = parameters[i].ParameterType;
+            if (arguments[i] is null ? type.IsValueType && Nullable.GetUnderlyingType(type) is null : !type.IsInstanceOfType(arguments[i]))
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    private Exception Reject(string message)
+    {
+        var error = new InvalidCastException(message);
+        _logger.LogError(error, "Invalid value from a hook owned by '{OwnerId}' on {Method}.",
+            _ownerId, $"{_target.DeclaringType?.FullName}.{_target.Name}");
+        return error;
+    }
+
+    private object? InvokeOrig(Delegate orig, object? instance, object?[] args)
+    {
+        object?[] fullArgs = args;
+        if (!_target.IsStatic)
+        {
+            fullArgs = new object?[args.Length + 1];
+            fullArgs[0] = instance;
+            Array.Copy(args, 0, fullArgs, 1, args.Length);
+        }
+
+        try
+        {
+            return orig.DynamicInvoke(fullArgs);
+        }
+        catch (TargetInvocationException ex) when (ex.InnerException is not null)
+        {
+            // Callers must see the exception the unhooked method would have thrown.
+            ExceptionDispatchInfo.Throw(ex.InnerException);
+            throw;
+        }
     }
 }
 
@@ -156,6 +209,12 @@ internal static class DynamicHookShimFactory
         bool isInstance = !target.IsStatic;
         Type? declaringType = target.DeclaringType
             ?? throw new InvalidOperationException($"Method '{target.Name}' has no declaring type.");
+        if (isInstance && declaringType.IsValueType)
+        {
+            throw new NotSupportedException(
+                $"Method '{declaringType.FullName}.{target.Name}' is an instance method of a struct. " +
+                "Use IHookManager.AddOnHook with a delegate that takes the instance by ref.");
+        }
 
         // Orig delegate signature: (TInstance?, TArg0, TArg1, ...) -> TReturn
         var origParamTypes = new List<Type>(targetParams.Length + (isInstance ? 1 : 0));

@@ -1,0 +1,200 @@
+[
+  {
+    "subject": "lab",
+    "check": "two clients joined",
+    "ok": true,
+    "note": ""
+  },
+  {
+    "subject": "AdvancedCombat",
+    "check": "PvE hit from a client is multiplied by 1.25 on the server",
+    "ok": true,
+    "note": "dealt=125"
+  },
+  {
+    "subject": "AdvancedCombat",
+    "check": "PvE critical applies the extra 1.5 (then vanilla doubling)",
+    "ok": true,
+    "note": "dealt=376, expected 188*2"
+  },
+  {
+    "subject": "AdvancedCombat",
+    "check": "PvP damage delivered to the victim is halved",
+    "ok": true,
+    "note": "victim received 45 of 90"
+  },
+  {
+    "subject": "AdvancedCombat",
+    "check": "PvP damage is capped at 150 before halving",
+    "ok": true,
+    "note": "victim received 75 of 400"
+  },
+  {
+    "subject": "AdvancedCombat",
+    "check": "/combatstats counts evaluated hits",
+    "ok": true,
+    "note": "Combat rule evaluated 4 hit(s)."
+  },
+  {
+    "subject": "AdvancedCombat",
+    "check": "after unload the same actions are vanilla",
+    "ok": true,
+    "note": "strike=100 pvp=90"
+  },
+  {
+    "subject": "CustomNpcAi",
+    "check": "wounded zombie reaches the configured speed toward its target",
+    "ok": true,
+    "note": "maxVx=3.50 (config 3.5)"
+  },
+  {
+    "subject": "CustomNpcAi",
+    "check": "wounded zombie covers clearly more ground than a healthy one",
+    "ok": true,
+    "note": "healthy=48px (maxVx=1.00) wounded=161px"
+  },
+  {
+    "subject": "CustomNpcAi",
+    "check": "other NPC types are untouched",
+    "ok": true,
+    "note": "skeleton maxVx=1.50"
+  },
+  {
+    "subject": "CustomNpcAi",
+    "check": "mutated NPC is synced to clients",
+    "ok": true,
+    "note": "packet23=True"
+  },
+  {
+    "subject": "CustomNpcAi",
+    "check": "after unload a wounded zombie behaves like vanilla",
+    "ok": true,
+    "note": "maxVx=1.00 travelled=47px"
+  },
+  {
+    "subject": "PacketInspector",
+    "check": "counts real inbound packets",
+    "ok": true,
+    "note": "EffectHeal inbound \u002B300 for 300 sent"
+  },
+  {
+    "subject": "PacketInspector",
+    "check": "reports outbound traffic too",
+    "ok": true,
+    "note": "Outbound ChestItem: 1600 packet(s), 17600 byte(s)"
+  },
+  {
+    "subject": "PacketInspector",
+    "check": "typed handler clamps an impossible heal before it is relayed",
+    "ok": true,
+    "note": "observer got500=True got30000=False"
+  },
+  {
+    "subject": "PacketInspector",
+    "check": "logs and counts rejected packets",
+    "ok": true,
+    "note": "rejected 0 -\u003E 1"
+  },
+  {
+    "subject": "PacketInspector",
+    "check": "after unload the clamp is gone",
+    "ok": true,
+    "note": "observer received 30000"
+  },
+  {
+    "subject": "WorldModification",
+    "check": "a player without permission is refused",
+    "ok": true,
+    "note": "stone tiles=0"
+  },
+  {
+    "subject": "WorldModification",
+    "check": "/platform places the stone row in the real world",
+    "ok": true,
+    "note": "stone=20/20"
+  },
+  {
+    "subject": "WorldModification",
+    "check": "places the walls above it",
+    "ok": true,
+    "note": "walls=20/20"
+  },
+  {
+    "subject": "WorldModification",
+    "check": "places water",
+    "ok": true,
+    "note": "wet cells=20 (liquid settles after placement)"
+  },
+  {
+    "subject": "WorldModification",
+    "check": "syncs the region to the acting client and to another client",
+    "ok": true,
+    "note": "actor=True observer=True"
+  },
+  {
+    "subject": "GameplayRules",
+    "check": "mining next to spawn is refused and the tile is resent",
+    "ok": true,
+    "note": "mined=False resync=True"
+  },
+  {
+    "subject": "GameplayRules",
+    "check": "mining outside the radius is allowed",
+    "ok": true,
+    "note": "mined=True"
+  },
+  {
+    "subject": "GameplayRules",
+    "check": "the bypass permission lifts spawn protection",
+    "ok": true,
+    "note": "owner group"
+  },
+  {
+    "subject": "GameplayRules",
+    "check": "PvP is refused before hardmode and allowed in hardmode",
+    "ok": true,
+    "note": "preHardmode=False hardmode=True"
+  },
+  {
+    "subject": "GameplayRules",
+    "check": "boss summon is refused before hardmode when configured",
+    "ok": true,
+    "note": "eyeSpawned=False"
+  },
+  {
+    "subject": "GameplayRules",
+    "check": "the loot rule adds the configured bonus drop",
+    "ok": true,
+    "note": "5 iron bars"
+  },
+  {
+    "subject": "GameplayRules",
+    "check": "after unload spawn can be mined and there is no bonus drop",
+    "ok": true,
+    "note": "mined=True bonus=False"
+  },
+  {
+    "subject": "AdvancedHook",
+    "check": "postfix changes a real return value",
+    "ok": true,
+    "note": "Zombie[hooked]"
+  },
+  {
+    "subject": "AdvancedHook",
+    "check": "peaceful mode prefix stops the engine\u0027s natural spawning",
+    "ok": true,
+    "note": "normal=37 peaceful=0"
+  },
+  {
+    "subject": "AdvancedHook",
+    "check": "turning it off restores spawning",
+    "ok": true,
+    "note": "spawned=26"
+  },
+  {
+    "subject": "AdvancedHook",
+    "check": "unload restores the original method",
+    "ok": true,
+    "note": "Zombie"
+  }
+]

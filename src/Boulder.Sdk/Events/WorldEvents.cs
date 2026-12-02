@@ -1,7 +1,7 @@
 namespace Boulder.Sdk.Events;
 
-/// <summary>Fired before a Terraria world file begins loading.</summary>
-public sealed class WorldLoadingEvent : CancellableBoulderEvent
+/// <summary>Notification: a world file is about to load. A dedicated server's load cannot be cancelled.</summary>
+public sealed class WorldLoadingEvent : BoulderEvent
 {
     public WorldLoadingEvent(string worldPath) => WorldPath = worldPath;
     public string WorldPath { get; }
@@ -52,8 +52,11 @@ public sealed class WorldSavedEvent : BoulderEvent
     public double DurationMs { get; }
 }
 
-/// <summary>Fired when world generation starts (WorldGen.GenerateWorld / Main.autoCreate).</summary>
-public sealed class WorldGenerationEvent : CancellableBoulderEvent
+/// <summary>
+/// Notification: world generation is starting. Not cancellable, because the server has no world without it;
+/// individual passes can be skipped through <see cref="WorldGenerationStepEvent"/>.
+/// </summary>
+public sealed class WorldGenerationEvent : BoulderEvent
 {
     public WorldGenerationEvent(string worldName, int seed, int width, int height)
     {

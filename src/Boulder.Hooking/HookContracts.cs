@@ -10,10 +10,10 @@ public sealed class HookOptions
     /// <summary>Numeric priority passed to MonoMod <c>DetourConfig</c>. Higher priority executes outer/earlier.</summary>
     public int Priority { get; init; }
 
-    /// <summary>Optional hook IDs or owner IDs that this hook should execute before.</summary>
+    /// <summary>Plugin (owner) IDs whose hooks on the same method this hook should run before, that is, outside of.</summary>
     public IReadOnlyList<string>? Before { get; init; }
 
-    /// <summary>Optional hook IDs or owner IDs that this hook should execute after.</summary>
+    /// <summary>Plugin (owner) IDs whose hooks on the same method this hook should run after, that is, inside of.</summary>
     public IReadOnlyList<string>? After { get; init; }
 
     /// <summary>Human-readable description shown in <c>/bapi hooks</c> diagnostics.</summary>

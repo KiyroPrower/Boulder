@@ -71,6 +71,9 @@ public sealed class PluginManager : IAsyncDisposable
     private sealed class ScopedPluginContext : IPluginContext
     {
         private readonly PluginManager _manager;
+        // Per plugin instance: a JsonSerializerOptions caches metadata for every type it serializes, so a shared
+        // static one would keep the plugin's config types, and with them its AssemblyLoadContext, alive.
+        private readonly JsonSerializerOptions _configJson = new(JsonOpts);
 
         public ScopedPluginContext(
             PluginManager manager,
@@ -135,14 +138,14 @@ public sealed class PluginManager : IAsyncDisposable
                 return created;
             }
 
-            return JsonSerializer.Deserialize<T>(File.ReadAllText(path), JsonOpts) ?? new T();
+            return JsonSerializer.Deserialize<T>(File.ReadAllText(path), _configJson) ?? new T();
         }
 
         public void SaveConfig<T>(T config, string fileName = "config.json") where T : class
         {
             Directory.CreateDirectory(DataDirectory);
             string path = Path.Combine(DataDirectory, fileName);
-            File.WriteAllText(path, JsonSerializer.Serialize(config, JsonOpts));
+            File.WriteAllText(path, JsonSerializer.Serialize(config, _configJson));
         }
 
         public IDisposable RunEvery(TimeSpan interval, Action action) =>
@@ -386,16 +389,37 @@ public sealed class PluginManager : IAsyncDisposable
         }
     }
 
+    // Collection is measured here, after the *LockedAsync helpers have returned. Only they hold the plugin
+    // slot; measuring while one of their frames is alive reports a leak that does not exist.
     public async Task<(bool Success, LoadedPluginInfo? Plugin, string Message)> HotReloadPluginAsync(
         string pluginId,
         CancellationToken ct = default)
+    {
+        (LoadedPluginInfo? reloaded, WeakReference? old, string? error) =
+            await ReloadLockedAsync(pluginId, ct).ConfigureAwait(false);
+        if (reloaded is null || old is null)
+        {
+            return (false, null, error!);
+        }
+
+        bool collected = await WaitForAlcCollectionAsync(old).ConfigureAwait(false);
+        string gcNote = collected ? "old ALC collected cleanly" : "old ALC still referenced";
+        _logger.LogInformation("Hot-reloaded plugin '{Id}' v{Version} (reload #{Count}, {GcNote}).",
+            reloaded.Id, reloaded.Version, reloaded.ReloadCount, gcNote);
+
+        return (true, reloaded, $"Hot-reloaded '{reloaded.Name}' v{reloaded.Version} (#{reloaded.ReloadCount}, {gcNote}).");
+    }
+
+    private async Task<(LoadedPluginInfo? Plugin, WeakReference? OldContext, string? Error)> ReloadLockedAsync(
+        string pluginId,
+        CancellationToken ct)
     {
         await _lifecycleLock.WaitAsync(ct).ConfigureAwait(false);
         try
         {
             if (!_slots.TryGetValue(pluginId, out PluginSlot? existing))
             {
-                return (false, null, $"Plugin '{pluginId}' is not currently loaded.");
+                return (null, null, $"Plugin '{pluginId}' is not currently loaded.");
             }
 
             string path = existing.AssemblyPath;
@@ -404,23 +428,14 @@ public sealed class PluginManager : IAsyncDisposable
 
             if (!File.Exists(path))
             {
-                return (false, null, $"Plugin file no longer exists on disk: {path}");
+                return (null, null, $"Plugin file no longer exists on disk: {path}");
             }
 
-            WeakReference alcWeakRef = await UnloadSlotLockedAsync(existing, ct).ConfigureAwait(false);
-            bool collected = WaitForAlcCollection(alcWeakRef);
-
+            WeakReference old = await UnloadSlotLockedAsync(existing, ct).ConfigureAwait(false);
             LoadedPluginInfo? reloaded = await LoadPluginCoreAsync(path, manifest, nextReload, ct).ConfigureAwait(false);
-            if (reloaded is null)
-            {
-                return (false, null, $"Plugin '{pluginId}' failed to reload from '{path}'.");
-            }
-
-            string gcNote = collected ? "old ALC collected cleanly" : "old ALC scheduled for GC";
-            _logger.LogInformation("Hot-reloaded plugin '{Id}' v{Version} (reload #{Count}, {GcNote}).",
-                reloaded.Id, reloaded.Version, reloaded.ReloadCount, gcNote);
-
-            return (true, reloaded, $"Hot-reloaded '{reloaded.Name}' v{reloaded.Version} (#{reloaded.ReloadCount}, {gcNote}).");
+            return reloaded is null
+                ? (null, null, $"Plugin '{pluginId}' failed to reload from '{path}'.")
+                : (reloaded, old, null);
         }
         finally
         {
@@ -432,17 +447,28 @@ public sealed class PluginManager : IAsyncDisposable
         string pluginId,
         CancellationToken ct = default)
     {
+        (string? name, WeakReference? context) = await UnloadByIdLockedAsync(pluginId, ct).ConfigureAwait(false);
+        if (context is null)
+        {
+            return (false, false, $"Plugin '{pluginId}' is not loaded.");
+        }
+
+        bool collected = await WaitForAlcCollectionAsync(context).ConfigureAwait(false);
+        return (true, collected, $"Unloaded plugin '{name}' (ALC collected: {collected}).");
+    }
+
+    private async Task<(string? Name, WeakReference? Context)> UnloadByIdLockedAsync(string pluginId, CancellationToken ct)
+    {
         await _lifecycleLock.WaitAsync(ct).ConfigureAwait(false);
         try
         {
             if (!_slots.TryGetValue(pluginId, out PluginSlot? slot))
             {
-                return (false, false, $"Plugin '{pluginId}' is not loaded.");
+                return (null, null);
             }
 
-            WeakReference alcRef = await UnloadSlotLockedAsync(slot, ct).ConfigureAwait(false);
-            bool collected = WaitForAlcCollection(alcRef);
-            return (true, collected, $"Unloaded plugin '{slot.Metadata.Name}' (ALC collected: {collected}).");
+            string name = slot.Metadata.Name;
+            return (name, await UnloadSlotLockedAsync(slot, ct).ConfigureAwait(false));
         }
         finally
         {
@@ -669,9 +695,36 @@ public sealed class PluginManager : IAsyncDisposable
             error);
     }
 
-    private static bool WaitForAlcCollection(WeakReference weakRef)
+    private async Task<bool> WaitForAlcCollectionAsync(WeakReference weakRef)
     {
-        for (int i = 0; i < 6 && weakRef.IsAlive; i++)
+        // Leave the unload call stack first: its frames can still hold the plugin instance.
+        await Task.Yield();
+        ClearSerializerCaches();
+        return CollectUntilDead(weakRef);
+    }
+
+    // System.Text.Json shares reflection metadata between equal options and keeps member accessors in a static
+    // cache, both of which pin a plugin's config types. The runtime's own hot-reload hook is the only way to
+    // drop them. It is internal: if a .NET update removes it, unload still works but collection is delayed.
+    private static readonly MethodInfo? ClearJsonCache = typeof(JsonSerializer).Assembly
+        .GetType("System.Text.Json.JsonSerializerOptionsUpdateHandler")
+        ?.GetMethod("ClearCache", BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic);
+
+    private void ClearSerializerCaches()
+    {
+        if (ClearJsonCache is null)
+        {
+            _logger.LogWarning("This .NET runtime has no System.Text.Json cache reset; unloaded plugins that serialize their own types may stay in memory.");
+            return;
+        }
+
+        ClearJsonCache.Invoke(null, new object?[] { null });
+    }
+
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private static bool CollectUntilDead(WeakReference weakRef)
+    {
+        for (int i = 0; i < 10 && weakRef.IsAlive; i++)
         {
             GC.Collect(GC.MaxGeneration, GCCollectionMode.Forced, blocking: i >= 2, compacting: i >= 3);
             GC.WaitForPendingFinalizers();

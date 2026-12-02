@@ -1,0 +1,11 @@
+{
+  "id": "boulder.eventlab",
+  "name": "Boulder Event Lab",
+  "version": "1.0.0",
+  "author": "Boulder Team",
+  "description": "Validates API 2.0 on the real engine, writes JSON results, then stops the server.",
+  "entryAssembly": "Boulder.EventLab.dll",
+  "apiVersion": "2.0",
+  "loadOrder": 500,
+  "dependencies": []
+}

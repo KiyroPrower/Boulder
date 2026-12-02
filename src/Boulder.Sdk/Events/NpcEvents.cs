@@ -93,21 +93,22 @@ public sealed class NpcHurtEvent : CancellableBoulderEvent
     public IBoulderPlayer? Attacker { get; }
 }
 
-/// <summary>Fired when an NPC heals (NPC.HealEffect).</summary>
-public sealed class NpcHealEvent : CancellableBoulderEvent
+/// <summary>
+/// Notification from <c>NPC.HealEffect</c>, which only shows the healing number: health is changed elsewhere,
+/// so there is nothing to cancel or modify here.
+/// </summary>
+public sealed class NpcHealEvent : BoulderEvent
 {
-    private int _amount;
-
     public NpcHealEvent(int npcIndex, int npcType, int amount)
     {
         NpcIndex = npcIndex;
         NpcType = npcType;
-        _amount = amount;
+        Amount = amount;
     }
 
     public int NpcIndex { get; }
     public int NpcType { get; }
-    public int Amount { get => _amount; set => SetMutated(ref _amount, value, nameof(Amount)); }
+    public int Amount { get; }
 }
 
 /// <summary>

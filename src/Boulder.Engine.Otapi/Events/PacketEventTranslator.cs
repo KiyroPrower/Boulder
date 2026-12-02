@@ -95,7 +95,6 @@ internal sealed class PacketEventTranslator
             PacketId.Teleport => Teleport(player, payload),
             PacketId.PlayerHurtV2 => Hurt(player, payload),
             PacketId.PlayerDeathV2 => Death(player, payload),
-            PacketId.FinishedConnectingToServer => Initialized(player),
             _ => true
         };
     }
@@ -463,20 +462,14 @@ internal sealed class PacketEventTranslator
 
     private void NotifyPickup(IBoulderPlayer player, int index, ItemSlotState item)
     {
-        bool cancelled = false;
         if (_events.HasSubscribers<PlayerItemPickupEvent>())
         {
-            cancelled |= !Passes(new PlayerItemPickupEvent(player, index, item.Type, item.Stack));
+            _events.Publish(new PlayerItemPickupEvent(player, index, item.Type, item.Stack));
         }
 
         if (_events.HasSubscribers<ItemPickupEvent>())
         {
-            cancelled |= !Passes(new ItemPickupEvent(player, index, item.Type, item.Stack));
-        }
-
-        if (cancelled)
-        {
-            _view.Warn($"Item pickup by slot {player.Index} cannot be cancelled: the vanilla client already holds the item (keeping the world copy would duplicate it).");
+            _events.Publish(new ItemPickupEvent(player, index, item.Type, item.Stack));
         }
     }
 
@@ -846,7 +839,7 @@ internal sealed class PacketEventTranslator
         int damageOffset = payload.Length - 4;
         short original = I16(payload, damageOffset);
         var evt = new PlayerDeathEvent(player, original, payload[payload.Length - 2] - 1,
-            (payload[payload.Length - 1] & 0x01) != 0, string.Empty);
+            (payload[payload.Length - 1] & 0x01) != 0);
         if (!Passes(evt))
         {
             return false;
@@ -855,16 +848,6 @@ internal sealed class PacketEventTranslator
         if ((int)evt.Damage != original)
         {
             Write16(payload, damageOffset, ClampShort((int)evt.Damage));
-        }
-
-        return true;
-    }
-
-    private bool Initialized(IBoulderPlayer player)
-    {
-        if (_events.HasSubscribers<PlayerInitializedEvent>())
-        {
-            _events.Publish(new PlayerInitializedEvent(player));
         }
 
         return true;
