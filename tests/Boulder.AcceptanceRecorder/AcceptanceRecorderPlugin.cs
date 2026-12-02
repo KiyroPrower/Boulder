@@ -1,6 +1,7 @@
 using System.Collections.Concurrent;
 using System.Globalization;
 using System.Reflection;
+using System.Text;
 using System.Text.Json;
 using Boulder.Sdk;
 using Boulder.Sdk.Commands;
@@ -24,20 +25,32 @@ public sealed class AcceptanceRecorderPlugin : BoulderPluginBase
         "NpcAiUpdateEvent", "ProjectileUpdateEvent", "NpcTargetChangeEvent", "ProjectileCollisionEvent"
     };
 
+    private sealed class StepSummary
+    {
+        public string Name { get; init; } = "";
+        public ConcurrentDictionary<string, int> EventCounts { get; } = new(StringComparer.Ordinal);
+        public ConcurrentQueue<string> AppliedActions { get; } = new();
+    }
+
     private readonly ConcurrentDictionary<string, int> _counts = new();
     private readonly ConcurrentDictionary<string, bool> _cancel = new(StringComparer.OrdinalIgnoreCase);
     private readonly ConcurrentDictionary<string, (string Property, string Value)> _changes = new(StringComparer.OrdinalIgnoreCase);
+    private readonly List<StepSummary> _steps = new();
     private readonly object _write = new();
     private Type[] _types = Array.Empty<Type>();
     private string _logPath = "";
+    private string _dataDir = "";
     private string _step = "startup";
+    private StepSummary _currentStep = new() { Name = "startup" };
 
     public override PluginMetadata Metadata { get; } =
         new("boulder.acceptance", "Boulder Acceptance Recorder", new Version(1, 0, 0), "Boulder Team");
 
     public override ValueTask OnEnableAsync(IPluginContext context, CancellationToken cancellationToken = default)
     {
+        _dataDir = context.DataDirectory;
         _logPath = Path.Combine(context.DataDirectory, $"acceptance-{DateTime.Now:yyyyMMdd-HHmmss}.jsonl");
+        _steps.Add(_currentStep);
         _types = typeof(BoulderEvent).Assembly.GetExportedTypes()
             .Where(t => !t.IsAbstract && typeof(BoulderEvent).IsAssignableFrom(t) && t.GetCustomAttribute<ObsoleteAttribute>() is null)
             .ToArray();
@@ -63,6 +76,7 @@ public sealed class AcceptanceRecorderPlugin : BoulderPluginBase
         context.Subscribe<T>(evt =>
         {
             int count = _counts.AddOrUpdate(name, 1, (_, n) => n + 1);
+            _currentStep.EventCounts.AddOrUpdate(name, 1, (_, n) => n + 1);
             string action = "";
             if (_changes.TryGetValue(name, out (string Property, string Value) change))
             {
@@ -75,9 +89,29 @@ public sealed class AcceptanceRecorderPlugin : BoulderPluginBase
                 action += " cancelled";
             }
 
-            if (!Noisy.Contains(name) || count == 1 || action.Length > 0 && count <= 3)
+            string trimmedAction = action.Trim();
+            string[] mutations = evt.Mutations.Count == 0
+                ? Array.Empty<string>()
+                : evt.Mutations.Select(m => $"{m.FieldName}:{m.PreviousValue}->{m.NewValue}").ToArray();
+            bool isCancelled = evt is ICancellableEvent { IsCancelled: true };
+
+            if (trimmedAction.Length > 0 && _currentStep.AppliedActions.Count < 32)
             {
-                Write(new { time = DateTime.Now.ToString("HH:mm:ss.fff"), step = _step, evt = name, action = action.Trim(), data = Describe(evt) });
+                _currentStep.AppliedActions.Enqueue($"{name}: {trimmedAction} (cancelled={isCancelled}, mutations=[{string.Join(", ", mutations)}])");
+            }
+
+            if (!Noisy.Contains(name) || count == 1 || trimmedAction.Length > 0 && count <= 3)
+            {
+                Write(new
+                {
+                    time = DateTime.Now.ToString("HH:mm:ss.fff"),
+                    step = _step,
+                    evt = name,
+                    action = trimmedAction,
+                    cancelled = isCancelled,
+                    mutations,
+                    data = Describe(evt)
+                });
             }
         }, EventPriority.Normal);
     }
@@ -128,20 +162,72 @@ public sealed class AcceptanceRecorderPlugin : BoulderPluginBase
         }
     }
 
+    private string WriteMarkdownReport()
+    {
+        string reportPath = Path.Combine(_dataDir, $"acceptance-report-{DateTime.Now:yyyyMMdd-HHmmss}.md");
+        var sb = new StringBuilder();
+        sb.AppendLine("# Boulder API 2.0 — Recorded Client Acceptance Session");
+        sb.AppendLine();
+        sb.AppendLine($"- **Generated:** {DateTimeOffset.Now:O}");
+        sb.AppendLine($"- **JSONL Log:** `{Path.GetFileName(_logPath)}`");
+        sb.AppendLine();
+        sb.AppendLine("| Step | Events Observed (excluding tick/raw packet noise) | Applied Overrides / Mutations |");
+        sb.AppendLine("| :--- | :--- | :--- |");
+
+        StepSummary[] snapshot;
+        lock (_write)
+        {
+            snapshot = _steps.ToArray();
+        }
+
+        foreach (StepSummary s in snapshot)
+        {
+            string eventsText = string.Join(", ", s.EventCounts
+                .Where(c => c.Key is not ("ServerTickEvent" or "PacketSendingEvent" or "PacketSentEvent" or "PacketReceivedEvent"))
+                .OrderBy(c => c.Key)
+                .Select(c => $"`{c.Key}` ({c.Value})"));
+            if (string.IsNullOrEmpty(eventsText))
+            {
+                eventsText = "*(none)*";
+            }
+
+            string actionsText = s.AppliedActions.IsEmpty
+                ? "*(none)*"
+                : string.Join("; ", s.AppliedActions.Take(8));
+            sb.AppendLine($"| `{s.Name}` | {eventsText} | {actionsText} |");
+        }
+
+        File.WriteAllText(reportPath, sb.ToString(), Encoding.UTF8);
+        return reportPath;
+    }
+
     private Type? FindEvent(string name) => _types.FirstOrDefault(t =>
         t.Name.Equals(name, StringComparison.OrdinalIgnoreCase) || t.Name.Equals(name + "Event", StringComparison.OrdinalIgnoreCase));
 
-    [Command("accept", Description = "Acceptance recorder: step <name> | counts | cancel <event> | set <event> <property> <value> | reset",
-        Usage = "/accept step <name> | counts | cancel <event> | set <event> <property> <value> | reset")]
+    [Command("accept", Description = "Acceptance recorder: step <name> | counts | cancel <event> | set <event> <property> <value> | reset | report",
+        Usage = "/accept step <name> | counts | cancel <event> | set <event> <property> <value> | reset | report")]
     public void Accept(CommandContext ctx)
     {
         switch (ctx.ArgOrDefault(0).ToLowerInvariant())
         {
             case "step":
                 _step = ctx.JoinArgs(1);
+                if (string.IsNullOrWhiteSpace(_step))
+                {
+                    ctx.ReplyError("Provide a step name, e.g. '/accept step 3-movement'.");
+                    return;
+                }
+
                 _counts.Clear();
                 _cancel.Clear();
                 _changes.Clear();
+                var next = new StepSummary { Name = _step };
+                lock (_write)
+                {
+                    _steps.Add(next);
+                    _currentStep = next;
+                }
+
                 Write(new { time = DateTime.Now.ToString("HH:mm:ss.fff"), step = _step, evt = "(step started)" });
                 ctx.ReplySuccess($"Step '{_step}'. Counters and overrides cleared.");
                 break;
@@ -172,8 +258,12 @@ public sealed class AcceptanceRecorderPlugin : BoulderPluginBase
                 _changes.Clear();
                 ctx.ReplySuccess("Overrides cleared.");
                 break;
+            case "report":
+                string path = WriteMarkdownReport();
+                ctx.ReplySuccess($"Acceptance Markdown report written to: {path}");
+                break;
             default:
-                ctx.ReplyError("Usage: /accept step <name> | counts | cancel <event> | set <event> <property> <value> | reset");
+                ctx.ReplyError("Usage: /accept step <name> | counts | cancel <event> | set <event> <property> <value> | reset | report");
                 break;
         }
     }

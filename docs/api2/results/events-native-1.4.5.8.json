@@ -33,7 +33,7 @@
     "subject": "ServerTickEvent",
     "check": "observe",
     "ok": true,
-    "note": "fired 63 time(s)"
+    "note": "fired 64 time(s)"
   },
   {
     "subject": "WorldLoadingEvent",
@@ -525,7 +525,7 @@
     "subject": "PlayerItemDropEvent",
     "check": "cancel returns the stack",
     "ok": true,
-    "note": "distance=24"
+    "note": "distance=21"
   },
   {
     "subject": "ItemPickupEvent",
@@ -867,7 +867,7 @@
     "subject": "NpcSpawnAttemptEvent",
     "check": "observe",
     "ok": true,
-    "note": "fired=1 index=9"
+    "note": "fired=1 index=8"
   },
   {
     "subject": "NpcSpawnAttemptEvent",
@@ -1113,7 +1113,7 @@
     "subject": "ProjectileDamageEvent",
     "check": "observe",
     "ok": true,
-    "note": "fired=1 dealt=106"
+    "note": "fired=1 dealt=85"
   },
   {
     "subject": "ProjectileDamageEvent",

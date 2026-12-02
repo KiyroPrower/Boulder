@@ -25,6 +25,7 @@ In-game commands (from the recorder plugin):
 | `/accept cancel <Event>` | Cancels that event until the next step |
 | `/accept set <Event> <Property> <value>` | Overrides a value |
 | `/accept reset` | Clears overrides |
+| `/accept report` | Writes a Markdown summary table of all recorded steps, event counts, and applied overrides |
 
 For each step: run `/accept step <n>`, do the actions, run `/accept counts`, then repeat the action with the override. Record **PASS** only if every pass criterion holds. If something differs, record **FAIL** with what you saw; do not adjust the criterion.
 

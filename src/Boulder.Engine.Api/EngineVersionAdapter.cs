@@ -1,5 +1,6 @@
 using System.Reflection;
 using Boulder.Sdk.Versioning;
+using Microsoft.Xna.Framework;
 using Terraria;
 using Terraria.DataStructures;
 using Terraria.ID;
@@ -248,14 +249,11 @@ public sealed class EngineVersionAdapter : IEngineVersionAdapter, IEngineCapabil
     {
         return Item.NewItem(
             source ?? new EntitySource_WorldEvent(),
-            x,
-            y,
-            width,
-            height,
+            new Vector2(x + width / 2, y + height / 2),
             type,
             stack,
-            noBroadcast,
-            prefix);
+            prefix,
+            noBroadcast: noBroadcast);
     }
 
     public void SendPlayerHurt(

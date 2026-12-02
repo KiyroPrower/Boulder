@@ -410,6 +410,7 @@ public sealed class PluginManager : IAsyncDisposable
         return (true, reloaded, $"Hot-reloaded '{reloaded.Name}' v{reloaded.Version} (#{reloaded.ReloadCount}, {gcNote}).");
     }
 
+    [MethodImpl(MethodImplOptions.NoInlining)]
     private async Task<(LoadedPluginInfo? Plugin, WeakReference? OldContext, string? Error)> ReloadLockedAsync(
         string pluginId,
         CancellationToken ct)
@@ -457,6 +458,7 @@ public sealed class PluginManager : IAsyncDisposable
         return (true, collected, $"Unloaded plugin '{name}' (ALC collected: {collected}).");
     }
 
+    [MethodImpl(MethodImplOptions.NoInlining)]
     private async Task<(string? Name, WeakReference? Context)> UnloadByIdLockedAsync(string pluginId, CancellationToken ct)
     {
         await _lifecycleLock.WaitAsync(ct).ConfigureAwait(false);

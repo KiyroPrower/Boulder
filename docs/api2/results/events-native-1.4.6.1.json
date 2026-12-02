@@ -33,7 +33,7 @@
     "subject": "ServerTickEvent",
     "check": "observe",
     "ok": true,
-    "note": "fired 63 time(s)"
+    "note": "fired 61 time(s)"
   },
   {
     "subject": "WorldLoadingEvent",
@@ -525,7 +525,7 @@
     "subject": "PlayerItemDropEvent",
     "check": "cancel returns the stack",
     "ok": true,
-    "note": "distance=10"
+    "note": "distance=14"
   },
   {
     "subject": "ItemPickupEvent",
@@ -867,7 +867,7 @@
     "subject": "NpcSpawnAttemptEvent",
     "check": "observe",
     "ok": true,
-    "note": "fired=1 index=8"
+    "note": "fired=1 index=4"
   },
   {
     "subject": "NpcSpawnAttemptEvent",
@@ -897,7 +897,7 @@
     "subject": "NpcAiUpdateEvent",
     "check": "observe",
     "ok": true,
-    "note": "fired=3 vanilla AI changed the NPC"
+    "note": "fired=1 vanilla AI changed the NPC"
   },
   {
     "subject": "NpcAiUpdateEvent",
@@ -1113,7 +1113,7 @@
     "subject": "ProjectileDamageEvent",
     "check": "observe",
     "ok": true,
-    "note": "fired=1 dealt=108"
+    "note": "fired=1 dealt=92"
   },
   {
     "subject": "ProjectileDamageEvent",
@@ -1125,7 +1125,7 @@
     "subject": "ProjectileDamageEvent",
     "check": "mutate:Damage",
     "ok": true,
-    "note": "fired=2 dealt=1"
+    "note": "fired=2 dealt=2"
   },
   {
     "subject": "ItemCreateEvent",
@@ -1305,7 +1305,7 @@
     "subject": "WorldTimeUpdateEvent",
     "check": "mutate:Time",
     "ok": true,
-    "note": "time=5010"
+    "note": "time=5011"
   },
   {
     "subject": "WorldWeatherUpdateEvent",

@@ -17,14 +17,28 @@ public sealed class PluginScheduler : IDisposable
     private sealed class ScheduledHandle : IDisposable
     {
         private readonly Timer _timer;
+        private Action? _action;
         private int _disposed;
 
-        public ScheduledHandle(Timer timer) => _timer = timer;
+        public ScheduledHandle(IBoulderServer server, Action action, TimeSpan dueTime, TimeSpan period)
+        {
+            _action = action;
+            _timer = new Timer(_ =>
+            {
+                Action? cb = Volatile.Read(ref _action);
+                if (cb is not null)
+                {
+                    server.RunOnMainThread(cb);
+                }
+            }, null, dueTime, period);
+        }
 
         public void Dispose()
         {
             if (Interlocked.Exchange(ref _disposed, 1) == 0)
             {
+                // Sever the plugin delegate immediately so TimerQueue can never pin a collectible ALC.
+                Volatile.Write(ref _action, null);
                 _timer.Dispose();
             }
         }
@@ -35,15 +49,13 @@ public sealed class PluginScheduler : IDisposable
     public IDisposable RunEvery(string ownerId, TimeSpan interval, Action action)
     {
         TimeSpan safe = interval < TimeSpan.FromMilliseconds(50) ? TimeSpan.FromMilliseconds(50) : interval;
-        var timer = new Timer(_ => _server.RunOnMainThread(action), null, safe, safe);
-        return Track(ownerId, timer);
+        return Track(ownerId, new ScheduledHandle(_server, action, safe, safe));
     }
 
     public IDisposable RunAfter(string ownerId, TimeSpan delay, Action action)
     {
         TimeSpan safe = delay < TimeSpan.Zero ? TimeSpan.Zero : delay;
-        var timer = new Timer(_ => _server.RunOnMainThread(action), null, safe, Timeout.InfiniteTimeSpan);
-        return Track(ownerId, timer);
+        return Track(ownerId, new ScheduledHandle(_server, action, safe, Timeout.InfiniteTimeSpan));
     }
 
     public int CancelOwner(string ownerId)
@@ -64,9 +76,8 @@ public sealed class PluginScheduler : IDisposable
         }
     }
 
-    private IDisposable Track(string ownerId, Timer timer)
+    private IDisposable Track(string ownerId, ScheduledHandle handle)
     {
-        var handle = new ScheduledHandle(timer);
         lock (_sync)
         {
             List<ScheduledHandle> list = _byOwner.GetOrAdd(ownerId, _ => new List<ScheduledHandle>());

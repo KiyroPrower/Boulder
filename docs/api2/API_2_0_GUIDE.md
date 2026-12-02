@@ -244,10 +244,12 @@ foreach ($t in '1.4.6.1','1.4.5.8') {
 
 The lab publishes an isolated server into `%TEMP%`, generates a disposable small world, runs real engine methods and a scripted TCP peer, and saves JSON results under `docs/api2/results/`. Detailed reports:
 
+- [API2_QUICKSTART.md](API2_QUICKSTART.md) — 5-minute plugin creation, build, and hot-reload guide.
 - [API2_EVENT_COMPATIBILITY.md](API2_EVENT_COMPATIBILITY.md) — 71 `VERIFIED`, 17 `CLIENT_LIMITED`, 1 `UNSUPPORTED` across both Terraria targets (`1.4.5.8` and `1.4.6.1`).
 - [API2_HOOKING_VALIDATION.md](API2_HOOKING_VALIDATION.md) — 32/32 detour, IL hook, conflict, hot-reload, and ALC collection checks per target.
 - [API2_PLUGIN_EXAMPLES.md](API2_PLUGIN_EXAMPLES.md) — 33/33 real-engine behaviour checks across all six example plugins per target.
 - [API2_PACKET_API.md](API2_PACKET_API.md) — inbound/outbound packet pipeline, typed codecs, and fuzz/truncation checks.
 - [API2_TSHOCK_BRIDGE_COMPATIBILITY.md](API2_TSHOCK_BRIDGE_COMPATIBILITY.md) — TSAPI/TShock bridge compatibility on `1.4.5.8`.
 - [API2_PERFORMANCE.md](API2_PERFORMANCE.md) — 15-round host and real-engine microbenchmarks (note: managed prefix/postfix hooks cost 10–15x a detour; prefer `AddOnHook` or IL on hot methods).
-- [API2_CLIENT_ACCEPTANCE.md](API2_CLIENT_ACCEPTANCE.md) & [API2_RELEASE_READINESS.md](API2_RELEASE_READINESS.md) — graphical client acceptance checklist (**not yet run**; API remains alpha).
+- [API2_PACKAGING_EVALUATION.md](API2_PACKAGING_EVALUATION.md) — NuGet dry-run packaging & XML documentation audit (deferred while alpha).
+- [API2_CLIENT_ACCEPTANCE.md](API2_CLIENT_ACCEPTANCE.md), [API2_MULTIPLAYER_SOAK.md](API2_MULTIPLAYER_SOAK.md) & [API2_RELEASE_READINESS.md](API2_RELEASE_READINESS.md) — manual graphical client acceptance and 1–2h multiplayer soak kits (**not yet run**; API remains alpha).
