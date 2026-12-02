@@ -65,6 +65,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Boulder.Benchmarks", "tests
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Boulder.AcceptanceRecorder", "tests\Boulder.AcceptanceRecorder\Boulder.AcceptanceRecorder.csproj", "{506E4023-139E-4FB0-8B94-7E99766FABEE}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Boulder.Challenger.WerewolfDash", "plugins\Boulder.Challenger.WerewolfDash\Boulder.Challenger.WerewolfDash.csproj", "{7EF89A76-7B03-4835-9B62-BED8BA469E36}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -387,6 +389,18 @@ Global
 		{506E4023-139E-4FB0-8B94-7E99766FABEE}.Release|x64.Build.0 = Release|Any CPU
 		{506E4023-139E-4FB0-8B94-7E99766FABEE}.Release|x86.ActiveCfg = Release|Any CPU
 		{506E4023-139E-4FB0-8B94-7E99766FABEE}.Release|x86.Build.0 = Release|Any CPU
+		{7EF89A76-7B03-4835-9B62-BED8BA469E36}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{7EF89A76-7B03-4835-9B62-BED8BA469E36}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{7EF89A76-7B03-4835-9B62-BED8BA469E36}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{7EF89A76-7B03-4835-9B62-BED8BA469E36}.Debug|x64.Build.0 = Debug|Any CPU
+		{7EF89A76-7B03-4835-9B62-BED8BA469E36}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{7EF89A76-7B03-4835-9B62-BED8BA469E36}.Debug|x86.Build.0 = Debug|Any CPU
+		{7EF89A76-7B03-4835-9B62-BED8BA469E36}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{7EF89A76-7B03-4835-9B62-BED8BA469E36}.Release|Any CPU.Build.0 = Release|Any CPU
+		{7EF89A76-7B03-4835-9B62-BED8BA469E36}.Release|x64.ActiveCfg = Release|Any CPU
+		{7EF89A76-7B03-4835-9B62-BED8BA469E36}.Release|x64.Build.0 = Release|Any CPU
+		{7EF89A76-7B03-4835-9B62-BED8BA469E36}.Release|x86.ActiveCfg = Release|Any CPU
+		{7EF89A76-7B03-4835-9B62-BED8BA469E36}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -420,5 +434,6 @@ Global
 		{95210275-BE23-44A1-9904-F9461526CC9B} = {0AB3BF05-4346-4AA6-1389-037BE0695223}
 		{D2355CD6-7C89-46E6-8132-F9C9AD1BE61B} = {0AB3BF05-4346-4AA6-1389-037BE0695223}
 		{506E4023-139E-4FB0-8B94-7E99766FABEE} = {0AB3BF05-4346-4AA6-1389-037BE0695223}
+		{7EF89A76-7B03-4835-9B62-BED8BA469E36} = {07D57EEB-2F50-60C4-C011-FE4FA775C9A8}
 	EndGlobalSection
 EndGlobal

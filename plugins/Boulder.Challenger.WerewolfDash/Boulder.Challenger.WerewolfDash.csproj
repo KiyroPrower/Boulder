@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>Boulder API 2.0 Challenger Mode extension: gives Werewolves (NPCID 104) a telegraphed lunge/dash attack with counter-stagger, lunar frenzy scaling, and bleeding debuff.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Host contracts and OTAPI are supplied by Boulder.Server (shared host ALC); never copy them beside the plugin DLL. -->
+    <ProjectReference Include="..\..\src\Boulder.Sdk\Boulder.Sdk.csproj" Private="false" ExcludeAssets="runtime" />
+    <ProjectReference Include="..\..\src\Boulder.Protocol\Boulder.Protocol.csproj" Private="false" ExcludeAssets="runtime" />
+    <ProjectReference Include="..\..\src\Boulder.Engine.Api\Boulder.Engine.Api.csproj" Private="false" ExcludeAssets="runtime" />
+    <PackageReference Include="OTAPI.Upcoming" Version="$(OtapiUpcomingVersion)" ExcludeAssets="runtime" />
+    <PackageReference Include="MonoMod.RuntimeDetour" Version="25.3.6" ExcludeAssets="runtime" />
+    <None Update="plugin.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

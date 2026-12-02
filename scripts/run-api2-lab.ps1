@@ -9,7 +9,7 @@
     Nothing outside the stage directory and -ResultsDir is written.
 #>
 param(
-    [ValidateSet('events', 'examples', 'hooks', 'bench', 'trace')][string]$Suite = 'events',
+    [ValidateSet('events', 'examples', 'hooks', 'bench', 'trace', 'werewolf')][string]$Suite = 'events',
     [ValidateSet('1.4.5.8', '1.4.6.1')][string]$Target = '1.4.6.1',
     [ValidateSet('native', 'bridge')][string]$Mode = 'native',
     [string]$BridgeSource,
@@ -60,6 +60,7 @@ if ($LASTEXITCODE -ne 0) { throw 'Server publish failed.' }
 
 $projects = @(Get-Item "$repo\tests\Boulder.EventLab\Boulder.EventLab.csproj")
 if ($Suite -eq 'examples') { $projects += @(Get-ChildItem "$repo\plugins\examples" -Recurse -Filter *.csproj) }
+if ($Suite -eq 'werewolf') { $projects += @(Get-Item "$repo\plugins\Boulder.Challenger.WerewolfDash\Boulder.Challenger.WerewolfDash.csproj") }
 if ($Suite -eq 'hooks') {
     $projects += @(Get-Item "$repo\plugins\examples\Boulder.Example.AdvancedHook\Boulder.Example.AdvancedHook.csproj")
     $projects += @(Get-ChildItem "$repo\tests\Boulder.HookLab" -Recurse -Filter *.csproj -ErrorAction SilentlyContinue)

@@ -87,6 +87,7 @@ public sealed partial class LabPlugin : BoulderPluginBase
                 case "hooks": await RunHookSuiteAsync(); break;
                 case "bench": await RunBenchSuiteAsync(); break;
                 case "trace": await RunTraceSuiteAsync(); break;
+                case "werewolf": await RunWerewolfSuiteAsync(); break;
                 default: Record("lab", "suite", false, $"unknown suite {_suite}"); break;
             }
         }
