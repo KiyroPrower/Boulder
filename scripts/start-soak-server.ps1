@@ -3,7 +3,7 @@
     Starts an isolated Boulder Native 1.4.6.1 multiplayer soak server with automated telemetry recording.
 
 .DESCRIPTION
-    Publishes Boulder Native (1.4.6.1, CompactTileStorage, zero TShock bridge) into %TEMP%\Boulder_Api2_Soak,
+    Publishes Boulder Native (1.4.6.1, CompactTileStorage) into %TEMP%\Boulder_Api2_Soak,
     loads the API 2.0 plugin set, enables loopback WebAdmin metrics, and records time-series telemetry every
     10 seconds (TPS, tick avg/P50/P95/P99/max, CPU %, Working Set RAM, GC Heap, GC Gen0/1/2, packets in/dropped,
     plugin/event timings, /bapi hook status & conflicts, log errors, and periodic world save SHA-256 checks).
@@ -47,7 +47,7 @@ if (-not $Keep -and (Test-Path $resolvedStage)) {
 New-Item -ItemType Directory -Force $server, $save, $telemetryDir | Out-Null
 
 # 1. Publish Boulder.Server (1.4.6.1 Native)
-& $dotnet publish "$repo\src\Boulder.Server\Boulder.Server.csproj" -c Release -p:BoulderTerrariaTarget=1.4.6.1 -o $server --nologo -v quiet | Select-String ' error'
+& $dotnet publish "$repo\src\Boulder.Server\Boulder.Server.csproj" -c Release -o $server --nologo -v quiet | Select-String ' error'
 if ($LASTEXITCODE -ne 0) { throw 'Server publish failed.' }
 
 # 2. Build selected API 2.0 plugins
@@ -60,7 +60,7 @@ if ($PluginProfile -eq 'all') {
 }
 foreach ($proj in $projects) {
     $outDir = Join-Path $server "plugins\$($proj.BaseName)"
-    & $dotnet build $proj.FullName -c Release -p:BoulderTerrariaTarget=1.4.6.1 -o $outDir --nologo -v quiet | Select-String ' error'
+    & $dotnet build $proj.FullName -c Release -o $outDir --nologo -v quiet | Select-String ' error'
     if ($LASTEXITCODE -ne 0) { throw "Plugin build failed: $($proj.BaseName)" }
     Get-ChildItem $outDir -Filter *.dll | Where-Object Name -ne "$($proj.BaseName).dll" | Remove-Item -Force
 }
@@ -73,8 +73,7 @@ $token = [Guid]::NewGuid().ToString('N')
   "Security": { "DefaultGuestGroup": "guest", "RequireLoginToBuild": false },
   "Firewall": { "Enabled": true, "MaxPacketsPerSecond": 600, "AutoKickFlooders": false },
   "Engine": { "TileStorage": { "Provider": "compact", "ValidateOnStartup": true } },
-  "WebAdmin": { "Enabled": true, "BindHost": "127.0.0.1", "Port": $WebPort, "ApiToken": "$token" },
-  "Compat": { "EnableTShockPluginBridge": false }
+  "WebAdmin": { "Enabled": true, "BindHost": "127.0.0.1", "Port": $WebPort, "ApiToken": "$token" }
 }
 "@ | Set-Content "$server\boulder.json" -Encoding ascii
 

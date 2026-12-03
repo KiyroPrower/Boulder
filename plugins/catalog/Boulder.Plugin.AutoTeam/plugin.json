@@ -1,0 +1,16 @@
+{
+  "id": "boulder.catalog.autoteam",
+  "name": "AutoTeam",
+  "version": "2.4.9.1-boulder.1",
+  "description": "Automatically assigns and enforces player teams based on permission group configuration.",
+  "author": "ShiQi (十七), GanDiXiEn (肝帝熙恩)",
+  "entryAssembly": "Boulder.Plugin.AutoTeam.dll",
+  "entryType": "Boulder.Plugin.AutoTeam.AutoTeamPlugin",
+  "apiVersion": "2.0",
+  "dependencies": [],
+  "permissions": [
+    "autoteam.toggle",
+    "noautoteam"
+  ],
+  "loadOrder": 100
+}

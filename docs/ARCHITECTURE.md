@@ -1,4 +1,4 @@
-# Boulder Architecture (v0.1.0)
+# Boulder Architecture
 
 Boulder is designed as a **hexagonal, engine-decoupled Terraria server**. All business logic, security, storage, plugin lifecycle management, and observability live in pure `.NET 10` libraries with **zero dependency on Terraria/OTAPI globals**.
 
@@ -14,7 +14,7 @@ Boulder is designed as a **hexagonal, engine-decoupled Terraria server**. All bu
          v                                           v
 +-----------------------+               +---------------------------+
 |     Boulder.Web       |               |   Boulder.Engine.Otapi    |
-| Kestrel HTTP + WS UI  |               | Direct OTAPI 3.3.14 Hooks |
+| Kestrel HTTP + WS UI  |               | Direct OTAPI 3.3.15 Hooks |
 | Bearer Auth REST API  |               | (Zero TSAPI, Zero TShock) |
 +-----------+-----------+               +-------------+-------------+
             |                                         |

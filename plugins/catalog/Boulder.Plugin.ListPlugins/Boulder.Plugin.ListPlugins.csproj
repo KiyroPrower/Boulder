@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>Lists all loaded Boulder plugins with name, version, author, and description via /pllist.</Description>
+  </PropertyGroup>
+</Project>

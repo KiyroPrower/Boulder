@@ -99,7 +99,7 @@ public sealed class MyFirstPlugin : BoulderPluginBase, ICombatRuleProvider
 ## 5. Build, Deploy, and Hot-Reload
 
 ```powershell
-# Default target: Terraria 1.4.6.1 (use -p:BoulderTerrariaTarget=1.4.5.8 for 1.4.5.8)
+# Target: Terraria 1.4.6.1 (OTAPI 3.3.15)
 dotnet build plugins/MyFirstPlugin/MyFirstPlugin.csproj -c Release
 ```
 

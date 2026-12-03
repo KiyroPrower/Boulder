@@ -1,0 +1,19 @@
+{
+  "id": "boulder.catalog.playerspeed",
+  "name": "PlayerSpeed",
+  "version": "1.2.6.1-boulder.1",
+  "description": "Enhances player dash and jump movement velocity with configurable cooldowns, item requirements, and boss progression tiers.",
+  "author": "NiGuangBenPao (逆光奔跑), YuXue (羽学); Boulder port by Boulder Contributors",
+  "entryAssembly": "Boulder.Plugin.PlayerSpeed.dll",
+  "entryType": "Boulder.Plugin.PlayerSpeed.PlayerSpeedPlugin",
+  "apiVersion": "2.0",
+  "dependencies": [],
+  "permissions": [
+    "vel.use",
+    "vel.admin"
+  ],
+  "loadOrder": 100,
+  "supportedTerrariaVersions": [
+    "1.4.6.1"
+  ]
+}

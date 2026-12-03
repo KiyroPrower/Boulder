@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <BoulderUseEngineApi>true</BoulderUseEngineApi>
+    <Description>Automatically restores players to their full maximum health on join and respawn.</Description>
+  </PropertyGroup>
+</Project>

@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <BoulderUseEngineApi>true</BoulderUseEngineApi>
+    <Description>Allows players to accept unlimited Angler fishing quests per day with optional progression-aware quest fish cycling.</Description>
+  </PropertyGroup>
+</Project>

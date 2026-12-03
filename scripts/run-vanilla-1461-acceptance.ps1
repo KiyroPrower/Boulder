@@ -59,7 +59,7 @@ if ($FreshWorld -and (Test-Path $worldPath)) {
 }
 
 Write-Host "=== Publishing Boulder v0.5.0 (Terraria 1.4.6.1 / Protocol 329 / OTAPI 3.3.15) ===" -ForegroundColor Cyan
-& $dotnetExe publish "$repoRoot\src\Boulder.Server\Boulder.Server.csproj" -c Release -p:BoulderTerrariaTarget=1.4.6.1 -o $serverDir --nologo
+& $dotnetExe publish "$repoRoot\src\Boulder.Server\Boulder.Server.csproj" -c Release -o $serverDir --nologo
 if ($LASTEXITCODE -ne 0) { throw "Failed to publish Boulder.Server (1.4.6.1)." }
 
 & $dotnetExe build "$repoRoot\plugins\Boulder.IntegrationProbe\Boulder.IntegrationProbe.csproj" -c Release --nologo | Out-Null
@@ -103,9 +103,6 @@ $token = 'boulder-1461-acceptance'
     "BindHost": "127.0.0.1",
     "Port": $WebAdminPort,
     "ApiToken": "$token"
-  },
-  "Compat": {
-    "EnableTShockPluginBridge": false
   }
 }
 "@ | Set-Content -Path $cfgPath -Encoding utf8

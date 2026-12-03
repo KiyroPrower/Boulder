@@ -3,18 +3,12 @@
     Runs one Boulder API 2.0 validation suite on a real, isolated dedicated server and saves JSON results.
 
 .DESCRIPTION
-    Native mode publishes Boulder into %TEMP% and generates a disposable small world with a fixed seed.
-    Bridge mode first copies the binaries of an existing TShock-bridge installation (-BridgeSource, only ever
-    read) into the stage and overlays the freshly published binaries on the copy. It requires 1.4.5.8.
-    Nothing outside the stage directory and -ResultsDir is written.
+    Publishes Boulder Native (Terraria 1.4.6.1 / OTAPI 3.3.15) into %TEMP% and generates a disposable small
+    world with a fixed seed. Nothing outside the stage directory and -ResultsDir is written.
 #>
 param(
-    [ValidateSet('events', 'examples', 'hooks', 'bench', 'trace', 'werewolf')][string]$Suite = 'events',
-    [ValidateSet('1.4.5.8', '1.4.6.1')][string]$Target = '1.4.6.1',
-    [ValidateSet('native', 'bridge')][string]$Mode = 'native',
-    [string]$BridgeSource,
-    # Which legacy plugins the copied bridge runs: none (TSAPI alone), only TShockAPI, or everything installed.
-    [ValidateSet('none', 'tshock', 'all')][string]$BridgePlugins = 'tshock',
+    [ValidateSet('events', 'examples', 'hooks', 'bench', 'werewolf')][string]$Suite = 'events',
+    [ValidateSet('1.4.6.1')][string]$Target = '1.4.6.1',
     [int]$Port = 17791,
     [string]$StageRoot = "$env:TEMP\Boulder_Api2_Lab",
     [string]$ResultsDir,
@@ -28,34 +22,14 @@ New-Item -ItemType Directory -Force $ResultsDir | Out-Null
 $userDotnet = Join-Path $env:LOCALAPPDATA 'Microsoft\dotnet\dotnet.exe'
 $dotnet = if (Test-Path $userDotnet) { $env:DOTNET_ROOT = Split-Path -Parent $userDotnet; $userDotnet } else { 'dotnet' }
 
-if ($Mode -eq 'bridge') {
-    if (-not $BridgeSource -or -not (Test-Path (Join-Path $BridgeSource 'bin\TerrariaServer.dll'))) {
-        throw 'Bridge mode needs -BridgeSource pointing at an installation with bin\TerrariaServer.dll.'
-    }
-    if ($Target -ne '1.4.5.8') { throw 'The TShock bridge runs on 1.4.5.8 only.' }
-}
-
-$label = if ($Mode -eq 'bridge') { "bridge-$BridgePlugins" } else { 'native' }
+$label = 'native'
 $stage = Join-Path $StageRoot "$label-$Target-$Suite"
 $server = Join-Path $stage 'server'
 $save = Join-Path $stage 'save'
 if (Test-Path $stage) { Remove-Item $stage -Recurse -Force }
 New-Item -ItemType Directory -Force $server, $save | Out-Null
 
-if ($Mode -eq 'bridge') {
-    # Binaries and legacy plugins only: no databases, logs, backups, or account data leave the source folder.
-    robocopy $BridgeSource $server /E /XD "$BridgeSource\tshock" "$BridgeSource\data" "$BridgeSource\plugins" /XF ServerLog.txt boulder.json /NFL /NDL /NJH /NJS /NP | Out-Null
-    if ($LASTEXITCODE -ge 8) { throw "robocopy failed ($LASTEXITCODE)." }
-    $legacy = Join-Path $server 'ServerPlugins'
-    if ($BridgePlugins -ne 'all') {
-        Get-ChildItem $legacy -Filter *.dll | Where-Object { $BridgePlugins -eq 'none' -or $_.Name -ne 'TShockAPI.dll' } | Remove-Item -Force
-    }
-    # A fresh TShock data folder, pinned to the lab port so it can never bind the real server's port.
-    New-Item -ItemType Directory -Force (Join-Path $server 'tshock') | Out-Null
-    "{ `"Settings`": { `"ServerPort`": $Port, `"RestApiEnabled`": false, `"UseSqlLogs`": false } }" | Set-Content (Join-Path $server 'tshock\config.json') -Encoding ascii
-}
-
-& $dotnet publish "$repo\src\Boulder.Server\Boulder.Server.csproj" -c Release "-p:BoulderTerrariaTarget=$Target" -o $server --nologo -v quiet | Select-String ' error'
+& $dotnet publish "$repo\src\Boulder.Server\Boulder.Server.csproj" -c Release -o $server --nologo -v quiet | Select-String ' error'
 if ($LASTEXITCODE -ne 0) { throw 'Server publish failed.' }
 
 $projects = @(Get-Item "$repo\tests\Boulder.EventLab\Boulder.EventLab.csproj")
@@ -67,7 +41,7 @@ if ($Suite -eq 'hooks') {
 }
 foreach ($project in $projects) {
     $out = Join-Path $server "plugins\$($project.BaseName)"
-    & $dotnet build $project.FullName -c Release "-p:BoulderTerrariaTarget=$Target" -o $out --nologo -v quiet | Select-String ' error'
+    & $dotnet build $project.FullName -c Release -o $out --nologo -v quiet | Select-String ' error'
     if ($LASTEXITCODE -ne 0) { throw "Build failed: $($project.BaseName)" }
     # Host assemblies must come from the server, never from a plugin folder.
     Get-ChildItem $out -Filter *.dll | Where-Object Name -ne "$($project.BaseName).dll" | Remove-Item -Force
@@ -77,7 +51,7 @@ if ($Suite -eq 'bench') {
     # Built outside plugins\ so the benchmark can load them after taking its baseline.
     foreach ($project in Get-ChildItem "$repo\plugins\examples" -Recurse -Filter *.csproj) {
         $out = Join-Path $server "examples-off\$($project.BaseName)"
-        & $dotnet build $project.FullName -c Release "-p:BoulderTerrariaTarget=$Target" -o $out --nologo -v quiet | Select-String ' error'
+        & $dotnet build $project.FullName -c Release -o $out --nologo -v quiet | Select-String ' error'
         if ($LASTEXITCODE -ne 0) { throw "Build failed: $($project.BaseName)" }
         Get-ChildItem $out -Filter *.dll | Where-Object Name -ne "$($project.BaseName).dll" | Remove-Item -Force
     }
@@ -89,15 +63,13 @@ if ($Suite -in 'examples', 'hooks') {
     '{ "PeacefulMode": false, "NpcNameSuffix": "[hooked]" }' | Set-Content "$hookData\config.json" -Encoding ascii
 }
 
-$bridge = if ($Mode -eq 'bridge') { 'true' } else { 'false' }
 @"
 {
   "Server": { "Name": "Boulder Lab", "Port": $Port, "MaxPlayers": 8, "PluginsDirectory": "plugins", "DatabasePath": "data/boulder.db" },
   "Security": { "DefaultGuestGroup": "guest", "RequireLoginToBuild": false },
   "Firewall": { "Enabled": true, "MaxPacketsPerSecond": 600, "AutoKickFlooders": false },
   "Engine": { "TileStorage": { "Provider": "compact", "ValidateOnStartup": true } },
-  "WebAdmin": { "Enabled": false },
-  "Compat": { "EnableTShockPluginBridge": $bridge, "LegacyPluginsDirectory": "ServerPlugins", "TsapiAssemblyPath": "bin/TerrariaServer.dll" }
+  "WebAdmin": { "Enabled": false }
 }
 "@ | Set-Content "$server\boulder.json" -Encoding ascii
 
@@ -119,7 +91,7 @@ try {
     $finishedAt = $null
     while (-not $process.HasExited -and (Get-Date) -lt $deadline) {
         Start-Sleep -Milliseconds 1000
-        # The bridge may not exit by itself after the suite: give it a grace period once results are written.
+        # Give the server a grace period to exit cleanly once results are written.
         if (-not $finishedAt -and (Select-String -Path $log -Pattern '\[LAB\] SUITE_DONE' -Quiet)) { $finishedAt = Get-Date }
         if ($finishedAt -and ((Get-Date) - $finishedAt).TotalSeconds -gt 45) { break }
     }

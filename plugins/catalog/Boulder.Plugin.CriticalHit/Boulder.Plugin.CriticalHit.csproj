@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <BoulderUseEngineApi>true</BoulderUseEngineApi>
+    <Description>Displays colored floating combat text when players hit or critically hit NPCs, classified by weapon type.</Description>
+  </PropertyGroup>
+</Project>

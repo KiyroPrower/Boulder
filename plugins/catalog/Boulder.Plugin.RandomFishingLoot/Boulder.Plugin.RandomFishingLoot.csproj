@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <BoulderUseEngineApi>true</BoulderUseEngineApi>
+    <BoulderUseHooking>true</BoulderUseHooking>
+    <Description>Replaces caught fishing loot based on boss progression stages or random NPC rolls.</Description>
+  </PropertyGroup>
+</Project>

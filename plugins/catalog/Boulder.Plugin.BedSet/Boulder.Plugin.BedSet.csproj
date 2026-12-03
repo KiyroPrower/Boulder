@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>Sets and persists custom per-player respawn points via /shome.</Description>
+  </PropertyGroup>
+</Project>

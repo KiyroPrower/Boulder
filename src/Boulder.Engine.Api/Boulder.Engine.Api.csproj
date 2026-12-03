@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <Description>Boulder API 2.0 Layer 2 — Direct strongly-typed Terraria engine access with CompactTileStorage integrity protection and Terraria 1.4.5.8 / 1.4.6.1 capability adaptation.</Description>
+    <Description>Boulder API 2.0 Layer 2 — Direct strongly-typed Terraria 1.4.6.1 engine access with CompactTileStorage integrity protection and runtime capability adaptation.</Description>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <NoWarn>$(NoWarn);CS1591</NoWarn>
   </PropertyGroup>

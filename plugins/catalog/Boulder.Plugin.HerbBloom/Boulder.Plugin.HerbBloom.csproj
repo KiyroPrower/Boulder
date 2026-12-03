@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <BoulderUseEngineApi>true</BoulderUseEngineApi>
+    <Description>Makes all herbs bloom unconditionally (Shiverthorn-style), prevents un-blooming, and supports optional growth acceleration.</Description>
+  </PropertyGroup>
+</Project>

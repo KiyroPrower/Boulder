@@ -51,7 +51,7 @@
     "subject": "CustomNpcAi",
     "check": "wounded zombie covers clearly more ground than a healthy one",
     "ok": true,
-    "note": "healthy=45px (maxVx=1.00) wounded=161px"
+    "note": "healthy=48px (maxVx=1.00) wounded=161px"
   },
   {
     "subject": "CustomNpcAi",
@@ -69,7 +69,7 @@
     "subject": "CustomNpcAi",
     "check": "after unload a wounded zombie behaves like vanilla",
     "ok": true,
-    "note": "maxVx=1.00 travelled=48px"
+    "note": "maxVx=1.00 travelled=47px"
   },
   {
     "subject": "PacketInspector",
@@ -183,13 +183,13 @@
     "subject": "AdvancedHook",
     "check": "peaceful mode prefix stops the engine\u0027s natural spawning",
     "ok": true,
-    "note": "normal=36 peaceful=0"
+    "note": "normal=34 peaceful=0"
   },
   {
     "subject": "AdvancedHook",
     "check": "turning it off restores spawning",
     "ok": true,
-    "note": "spawned=38"
+    "note": "spawned=39"
   },
   {
     "subject": "AdvancedHook",

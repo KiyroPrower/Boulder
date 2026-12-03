@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <BoulderUseEngineApi>true</BoulderUseEngineApi>
+    <Description>Teleports players to world landmarks: Shimmer, Jungle Temple, Plantera's Bulb, Dungeon, or the last Boss Treasure Bag.</Description>
+  </PropertyGroup>
+</Project>

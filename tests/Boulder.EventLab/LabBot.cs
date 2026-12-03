@@ -40,7 +40,7 @@ internal sealed class LabBot : IDisposable
         _ = Task.Run(ReadLoopAsync);
     }
 
-    /// <summary>The shortest handshake the server (and TShock) accepts, up to the spawn packet.</summary>
+    /// <summary>The shortest handshake the server accepts, up to the spawn packet.</summary>
     public async Task<bool> JoinAsync(int port, int release)
     {
         await ConnectAsync(port);

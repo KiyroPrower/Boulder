@@ -1,0 +1,18 @@
+{
+  "id": "boulder.catalog.showarmors",
+  "name": "ShowArmors",
+  "version": "1.0.6.1-boulder.1",
+  "description": "Displays a player's equipped armor, accessories, and held item using Terraria chat item tags.",
+  "author": "Ak, GanDiXiEn (肝帝熙恩); Boulder port by Boulder Contributors",
+  "entryAssembly": "Boulder.Plugin.ShowArmors.dll",
+  "entryType": "Boulder.Plugin.ShowArmors.ShowArmorsPlugin",
+  "apiVersion": "2.0",
+  "dependencies": [],
+  "permissions": [
+    "showarmors"
+  ],
+  "loadOrder": 100,
+  "supportedTerrariaVersions": [
+    "1.4.6.1"
+  ]
+}

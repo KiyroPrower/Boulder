@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>Enhanced paginated /help command with inline short command hints, line-width wrapping, and detailed command inspection.</Description>
+  </PropertyGroup>
+</Project>

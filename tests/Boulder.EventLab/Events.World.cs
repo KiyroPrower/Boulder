@@ -42,17 +42,12 @@ public sealed partial class LabPlugin
         int x = _ox, y = _oy;
 
         bool active() => Main.tile[x, y].active();
-        async Task empty()
-        {
-            await ResetArea();
-            await Hold(ItemID.DirtBlock, 99);
-        }
+        Task empty() => ResetArea();
 
         async Task stoneThere()
         {
             await ResetArea();
             await Game(() => SetSolid(x, y, TileID.Stone));
-            await Hold(ItemID.CopperPickaxe);
         }
 
         void place() => Tile(_a, 1, x, y, TileID.Dirt);
@@ -78,26 +73,15 @@ public sealed partial class LabPlugin
             w.Write((sbyte)-1);
             w.Write(true);
         });
-        async Task benchReady()
-        {
-            await ResetArea();
-            await Hold(ItemID.WorkBench, 9);
-        }
-
-        await ObserveAndCancel<WorldTilePlaceEvent>(nameof(WorldTilePlaceEvent) + " (packet 79)", benchReady, placeBench,
+        await ObserveAndCancel<WorldTilePlaceEvent>(nameof(WorldTilePlaceEvent) + " (packet 79)", ResetArea, placeBench,
             () => Main.tile[x + 4, y + 9].active() && Main.tile[x + 4, y + 9].type == TileID.WorkBenches);
 
         await ObserveAndCancel<WorldTileBreakEvent>(nameof(WorldTileBreakEvent), stoneThere, mine, () => !active());
 
         void wall() => Tile(_a, 3, x, y, WallID.Stone);
-        async Task wallReady()
-        {
-            await ResetArea();
-            await Hold(ItemID.StoneWall, 99);
-        }
 
-        await ObserveAndCancel<WorldWallUpdateEvent>(nameof(WorldWallUpdateEvent), wallReady, wall, () => Main.tile[x, y].wall == WallID.Stone);
-        await Mutate<WorldWallUpdateEvent>(nameof(WorldWallUpdateEvent), "WallType", wallReady, e => e.WallType = WallID.Wood, wall,
+        await ObserveAndCancel<WorldWallUpdateEvent>(nameof(WorldWallUpdateEvent), ResetArea, wall, () => Main.tile[x, y].wall == WallID.Stone);
+        await Mutate<WorldWallUpdateEvent>(nameof(WorldWallUpdateEvent), "WallType", ResetArea, e => e.WallType = WallID.Wood, wall,
             () => (Main.tile[x, y].wall == WallID.Wood, $"wall={Main.tile[x, y].wall}"));
 
         async Task cup()
@@ -109,7 +93,6 @@ public sealed partial class LabPlugin
                 SetSolid(x + 1, y, TileID.Stone);
                 SetSolid(x, y + 1, TileID.Stone);
             });
-            await Hold(ItemID.WaterBucket);
         }
 
         void pour() => _a.Send(48, w =>

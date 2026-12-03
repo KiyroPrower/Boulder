@@ -1,6 +1,6 @@
 # API 2.0 — Packet API
 
-Verified on the real engine by the `events` suite, section `packet-api` (`results/events-native-*.json`, subject `PacketApi`): all checks pass on both targets, native mode.
+Verified on the real engine by the `events` suite, section `packet-api` (`results/events-native-1.4.6.1.json`, subject `PacketApi`): all checks pass on Terraria 1.4.6.1 in Boulder Native.
 
 ## Pipeline order (inbound)
 
@@ -38,6 +38,6 @@ Everything else uses `RegisterFilter` (raw span) or `SpanPacketReader`/`SpanPack
 
 ## Not promised
 
-- Universal interception: only packets that reach `GetData`/`SendBytes` are seen, and under the TShock bridge packets TShock cancels never arrive.
-- Other packet structs: candidates that are stable across 1.4.5.8 and 1.4.6.1 (layouts compared) are 12, 13, 27, 29, 40, 61, 65, 70, 71, 117, 118. They are decoded internally by the event translator but not exposed as `IPacketService` structs yet. Packet 41 differs between versions (an extra field in 1.4.6.1) and must not be typed.
+- Universal interception: only packets that reach `GetData`/`SendBytes` are seen.
+- Other packet structs: packets 12, 13, 27, 29, 40, 61, 65, 70, 71, 117, 118 are decoded internally by the event translator on Terraria 1.4.6.1, but are not exposed as `IPacketService` structs yet.
 - A client's reaction to a modified or resent packet.

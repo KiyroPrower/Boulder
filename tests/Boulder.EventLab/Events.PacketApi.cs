@@ -73,8 +73,7 @@ public sealed partial class LabPlugin
         (int x, int y) = (_ox, _oy);
         await Handler<TileEditPacket>("typed TileEditPacket: modify reaches the tile", PacketId.TileEdit,
             p => p with { Data = (short)TileID.Stone }, () => Tile(_a, 1, x, y, TileID.Dirt),
-            () => Main.tile[x, y].active() && Main.tile[x, y].type == TileID.Stone,
-            async () => { await ResetArea(); await Hold(ItemID.DirtBlock, 99); });
+            () => Main.tile[x, y].active() && Main.tile[x, y].type == TileID.Stone, ResetArea);
         await Handler<PlaceObjectPacket>("typed PlaceObjectPacket: modify moves the object", PacketId.PlaceObject,
             p => p with { TileX = (short)(p.TileX + 6) }, () => _a.Send(79, w =>
             {
@@ -91,10 +90,10 @@ public sealed partial class LabPlugin
             p => p with { Amount = 21 }, () => { _b.Forget(); Heal(_a, 99); }, () => _b.Got(35, p => S16(p, 1) == 21));
         await Handler<PvpTogglePacket>("typed PvpTogglePacket: modify changes PvP state", PacketId.TogglePvp,
             p => p with { Enabled = false }, () => Pvp(_a, true), () => !PlayerA.hostile,
-            async () => { await AntiSpamPause(); await Game(() => PlayerA.hostile = false); });
+            () => Game(() => PlayerA.hostile = false));
         await Handler<PlayerTeamPacket>("typed PlayerTeamPacket: modify changes the team", PacketId.PlayerTeam,
             p => p with { Team = 5 }, () => Team(_a, 1), () => PlayerA.team == 5,
-            async () => { await AntiSpamPause(); await Game(() => PlayerA.team = 0); });
+            () => Game(() => PlayerA.team = 0));
         int buff = await Game(() => Array.IndexOf(Main.pvpBuff, true, 1));
         await Handler<PlayerAddBuffPacket>("typed PlayerAddBuffPacket: modify is what the victim receives", PacketId.PlayerAddBuff,
             p => p with { DurationTicks = 55 }, () => _a.Send(55, w => { w.Write((byte)_b.Slot); w.Write((ushort)buff); w.Write(600); }),

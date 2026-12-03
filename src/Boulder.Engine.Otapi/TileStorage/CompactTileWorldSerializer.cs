@@ -11,7 +11,7 @@ namespace Boulder.Engine.Otapi.TileStorage;
 /// CompactTileStorage's contiguous column-major CompactTileData[] buffer.
 /// Eliminates ~6.3M (Small) to ~25M (Large) Gen0 CompactTileHandle allocations during SaveWorldTiles
 /// and ~5M to ~20.16M handle allocations during LoadWorldTiles while producing byte-for-byte
-/// identical Terraria .wld binary streams (verified across OTAPI 3.3.14 / 1.4.5.8 and 3.3.15 / 1.4.6.1).
+/// identical Terraria .wld binary streams (verified on OTAPI 3.3.15 / Terraria 1.4.6.1).
 /// </summary>
 internal static class CompactTileWorldSerializer
 {

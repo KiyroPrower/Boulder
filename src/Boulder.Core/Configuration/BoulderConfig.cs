@@ -38,9 +38,6 @@ public sealed class BoulderConfig
 
     public sealed class CompatSettings
     {
-        public bool EnableTShockPluginBridge { get; set; } = false;
-        public string LegacyPluginsDirectory { get; set; } = "ServerPlugins";
-        public string TsapiAssemblyPath { get; set; } = "bin/TerrariaServer.dll";
         public bool MigratedFromTShock { get; set; } = false;
     }
 

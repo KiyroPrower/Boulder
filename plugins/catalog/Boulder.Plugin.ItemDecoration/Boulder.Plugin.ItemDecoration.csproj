@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <BoulderUseEngineApi>true</BoulderUseEngineApi>
+    <Description>Displays floating held-item particles above players' heads, rarity-colored combat text on item switch, and item prefixes in chat.</Description>
+  </PropertyGroup>
+</Project>

@@ -4,7 +4,7 @@
 
 ## Goal
 
-Prove that Boulder Native (`1.4.6.1`, `CompactTileStorage`, zero TShock bridge) with API 2.0 plugins active (hooks, `INpcAiProvider`, `ICombatRuleProvider`, `IPacketService`, `IEventBus`) stays responsive, leak-free, and world-consistent across a continuous 1–2 hour multiplayer session.
+Prove that Boulder Native (`1.4.6.1`, `CompactTileStorage`) with API 2.0 plugins active (hooks, `INpcAiProvider`, `ICombatRuleProvider`, `IPacketService`, `IEventBus`) stays responsive, leak-free, and world-consistent across a continuous 1–2 hour multiplayer session.
 
 ## Setup
 

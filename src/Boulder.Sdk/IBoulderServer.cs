@@ -44,8 +44,7 @@ public interface IBoulderServer
     IWorld? World => null;
     ILowLevelAccess? LowLevel => null;
     ServerMetricsSnapshot GetMetricsSnapshot();
-    IReadOnlyList<LegacyPluginInfo> GetLegacyPlugins() => Array.Empty<LegacyPluginInfo>();
-    bool HasLegacyBridge => false;
+    IReadOnlyList<PluginMetadata> GetLoadedPlugins() => Array.Empty<PluginMetadata>();
     ValueTask SaveWorldAsync(CancellationToken cancellationToken = default);
     void RequestShutdown(string reason = "Server shutting down.");
 

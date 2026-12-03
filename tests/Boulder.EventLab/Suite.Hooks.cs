@@ -265,10 +265,9 @@ public sealed partial class LabPlugin
             return Verdict(result == 42 && ReferenceEquals(instance, npc) && argument is 5, $"result={result}");
         });
 
-        await Case("Missing method", "differs between targets and is detected up front", () =>
+        await Case("RemoteClient.Activate and null guard", "1.4.6.1 Activate exists and null method is refused", () =>
         {
             MethodInfo? activate = typeof(RemoteClient).GetMethod("Activate");
-            bool expected = Release >= 329 ? activate is not null : activate is null;
             bool refused = false;
             try
             {
@@ -279,7 +278,7 @@ public sealed partial class LabPlugin
                 refused = true;
             }
 
-            return Task.FromResult(Verdict(expected && refused, $"release={Release} RemoteClient.Activate={(activate is null ? "absent" : "present")} nullRefused={refused}"));
+            return Task.FromResult(Verdict(activate is not null && refused, $"release={Release} RemoteClient.Activate={(activate is null ? "absent" : "present")} nullRefused={refused}"));
         });
         await Case("By-ref parameters", "prefix is refused with guidance", () =>
         {

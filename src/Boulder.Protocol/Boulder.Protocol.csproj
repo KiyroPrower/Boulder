@@ -1,5 +1,5 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <Description>Zero-allocation Terraria 1.4.5 binary protocol reader, writer, packet definitions, and middleware pipeline.</Description>
+    <Description>Zero-allocation Terraria 1.4.6.1 binary protocol reader, writer, packet definitions, and middleware pipeline.</Description>
   </PropertyGroup>
 </Project>

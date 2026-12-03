@@ -1,4 +1,3 @@
-using System.Buffers.Binary;
 using System.Collections.Concurrent;
 using System.Diagnostics;
 using System.Reflection;
@@ -26,18 +25,15 @@ using ModFramework;
 using OTAPI;
 using Terraria;
 using Terraria.Chat;
-using Terraria.GameContent.NetModules;
 using Terraria.IO;
 using Terraria.Localization;
-using Terraria.Net;
 
 namespace Boulder.Engine.Otapi;
 
 /// <summary>
-/// Direct OTAPI 3.3.14 (Terraria 1.4.5.x) Server Engine.
-/// Replaces BOTH TerrariaServerAPI (TSAPI) and TShock by wiring Boulder's zero-allocation
-/// packet pipeline, firewall, O(1) spatial regions, async SQLite WAL storage, 60 TPS profiler,
-/// and hot-reloadable plugin bus directly onto OTAPI.
+/// Direct OTAPI 3.3.15 (Terraria 1.4.6.1) Server Engine.
+/// Wires Boulder's zero-allocation packet pipeline, firewall, O(1) spatial regions,
+/// async SQLite WAL storage, 60 TPS profiler, and hot-reloadable plugin bus directly onto OTAPI.
 /// </summary>
 public sealed partial class OtapiServerEngine : IBoulderServer, IDisposable
 {
@@ -53,14 +49,8 @@ public sealed partial class OtapiServerEngine : IBoulderServer, IDisposable
     private readonly BanRepository _bans;
     private readonly SscService _ssc;
     private readonly LiveConsoleHub _consoleHub;
-    private readonly TShockCompatBridge _compatBridge;
     private readonly OtapiWorldAdapter _worldAdapter;
     private readonly ILogger<OtapiServerEngine> _logger;
-
-    private static readonly HashSet<string> BridgeSafeBoulderCommands = new(StringComparer.OrdinalIgnoreCase)
-    {
-        "boulder", "bstatus", "tps", "profiler", "prof", "bplugins", "bregion", "bapi"
-    };
 
     private readonly ConcurrentQueue<Action> _mainThreadQueue = new();
     private readonly OtapiPlayerAdapter?[] _players = new OtapiPlayerAdapter?[256];
@@ -70,7 +60,6 @@ public sealed partial class OtapiServerEngine : IBoulderServer, IDisposable
     private long _lastTickTimestamp;
     private bool _inDoUpdate;
     private bool _hooksInstalled;
-    private bool _earlyCommandHooksInstalled;
     private bool _tileHookInstalled;
     private bool _isRunning;
     private bool _headlessMode;
@@ -91,8 +80,8 @@ public sealed partial class OtapiServerEngine : IBoulderServer, IDisposable
         BanRepository bans,
         SscService ssc,
         LiveConsoleHub consoleHub,
-        TShockCompatBridge compatBridge,
-        ILogger<OtapiServerEngine> logger)
+        ILogger<OtapiServerEngine> logger,
+        Func<IReadOnlyList<PluginMetadata>>? loadedPluginsProvider = null)
     {
         _config = config;
         _configPath = configPath;
@@ -106,8 +95,8 @@ public sealed partial class OtapiServerEngine : IBoulderServer, IDisposable
         _bans = bans;
         _ssc = ssc;
         _consoleHub = consoleHub;
-        _compatBridge = compatBridge;
         _logger = logger;
+        LoadedPluginsProvider = loadedPluginsProvider;
         _worldAdapter = new OtapiWorldAdapter(RunNowOrQueue);
         // Created eagerly: plugins reach these from background threads.
         _items = new OtapiItemManager(RunNowOrQueue, () => Extensibility);
@@ -118,6 +107,7 @@ public sealed partial class OtapiServerEngine : IBoulderServer, IDisposable
     public string Version => "0.6.0-alpha.1";
 
     // --- Boulder API 2.0 services (assigned by the host before plugins load) ---
+    public Func<IReadOnlyList<PluginMetadata>>? LoadedPluginsProvider { get; set; }
     public Boulder.Sdk.Threading.IGameThreadDispatcher? Dispatcher { get; set; }
     public Boulder.Sdk.Versioning.IEngineCapabilityRegistry? Capabilities { get; set; }
     public Boulder.Sdk.Gameplay.IGameplayRulesEngine? GameplayRules { get; set; }
@@ -129,13 +119,11 @@ public sealed partial class OtapiServerEngine : IBoulderServer, IDisposable
     public long ActiveTileStorageBytes => _tileStorage?.EstimatedManagedBytes ?? 0L;
     public string EngineName => _headlessMode
         ? "Boulder Control Plane (Headless)"
-        : _compatBridge.IsActive
-            ? $"OTAPI {typeof(Terraria.Program).Assembly.GetName().Version} + TShock Compat Bridge (.NET {Environment.Version.Major}.{Environment.Version.Minor})"
-            : $"OTAPI {typeof(Terraria.Program).Assembly.GetName().Version} (tile={_activeTileProvider}, .NET {Environment.Version.Major}.{Environment.Version.Minor})";
+        : $"OTAPI {typeof(Terraria.Program).Assembly.GetName().Version} (tile={_activeTileProvider}, .NET {Environment.Version.Major}.{Environment.Version.Minor})";
     public bool IsRunning => _isRunning;
     public int MaxPlayers => _config.Server.MaxPlayers;
-    public bool HasLegacyBridge => _compatBridge.IsActive;
-    public IReadOnlyList<LegacyPluginInfo> GetLegacyPlugins() => _compatBridge.GetLoadedLegacyPlugins();
+    public IReadOnlyList<PluginMetadata> GetLoadedPlugins() =>
+        LoadedPluginsProvider?.Invoke() ?? Array.Empty<PluginMetadata>();
 
     public IReadOnlyList<IBoulderPlayer> OnlinePlayers
     {
@@ -226,31 +214,8 @@ public sealed partial class OtapiServerEngine : IBoulderServer, IDisposable
         }
     }
 
-    public async ValueTask<bool> ExecuteCommandAsync(ICommandSender sender, string rawCommand, CancellationToken cancellationToken = default)
-    {
-        if (ShouldHandleInBoulder(rawCommand))
-        {
-            return await _commands.DispatchAsync(sender, rawCommand, cancellationToken).ConfigureAwait(false);
-        }
-
-        if (_compatBridge.IsActive)
-        {
-            long beforeSeq = _consoleHub.GetRecent(1).FirstOrDefault()?.Sequence ?? 0;
-            bool ok = _compatBridge.TryExecuteLegacyCommand(rawCommand);
-            foreach (ConsoleLogEntry entry in _consoleHub.GetRecent(50))
-            {
-                if (entry.Sequence > beforeSeq &&
-                    !string.Equals(entry.Category, sender.Name, StringComparison.OrdinalIgnoreCase))
-                {
-                    sender.SendMessage(entry.Message);
-                }
-            }
-
-            return ok;
-        }
-
-        return await _commands.DispatchAsync(sender, rawCommand, cancellationToken).ConfigureAwait(false);
-    }
+    public ValueTask<bool> ExecuteCommandAsync(ICommandSender sender, string rawCommand, CancellationToken cancellationToken = default) =>
+        _commands.DispatchAsync(sender, rawCommand, cancellationToken);
 
     public void RunOnMainThread(Action action)
     {
@@ -357,7 +322,7 @@ public sealed partial class OtapiServerEngine : IBoulderServer, IDisposable
     }
 
     /// <summary>
-    /// Installs direct OTAPI hooks and launches the Terraria 1.4.5.x dedicated server.
+    /// Installs direct OTAPI hooks and launches the Terraria 1.4.6.1 dedicated server.
     /// Blocks until the Terraria dedicated server exits.
     /// </summary>
     public void LaunchTerrariaDedicatedServer(string[] cliArgs)
@@ -366,22 +331,15 @@ public sealed partial class OtapiServerEngine : IBoulderServer, IDisposable
         string[] mergedArgs = BuildLaunchArgs(cliArgs);
 
         // Ensure OTAPI embedded resources (Ionic.Zip.CF.dll, etc.) and Terraria.Program.SavePath are
-        // initialized BEFORE touching Terraria.Main or installing any hooks — required in pure Boulder mode.
+        // initialized BEFORE touching Terraria.Main or installing any hooks.
         EnsureOtapiEnvironment(mergedArgs);
-
-        // Install Boulder's early command interceptors BEFORE TSAPI attaches so native Boulder commands
-        // (/happiness, /bplugins, /boulder, /tps, /profiler, etc.) run before TShock rejects them as unknown.
-        InstallEarlyCommandHooks();
-
-        // Attach TShock 6.x Legacy Plugin Compatibility Bridge (if enabled) so TSAPI loads ServerPlugins/
-        bool bridged = _compatBridge.TryAttachBeforeLaunch(mergedArgs);
 
         InstallOtapiHooks();
         _isRunning = true;
         _events.Publish(new ServerStartingEvent(_config.Server.Port, _config.Server.MaxPlayers));
 
-        _logger.LogInformation("Launching Terraria {Version} (protocol {Protocol}) dedicated server via Boulder OTAPI engine (port={Port}, maxPlayers={Max}, tileStorage={TileStorage}, legacyBridge={Bridge})...",
-            Main.versionNumber, Main.curRelease, _config.Server.Port, _config.Server.MaxPlayers, _activeTileProvider, bridged);
+        _logger.LogInformation("Launching Terraria {Version} (protocol {Protocol}) dedicated server via Boulder OTAPI engine (port={Port}, maxPlayers={Max}, tileStorage={TileStorage})...",
+            Main.versionNumber, Main.curRelease, _config.Server.Port, _config.Server.MaxPlayers, _activeTileProvider);
 
         try
         {
@@ -392,7 +350,6 @@ public sealed partial class OtapiServerEngine : IBoulderServer, IDisposable
             _isRunning = false;
             PublishStopping("Server exited.");
             UninstallOtapiHooks();
-            _compatBridge.DeInitialize();
             _tileStorage?.Dispose();
             _events.Publish(new ServerStoppedEvent(_shutdownReason));
         }
@@ -486,7 +443,7 @@ public sealed partial class OtapiServerEngine : IBoulderServer, IDisposable
 
     private void InstallTileStorageProviderBeforeMainCctor()
     {
-        if (_tileHookInstalled || _config.Compat.EnableTShockPluginBridge)
+        if (_tileHookInstalled)
         {
             return;
         }
@@ -547,18 +504,6 @@ public sealed partial class OtapiServerEngine : IBoulderServer, IDisposable
         return fallback;
     }
 
-    private void InstallEarlyCommandHooks()
-    {
-        if (_earlyCommandHooksInstalled)
-        {
-            return;
-        }
-
-        Hooks.MessageBuffer.GetData += OnOtapiEarlyChatCommand;
-        Hooks.Main.CommandProcess += OnOtapiConsoleCommand;
-        _earlyCommandHooksInstalled = true;
-    }
-
     private void InstallOtapiHooks()
     {
         if (_hooksInstalled)
@@ -566,8 +511,9 @@ public sealed partial class OtapiServerEngine : IBoulderServer, IDisposable
             return;
         }
 
-        // 1. Direct OTAPI packet (inbound + outbound), UUID, WorldGen, and NPC hooks
+        // 1. Direct OTAPI packet (inbound + outbound), console command, UUID, WorldGen, and NPC hooks
         Hooks.MessageBuffer.GetData += OnOtapiGetData;
+        Hooks.Main.CommandProcess += OnOtapiConsoleCommand;
         Hooks.NetMessage.SendData += OnOtapiSendData;
         Hooks.NetMessage.SendBytes += OnOtapiSendBytes;
         Hooks.MessageBuffer.ClientUUIDReceived += OnOtapiClientUuid;
@@ -581,11 +527,11 @@ public sealed partial class OtapiServerEngine : IBoulderServer, IDisposable
 
         // On the first player join vanilla starts a thread that JITs every type in OTAPI.dll. Some reference
         // assemblies a dedicated server does not ship, so Assembly.GetTypes() throws on that thread and kills
-        // the process. A server does not need the preload (TSAPI disables it the same way).
+        // the process. A server does not need the preload.
         Main.SkipAssemblyLoad = true;
 
         // Guarantee Main.tile uses CompactTileStorage even if Terraria.Main..cctor() was triggered early
-        if (!_compatBridge.IsActive && _activeTileProvider == "compact" && Main.tile is not CompactTileStorage)
+        if (_activeTileProvider == "compact" && Main.tile is not CompactTileStorage)
         {
             var compact = new CompactTileStorage(
                 Math.Max(1, Main.maxTilesX + 1),
@@ -608,7 +554,7 @@ public sealed partial class OtapiServerEngine : IBoulderServer, IDisposable
 
         _hooksInstalled = true;
         ActivateApi2();
-        _logger.LogInformation("Direct OTAPI {Version} hooks installed (tileStorage={TileStorage}, zero TSAPI/TShock layer).",
+        _logger.LogInformation("Direct OTAPI {Version} hooks installed (tileStorage={TileStorage}).",
             typeof(Terraria.Program).Assembly.GetName().Version, _activeTileProvider);
     }
 
@@ -621,6 +567,7 @@ public sealed partial class OtapiServerEngine : IBoulderServer, IDisposable
 
         DeactivateApi2();
         Hooks.MessageBuffer.GetData -= OnOtapiGetData;
+        Hooks.Main.CommandProcess -= OnOtapiConsoleCommand;
         Hooks.NetMessage.SendData -= OnOtapiSendData;
         Hooks.NetMessage.SendBytes -= OnOtapiSendBytes;
         Hooks.MessageBuffer.ClientUUIDReceived -= OnOtapiClientUuid;
@@ -628,13 +575,6 @@ public sealed partial class OtapiServerEngine : IBoulderServer, IDisposable
         Hooks.NPC.Killed -= OnOtapiNpcKilled;
         Hooks.WorldGen.HardmodeTileUpdate -= OnOtapiHardmodeTileUpdate;
         Hooks.WorldGen.Meteor -= OnOtapiMeteor;
-
-        if (_earlyCommandHooksInstalled)
-        {
-            Hooks.MessageBuffer.GetData -= OnOtapiEarlyChatCommand;
-            Hooks.Main.CommandProcess -= OnOtapiConsoleCommand;
-            _earlyCommandHooksInstalled = false;
-        }
 
         On.Terraria.Main.DoUpdate -= OnTerrariaDoUpdate;
         Main.OnTickForThirdPartySoftwareOnly -= OnThirdPartyTick;
@@ -663,12 +603,6 @@ public sealed partial class OtapiServerEngine : IBoulderServer, IDisposable
     /// </summary>
     private void ConfigureGnsTransportCompatibility()
     {
-        FieldInfo? useGnsField = typeof(Netplay).GetField("UseGNS", BindingFlags.Static | BindingFlags.Public);
-        if (useGnsField is null || useGnsField.FieldType != typeof(bool))
-        {
-            return; // Terraria 1.4.5.x (no GNS field)
-        }
-
         if (NativeLibrary.TryLoad("GNS_Wrapper", typeof(OtapiServerEngine).Assembly, null, out nint handle))
         {
             NativeLibrary.Free(handle);
@@ -677,7 +611,7 @@ public sealed partial class OtapiServerEngine : IBoulderServer, IDisposable
             return;
         }
 
-        useGnsField.SetValue(null, false);
+        Netplay.UseGNS = false;
         _logger.LogWarning(
             "Terraria 1.4.6+ native 'GNS_Wrapper' is unavailable for {Arch} (OTAPI 3.3.15 omits x64 binary). Disabled Netplay.UseGNS; standard Terraria TCP transport active.",
             RuntimeInformation.ProcessArchitecture);
@@ -685,7 +619,7 @@ public sealed partial class OtapiServerEngine : IBoulderServer, IDisposable
 
     private void OnTerrariaClearWorld(On.Terraria.WorldGen.orig_clearWorld orig)
     {
-        if (!_compatBridge.IsActive && _tileStorage is CompactTileStorage compact && Main.maxTilesX > 0 && Main.maxTilesY > 0)
+        if (_tileStorage is CompactTileStorage compact && Main.maxTilesX > 0 && Main.maxTilesY > 0)
         {
             int targetW = Main.maxTilesX + 1;
             int targetH = Main.maxTilesY + 1;
@@ -700,7 +634,7 @@ public sealed partial class OtapiServerEngine : IBoulderServer, IDisposable
 
     private int OnTerrariaSaveWorldTiles(On.Terraria.IO.WorldFile.orig_SaveWorldTiles orig, BinaryWriter writer)
     {
-        if (!_compatBridge.IsActive && Main.tile is CompactTileStorage compact &&
+        if (Main.tile is CompactTileStorage compact &&
             CompactTileWorldSerializer.TrySaveWorldTiles(compact, writer, out int endPosition))
         {
             return endPosition;
@@ -716,7 +650,7 @@ public sealed partial class OtapiServerEngine : IBoulderServer, IDisposable
         int g0Before = GC.CollectionCount(0);
 
         bool usedFastPath = false;
-        if (!_compatBridge.IsActive && Main.tile is CompactTileStorage compact)
+        if (Main.tile is CompactTileStorage compact)
         {
             usedFastPath = CompactTileWorldSerializer.TryLoadWorldTiles(compact, reader, importance);
         }
@@ -898,7 +832,7 @@ public sealed partial class OtapiServerEngine : IBoulderServer, IDisposable
             OtapiPlayerAdapter? player = (uint)clientId < (uint)_players.Length ? _players[clientId] : null;
             if (player is not null)
             {
-                if (!_compatBridge.IsActive && _config.Security.RequireLoginToBuild)
+                if (_config.Security.RequireLoginToBuild)
                 {
                     if (!player.IsAuthenticated)
                     {
@@ -1002,9 +936,7 @@ public sealed partial class OtapiServerEngine : IBoulderServer, IDisposable
         // Vanilla sends packet 129 (finished connecting) right before greetPlayer; clients never send it back.
         _events.Publish(new PlayerInitializedEvent(adapter));
 
-        bool tshockHandlesMotd = _compatBridge.IsActive &&
-            File.Exists(Path.Combine(AppContext.BaseDirectory, "tshock", "motd.txt"));
-        if (!tshockHandlesMotd && !string.IsNullOrWhiteSpace(_config.Server.Motd))
+        if (!string.IsNullOrWhiteSpace(_config.Server.Motd))
         {
             string formattedMotd = FormatMotd(
                 _config.Server.Motd,
@@ -1026,8 +958,7 @@ public sealed partial class OtapiServerEngine : IBoulderServer, IDisposable
         ExtractIpAddress(slot),
         _pendingUuids[slot] ?? string.Empty,
         _permissions,
-        RunOnMainThread,
-        _compatBridge.HasLegacyPermission);
+        RunOnMainThread);
 
     private void OnTerrariaRemoteClientReset(On.Terraria.RemoteClient.orig_Reset orig, RemoteClient self)
     {
@@ -1073,14 +1004,14 @@ public sealed partial class OtapiServerEngine : IBoulderServer, IDisposable
             if (text.StartsWith(prefix, StringComparison.Ordinal))
             {
                 string cmdText = text[prefix.Length..];
-                if (ShouldHandleInBoulder(cmdText))
+                if (_commands.HasCommand(cmdText))
                 {
                     message?.Consume();
                     _ = DispatchPlayerCommandAsync(player, cmdText);
                     return;
                 }
 
-                // When legacy bridge is active, let TShock / ServerPlugins handle non-Boulder commands natively
+                // Fall through to vanilla Terraria chat commands (/playing, /me, /p, /roll, etc.)
                 orig(self, message, clientId);
                 return;
             }
@@ -1100,76 +1031,6 @@ public sealed partial class OtapiServerEngine : IBoulderServer, IDisposable
         }
 
         orig(self, message, clientId);
-    }
-
-    /// <summary>
-    /// Runs BEFORE TSAPI's MessageBuffer.GetData handler so in-game chat commands owned by Boulder
-    /// (native plugins like /happiness or bridge-safe commands like /bplugins, /tps, /boulder)
-    /// execute cleanly instead of being rejected by TShock as unknown commands.
-    /// </summary>
-    private void OnOtapiEarlyChatCommand(object? sender, Hooks.MessageBuffer.GetDataEventArgs args)
-    {
-        if (!_compatBridge.IsActive || args.Result == HookResult.Cancel || args.Instance is null ||
-            args.PacketId != (byte)PacketId.LoadNetModule)
-        {
-            return;
-        }
-
-        int clientId = args.Instance.whoAmI;
-        OtapiPlayerAdapter? player = (uint)clientId < (uint)_players.Length ? _players[clientId] : null;
-        if (player is null)
-        {
-            return;
-        }
-
-        int payloadStart = args.ReadOffset;
-        int payloadLen = Math.Max(0, args.Length - (payloadStart - args.Start));
-        byte[] buf = args.Instance.readBuffer;
-        if (payloadStart < 0 || payloadLen < 4 || payloadStart + payloadLen > buf.Length)
-        {
-            return;
-        }
-
-        ushort moduleId = BinaryPrimitives.ReadUInt16LittleEndian(buf.AsSpan(payloadStart, 2));
-        if (moduleId != NetManager.Instance.GetId<NetTextModule>())
-        {
-            return;
-        }
-
-        try
-        {
-            using var ms = new MemoryStream(buf, payloadStart + 2, payloadLen - 2, writable: false);
-            using var br = new BinaryReader(ms);
-            ChatMessage message = ChatMessage.Deserialize(br);
-            string text = message?.Text ?? string.Empty;
-            if (string.IsNullOrWhiteSpace(text))
-            {
-                return;
-            }
-
-            string prefix = string.IsNullOrEmpty(_config.Server.CommandPrefix) ? "/" : _config.Server.CommandPrefix;
-            string? cmdText = null;
-            if (text.StartsWith(prefix, StringComparison.Ordinal))
-            {
-                cmdText = text[prefix.Length..];
-            }
-            else if (text.StartsWith('.') && prefix != ".")
-            {
-                cmdText = text[1..];
-            }
-
-            if (string.IsNullOrWhiteSpace(cmdText) || !ShouldHandleInBoulder(cmdText))
-            {
-                return;
-            }
-
-            args.Result = HookResult.Cancel;
-            _ = DispatchPlayerCommandAsync(player, cmdText);
-        }
-        catch
-        {
-            // Fall through cleanly to normal NetTextModule handling on malformed payloads
-        }
     }
 
     internal static string FormatMotd(
@@ -1210,7 +1071,7 @@ public sealed partial class OtapiServerEngine : IBoulderServer, IDisposable
             return;
         }
 
-        if (!ShouldHandleInBoulder(args.Command))
+        if (!_commands.HasCommand(args.Command))
         {
             return;
         }
@@ -1223,54 +1084,6 @@ public sealed partial class OtapiServerEngine : IBoulderServer, IDisposable
         }
     }
 
-    private bool ShouldHandleInBoulder(string rawCommand)
-    {
-        if (!_compatBridge.IsActive)
-        {
-            return _commands.HasCommand(rawCommand);
-        }
-
-        string trimmed = rawCommand.Trim();
-        if (trimmed.StartsWith('/') || trimmed.StartsWith('.'))
-        {
-            trimmed = trimmed[1..].Trim();
-        }
-
-        int sp = trimmed.IndexOf(' ');
-        string cmdName = (sp > 0 ? trimmed[..sp] : trimmed).ToLowerInvariant();
-        if (cmdName.Length == 0 || !_commands.HasCommand(cmdName))
-        {
-            return false;
-        }
-
-        if (BridgeSafeBoulderCommands.Contains(cmdName))
-        {
-            return true;
-        }
-
-        if (_commands is Boulder.Core.Commands.CommandRegistry registry && registry.IsProviderCommand(cmdName))
-        {
-            return true;
-        }
-
-        // Always route native Boulder plugin commands (non-boulder.core) straight to Boulder!
-        foreach (RegisteredCommandInfo info in _commands.GetAllCommands())
-        {
-            if (string.Equals(info.OwnerId, "boulder.core", StringComparison.OrdinalIgnoreCase))
-            {
-                continue;
-            }
-
-            if (string.Equals(info.Name, cmdName, StringComparison.OrdinalIgnoreCase) ||
-                info.Aliases.Any(a => string.Equals(a, cmdName, StringComparison.OrdinalIgnoreCase)))
-            {
-                return true;
-            }
-        }
-
-        return false;
-    }
-
     private void OnOtapiSendData(object? sender, Hooks.NetMessage.SendDataEventArgs args)
     {
         if (args.Event == HookEvent.Before && args.MsgType == (int)PacketId.WorldInfo)
@@ -1280,9 +1093,9 @@ public sealed partial class OtapiServerEngine : IBoulderServer, IDisposable
     }
 
     /// <summary>
-    /// Guards vanilla Terraria 1.4.5 clients against ArgumentOutOfRangeException in Main.UpdateWeather:
+    /// Guards vanilla Terraria 1.4.6.1 clients against ArgumentOutOfRangeException in Main.UpdateWeather:
     /// vanilla computes rand.Next((int)(num5 * (2f - windSpeedTarget) / 2f)), which crashes any client
-    /// if a plugin (e.g., Sandstorm/Challenger) or saved world sets windSpeedTarget >= 2f or maxRaining >= 2f.
+    /// if a plugin or saved world sets windSpeedTarget >= 2f or maxRaining >= 2f.
     /// </summary>
     private void SanitizeWeatherState()
     {
@@ -1290,7 +1103,7 @@ public sealed partial class OtapiServerEngine : IBoulderServer, IDisposable
         {
             float bad = Main.windSpeedTarget;
             Main.windSpeedTarget = float.IsFinite(bad) ? Math.Clamp(bad, -0.8f, 0.8f) : 0f;
-            _logger.LogWarning("Sanitized out-of-range windSpeedTarget ({Bad}) -> {Fixed} to prevent vanilla 1.4.5 client UpdateWeather crash.", bad, Main.windSpeedTarget);
+            _logger.LogWarning("Sanitized out-of-range windSpeedTarget ({Bad}) -> {Fixed} to prevent vanilla 1.4.6.1 client UpdateWeather crash.", bad, Main.windSpeedTarget);
         }
 
         if (float.IsNaN(Main.windSpeedCurrent) || float.IsInfinity(Main.windSpeedCurrent) || Math.Abs(Main.windSpeedCurrent) > 0.8f)
@@ -1302,7 +1115,7 @@ public sealed partial class OtapiServerEngine : IBoulderServer, IDisposable
         {
             float badRain = Main.maxRaining;
             Main.maxRaining = float.IsFinite(badRain) ? Math.Clamp(badRain, 0f, 1.0f) : 0f;
-            _logger.LogWarning("Sanitized out-of-range maxRaining ({Bad}) -> {Fixed} to prevent vanilla 1.4.5 client UpdateWeather crash.", badRain, Main.maxRaining);
+            _logger.LogWarning("Sanitized out-of-range maxRaining ({Bad}) -> {Fixed} to prevent vanilla 1.4.6.1 client UpdateWeather crash.", badRain, Main.maxRaining);
         }
     }
 
@@ -1534,6 +1347,5 @@ public sealed partial class OtapiServerEngine : IBoulderServer, IDisposable
     public void Dispose()
     {
         UninstallOtapiHooks();
-        _compatBridge.Dispose();
     }
 }

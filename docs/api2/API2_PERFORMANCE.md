@@ -1,10 +1,10 @@
 # API 2.0 — Performance
 
-Method: each figure is the **median of 15 timed rounds** (after warm-up) of a batch of operations, with the standard deviation across rounds and bytes allocated per operation. Raw data: `results/bench-host.json`, `results/bench-engine-1.4.6.1.json`, `results/bench-engine-1.4.5.8.json`. One machine, one session, with other programs running (a game server was in use): **treat as orders of magnitude, not guarantees**. Large standard deviations are shown, not hidden.
+Method: each figure is the **median of 15 timed rounds** (after warm-up) of a batch of operations, with the standard deviation across rounds and bytes allocated per operation. Raw data: `results/bench-host.json`, `results/bench-engine-1.4.6.1.json`. One machine, one session, with other programs running (a game server was in use): **treat as orders of magnitude, not guarantees**. Large standard deviations are shown, not hidden.
 
 ```powershell
 dotnet run --project tests/Boulder.Benchmarks -c Release -- docs/api2/results/bench-host.json
-powershell -File scripts/run-api2-lab.ps1 -Suite bench -Target 1.4.6.1
+powershell -File scripts/run-api2-lab.ps1 -Suite bench
 ```
 
 ## Host side (no engine)
@@ -24,7 +24,7 @@ powershell -File scripts/run-api2-lab.ps1 -Suite bench -Target 1.4.6.1
 
 The cross-thread dispatcher figure is queue overhead only: in the real game the call waits for the next tick (up to ~16 ms). Never block the game thread waiting for it.
 
-## On the real engine (1.4.6.1; 1.4.5.8 is in its JSON)
+## On the real engine (Terraria 1.4.6.1)
 
 | Operation | Median | Std dev |
 | :--- | ---: | ---: |

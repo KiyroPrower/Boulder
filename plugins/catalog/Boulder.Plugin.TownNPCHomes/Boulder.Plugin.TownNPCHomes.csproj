@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <BoulderUseEngineApi>true</BoulderUseEngineApi>
+    <Description>Teleports town NPCs back to their assigned homes via /npchome or immediately upon room assignment.</Description>
+  </PropertyGroup>
+</Project>

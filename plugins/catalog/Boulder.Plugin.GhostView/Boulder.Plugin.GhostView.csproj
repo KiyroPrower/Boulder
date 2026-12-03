@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <BoulderUseEngineApi>true</BoulderUseEngineApi>
+    <Description>Turns dead players into spectating ghosts and preserves respawn cooldown across disconnects.</Description>
+  </PropertyGroup>
+</Project>

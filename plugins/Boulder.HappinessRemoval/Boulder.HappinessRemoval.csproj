@@ -1,7 +1,12 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <Description>Native hot-reloadable Boulder plugin that removes NPC Happiness penalties on vanilla Terraria 1.4.5 clients using dialogue-scoped per-player WorldInfo + Lovestruck overrides.</Description>
+    <Description>Native hot-reloadable Boulder plugin that removes NPC Happiness penalties on vanilla Terraria 1.4.6.1 clients using dialogue-scoped per-player WorldInfo + Lovestruck overrides.</Description>
   </PropertyGroup>
+
+  <ItemGroup>
+    <None Update="plugin.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="CREDITS.md" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\Boulder.Sdk\Boulder.Sdk.csproj">

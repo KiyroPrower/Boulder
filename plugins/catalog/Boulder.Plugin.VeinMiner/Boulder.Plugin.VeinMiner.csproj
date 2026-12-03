@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <BoulderUseEngineApi>true</BoulderUseEngineApi>
+    <Description>Chain-mines contiguous ore veins with region protection, inventory delivery, and reward exchange rules.</Description>
+  </PropertyGroup>
+</Project>

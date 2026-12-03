@@ -11,7 +11,7 @@ namespace Boulder.Engine.Otapi.Events;
 /// Turns inbound client packets into typed Boulder events and gameplay-rule evaluations.
 /// Runs before vanilla processes the packet. Modifications are patched into the payload in place;
 /// a <c>false</c> result drops the packet. Field offsets follow the MessageBuffer.GetData reader
-/// order, identical in OTAPI 3.3.14 and 3.3.15 for every packet handled here.
+/// order in OTAPI 3.3.15 (Terraria 1.4.6.1) for every packet handled here.
 /// </summary>
 internal sealed class PacketEventTranslator
 {

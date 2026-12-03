@@ -6,7 +6,7 @@
   "author": "Boulder Team",
   "entryAssembly": "Boulder.WelcomePlugin.dll",
   "entryType": "Boulder.WelcomePlugin.WelcomePlugin",
-  "apiVersion": "1.0",
+  "apiVersion": "2.0",
   "dependencies": [],
   "optionalDependencies": [],
   "conflicts": [],

@@ -1,0 +1,18 @@
+{
+  "id": "boulder.catalog.townnpchomes",
+  "name": "TownNPCHomes",
+  "version": "1.2.0.0-boulder.1",
+  "description": "Teleports town NPCs back to their assigned homes via /npchome or immediately when rooms are assigned.",
+  "author": "Prism (棱镜), YuXue (羽学); Boulder port by Boulder Contributors",
+  "entryAssembly": "Boulder.Plugin.TownNPCHomes.dll",
+  "entryType": "Boulder.Plugin.TownNPCHomes.TownNPCHomesPlugin",
+  "apiVersion": "2.0",
+  "dependencies": [],
+  "permissions": [
+    "townnpchomes.use"
+  ],
+  "loadOrder": 100,
+  "supportedTerrariaVersions": [
+    "1.4.6.1"
+  ]
+}

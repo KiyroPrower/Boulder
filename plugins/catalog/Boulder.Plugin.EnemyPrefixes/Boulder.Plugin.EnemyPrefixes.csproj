@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <BoulderUseEngineApi>true</BoulderUseEngineApi>
+    <Description>Ordinary monsters can spawn with a prefix: stronger, faster, with biome or type effects.</Description>
+  </PropertyGroup>
+</Project>

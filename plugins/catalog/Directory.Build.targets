@@ -1,0 +1,19 @@
+<Project>
+  <!-- Shared by every catalog plugin: host contracts come from Boulder.Server, so they are never copied next to the plugin DLL. -->
+  <ItemGroup>
+    <ProjectReference Include="$(MSBuildThisFileDirectory)..\..\src\Boulder.Sdk\Boulder.Sdk.csproj" Private="false" ExcludeAssets="runtime" />
+    <ProjectReference Include="$(MSBuildThisFileDirectory)..\..\src\Boulder.Protocol\Boulder.Protocol.csproj" Private="false" ExcludeAssets="runtime" />
+    <None Update="plugin.json" CopyToOutputDirectory="PreserveNewest" Condition="Exists('plugin.json')" />
+    <None Update="CREDITS.md" CopyToOutputDirectory="PreserveNewest" Condition="Exists('CREDITS.md')" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(BoulderUseEngineApi)' == 'true'">
+    <ProjectReference Include="$(MSBuildThisFileDirectory)..\..\src\Boulder.Engine.Api\Boulder.Engine.Api.csproj" Private="false" ExcludeAssets="runtime" />
+    <PackageReference Include="OTAPI.Upcoming" Version="$(OtapiUpcomingVersion)" ExcludeAssets="runtime" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(BoulderUseHooking)' == 'true'">
+    <ProjectReference Include="$(MSBuildThisFileDirectory)..\..\src\Boulder.Hooking\Boulder.Hooking.csproj" Private="false" ExcludeAssets="runtime" />
+    <PackageReference Include="MonoMod.RuntimeDetour" Version="25.3.6" ExcludeAssets="runtime" />
+  </ItemGroup>
+</Project>

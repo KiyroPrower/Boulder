@@ -2,7 +2,7 @@
 
 API 2.0 is additive: plugins written for SDK 1.0 load unchanged. A 2.x plugin declares `"apiVersion": "2.0"` in `plugin.json`.
 
-Targets: Terraria 1.4.6.1 (default) and 1.4.5.8 (`-p:BoulderTerrariaTarget=1.4.5.8`).
+Target: Terraria 1.4.6.1 (`OTAPI.Upcoming 3.3.15`, Protocol `329`), Boulder Native.
 
 ## 1. Layers
 
@@ -14,7 +14,7 @@ Targets: Terraria 1.4.6.1 (default) and 1.4.5.8 (`-p:BoulderTerrariaTarget=1.4.5
 
 Reference host assemblies with `Private="false" ExcludeAssets="runtime"`. The server supplies them; a copy next to your plugin must not exist. See `templates/BoulderPlugin` and `plugins/examples`.
 
-A plugin built against OTAPI is compiled for one Terraria target. Declare it with `supportedTerrariaVersions` when it only works on one.
+A plugin built against OTAPI targets a specific Terraria release (currently `1.4.6.1`). Declare `supportedTerrariaVersions` when it depends on engine internals.
 
 ## 2. Compatibility declarations
 
@@ -235,21 +235,18 @@ Commands (permission `boulder.admin.bapi`): `/bapi status`, `/bapi hooks`, `/bap
 
 ```powershell
 dotnet test tests/Boulder.Tests/Boulder.Tests.csproj -c Release
-foreach ($t in '1.4.6.1','1.4.5.8') {
-    foreach ($s in 'events','hooks','examples') {
-        powershell -File scripts/run-api2-lab.ps1 -Suite $s -Target $t
-    }
+foreach ($s in 'events','hooks','examples') {
+    powershell -File scripts/run-api2-lab.ps1 -Suite $s
 }
 ```
 
 The lab publishes an isolated server into `%TEMP%`, generates a disposable small world, runs real engine methods and a scripted TCP peer, and saves JSON results under `docs/api2/results/`. Detailed reports:
 
 - [API2_QUICKSTART.md](API2_QUICKSTART.md) — 5-minute plugin creation, build, and hot-reload guide.
-- [API2_EVENT_COMPATIBILITY.md](API2_EVENT_COMPATIBILITY.md) — 71 `VERIFIED`, 17 `CLIENT_LIMITED`, 1 `UNSUPPORTED` across both Terraria targets (`1.4.5.8` and `1.4.6.1`).
-- [API2_HOOKING_VALIDATION.md](API2_HOOKING_VALIDATION.md) — 32/32 detour, IL hook, conflict, hot-reload, and ALC collection checks per target.
-- [API2_PLUGIN_EXAMPLES.md](API2_PLUGIN_EXAMPLES.md) — 33/33 real-engine behaviour checks across all six example plugins per target.
+- [API2_EVENT_COMPATIBILITY.md](API2_EVENT_COMPATIBILITY.md) — 71 `VERIFIED`, 17 `CLIENT_LIMITED`, 1 `UNSUPPORTED` on Terraria `1.4.6.1`.
+- [API2_HOOKING_VALIDATION.md](API2_HOOKING_VALIDATION.md) — 32/32 detour, IL hook, conflict, hot-reload, and ALC collection checks on Terraria `1.4.6.1`.
+- [API2_PLUGIN_EXAMPLES.md](API2_PLUGIN_EXAMPLES.md) — 33/33 real-engine behaviour checks across all six example plugins on Terraria `1.4.6.1`.
 - [API2_PACKET_API.md](API2_PACKET_API.md) — inbound/outbound packet pipeline, typed codecs, and fuzz/truncation checks.
-- [API2_TSHOCK_BRIDGE_COMPATIBILITY.md](API2_TSHOCK_BRIDGE_COMPATIBILITY.md) — TSAPI/TShock bridge compatibility on `1.4.5.8`.
 - [API2_PERFORMANCE.md](API2_PERFORMANCE.md) — 15-round host and real-engine microbenchmarks (note: managed prefix/postfix hooks cost 10–15x a detour; prefer `AddOnHook` or IL on hot methods).
 - [API2_PACKAGING_EVALUATION.md](API2_PACKAGING_EVALUATION.md) — NuGet dry-run packaging & XML documentation audit (deferred while alpha).
 - [API2_CLIENT_ACCEPTANCE.md](API2_CLIENT_ACCEPTANCE.md), [API2_MULTIPLAYER_SOAK.md](API2_MULTIPLAYER_SOAK.md) & [API2_RELEASE_READINESS.md](API2_RELEASE_READINESS.md) — manual graphical client acceptance and 1–2h multiplayer soak kits (**not yet run**; API remains alpha).

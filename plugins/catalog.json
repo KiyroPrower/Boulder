@@ -1,0 +1,2551 @@
+{
+    "schemaVersion":  1,
+    "boulderApiVersion":  "2.0",
+    "terrariaVersion":  "1.4.6.1",
+    "defaultReleasePlugins":  [
+                                  "boulder.official.welcome"
+                              ],
+    "excludedFromDefaultRelease":  [
+                                       "boulder.happiness-removal"
+                                   ],
+    "pluginCount":  34,
+    "plugins":  [
+                    {
+                        "id":  "boulder.official.welcome",
+                        "name":  "Boulder Welcome",
+                        "projectName":  "Boulder.WelcomePlugin",
+                        "version":  "1.0.0",
+                        "apiVersion":  "2.0",
+                        "category":  "First-Party Official & Optional",
+                        "kind":  "first-party-default",
+                        "bundledInDefaultRelease":  true,
+                        "description":  "Official welcome & join-counter plugin using Boulder.Sdk public APIs only.",
+                        "author":  "Boulder Team",
+                        "originalAuthors":  [
+                                                "Boulder Team"
+                                            ],
+                        "originalRepository":  "https://github.com/KiyroPrower/Boulder (plugins/official/Boulder.WelcomePlugin)",
+                        "originalLicense":  "First-Party Boulder (see CREDITS.md and docs/architecture/LICENSES.md)",
+                        "forkModifications":  [
+                                                  "**Default Release Bundle Status:** First-party default plugin — the **ONLY** plugin bundled in default Boulder server releases (`Boulder-v<Version>-Terraria-1.4.6.1-net10.zip`).",
+                                                  "Pure Boulder API 2.0 Layer 1 implementation (`BoulderPluginBase`, zero OTAPI or TShock dependencies) targeting `Boulder.Sdk`.",
+                                                  "Persists server-wide join counts in isolated async SQLite WAL storage (`IPluginStorage` key `total_joins`) and loads typed configuration (`WelcomeConfig`).",
+                                                  "Exposes the cross-plugin `IWelcomeService` via `IPluginContext.ExposeService<IWelcomeService>(this)` and greets players on `PlayerJoinedEvent`.",
+                                                  "Registers `/welcome` (manifest permission `boulder.welcome.use`)."
+                                              ],
+                        "commands":  [
+                                         {
+                                             "name":  "welcome",
+                                             "aliases":  [
+
+                                                         ],
+                                             "permission":  null,
+                                             "description":  "Shows welcome greeting stats from Boulder.WelcomePlugin.",
+                                             "usage":  "/welcome"
+                                         }
+                                     ],
+                        "permissions":  [
+                                            "boulder.welcome.use"
+                                        ],
+                        "capabilities":  [
+                                             "Layer 1: Pure Boulder.Sdk",
+                                             "storage.sqlite-kv",
+                                             "services.shared"
+                                         ],
+                        "requiredCapabilities":  [
+
+                                                 ],
+                        "supportedTerrariaVersions":  [
+                                                          "1.4.6.1"
+                                                      ],
+                        "dependencies":  [
+
+                                         ],
+                        "optionalDependencies":  [
+
+                                                 ],
+                        "conflicts":  [
+
+                                      ],
+                        "loadOrder":  50,
+                        "entryAssembly":  "Boulder.WelcomePlugin.dll",
+                        "entryType":  "Boulder.WelcomePlugin.WelcomePlugin",
+                        "sourcePath":  "plugins/official/Boulder.WelcomePlugin",
+                        "downloadPath":  "plugins/downloads/Boulder.WelcomePlugin-v1.0.0.zip",
+                        "zipName":  "Boulder.WelcomePlugin-v1.0.0.zip",
+                        "sha256":  "5a7b4d035d7a36b8d56dc7d6a14261b2de271f06bee8b5c6093187de9f9bf2cd",
+                        "sizeBytes":  6497
+                    },
+                    {
+                        "id":  "boulder.happiness-removal",
+                        "name":  "HappinessRemoval",
+                        "projectName":  "Boulder.HappinessRemoval",
+                        "version":  "1.0.0",
+                        "apiVersion":  "2.0",
+                        "category":  "First-Party Official & Optional",
+                        "kind":  "first-party-optional",
+                        "bundledInDefaultRelease":  false,
+                        "description":  "Removes NPC Happiness penalties on vanilla Terraria 1.4.6.1 clients via dialogue-scoped WorldInfo + Lovestruck overrides.",
+                        "author":  "Boulder Team",
+                        "originalAuthors":  [
+                                                "Boulder Team"
+                                            ],
+                        "originalRepository":  "https://github.com/KiyroPrower/Boulder (plugins/Boulder.HappinessRemoval)",
+                        "originalLicense":  "First-Party Boulder (see CREDITS.md and docs/architecture/LICENSES.md)",
+                        "forkModifications":  [
+                                                  "**Catalog Release Status:** First-party **OPTIONAL** plugin — explicitly **excluded and removed from default Boulder server releases**; offered optionally in the downloadable Plugin Catalog (`plugins/CATALOG.md`).",
+                                                  "Pure Boulder API 2.0 Layer 1 + Protocol implementation (`BoulderPluginBase`, `Boulder.Sdk`, `Boulder.Protocol`, zero OTAPI or TShock dependencies).",
+                                                  "Removes NPC Happiness penalties on vanilla Terraria `1.4.6.1` clients using dialogue-scoped per-player `PacketId.WorldInfo` overrides (`remixWorld` + `tenthAnniversaryWorld` sent on NPC talk via `IPacketMiddleware` and restored immediately on close, disconnect, or plugin disable) plus optional `BuffID.Lovestruck` (`119`) discount refreshes (`0.90x` prices).",
+                                                  "Registers `/happiness` (aliases `/happy`, `/hapiness`) with `status`, `mode <dialogue|lovestruck|off>`, `discount <on|off>`, and `reload` subcommands (manifest permission `boulder.happiness.manage`)."
+                                              ],
+                        "commands":  [
+                                         {
+                                             "name":  "happiness",
+                                             "aliases":  [
+                                                             "happy",
+                                                             "hapiness"
+                                                         ],
+                                             "permission":  null,
+                                             "description":  "Controls HappinessRemoval (mode dialogue|lovestruck|off, discount on|off).",
+                                             "usage":  "/happiness [status|mode <dialogue|lovestruck|off>|discount <on|off>|reload]"
+                                         }
+                                     ],
+                        "permissions":  [
+                                            "boulder.happiness.manage"
+                                        ],
+                        "capabilities":  [
+                                             "Layer 1 + Protocol: Boulder.Sdk + Boulder.Protocol",
+                                             "packets.filter"
+                                         ],
+                        "requiredCapabilities":  [
+
+                                                 ],
+                        "supportedTerrariaVersions":  [
+                                                          "1.4.6.1"
+                                                      ],
+                        "dependencies":  [
+
+                                         ],
+                        "optionalDependencies":  [
+
+                                                 ],
+                        "conflicts":  [
+
+                                      ],
+                        "loadOrder":  80,
+                        "entryAssembly":  "Boulder.HappinessRemoval.dll",
+                        "entryType":  "Boulder.HappinessRemoval.HappinessRemovalPlugin",
+                        "sourcePath":  "plugins/Boulder.HappinessRemoval",
+                        "downloadPath":  "plugins/downloads/Boulder.HappinessRemoval-v1.0.0.zip",
+                        "zipName":  "Boulder.HappinessRemoval-v1.0.0.zip",
+                        "sha256":  "63de86fa243027ed70796b0157adcc8ae02b8e4252cb2386be08573b4c6581a0",
+                        "sizeBytes":  7224
+                    },
+                    {
+                        "id":  "boulder.challenger.werewolfdash",
+                        "name":  "Challenger Mode: Werewolf Dash",
+                        "projectName":  "Boulder.Challenger.WerewolfDash",
+                        "version":  "1.0.0",
+                        "apiVersion":  "2.0",
+                        "category":  "First-Party Official & Optional",
+                        "kind":  "first-party-optional-extension",
+                        "bundledInDefaultRelease":  false,
+                        "description":  "Boulder API 2.0 Challenger extension adding a telegraphed lunge/dash attack, counter-stagger window, and lunar frenzy to Werewolves.",
+                        "author":  "Boulder Team",
+                        "originalAuthors":  [
+                                                "Boulder Team"
+                                            ],
+                        "originalRepository":  "https://github.com/KiyroPrower/Boulder (plugins/Boulder.Challenger.WerewolfDash)",
+                        "originalLicense":  "First-Party Boulder (see CREDITS.md and docs/architecture/LICENSES.md)",
+                        "forkModifications":  [
+                                                  "**Catalog Release Status:** First-party **OPTIONAL** extension — **not** bundled in default Boulder server releases; available in the downloadable Plugin Catalog (`plugins/CATALOG.md`) and designed to pair cleanly with `Boulder.Plugin.Challenger`.",
+                                                  "Built natively on Boulder API 2.0 Layer 2 (`BoulderPluginBase`, `INpcAiProvider`, `ICombatRuleProvider`, `IBoulderEngineAccess`) and exposes `IWerewolfDashService`.",
+                                                  "Adds a telegraphed windup/lunge/dash/recovery state machine to Werewolves (`NPCID.Werewolf = 104`) with counter-stagger windows during windup (`1.25x` counter damage, stagger at `>= 60` damage), mid-dash poise (`0.85x` damage taken), Lunar Frenzy scaling (Full Moon, Blood Moon, or `< 50%` HP), and `BuffID.Bleeding` / `BuffID.Rabies` dash contact debuffs.",
+                                                  "Registers `/wdash` (alias `/werewolfdash`) with `status`, `toggle`, `reload`, and `spawn` subcommands (`boulder.challenger.admin` required for administrative subcommands)."
+                                              ],
+                        "commands":  [
+                                         {
+                                             "name":  "wdash",
+                                             "aliases":  [
+                                                             "werewolfdash"
+                                                         ],
+                                             "permission":  null,
+                                             "description":  "Inspect or control Challenger Werewolf Dash.",
+                                             "usage":  "/wdash <status|toggle|reload|spawn>"
+                                         }
+                                     ],
+                        "permissions":  [
+                                            "boulder.challenger.admin"
+                                        ],
+                        "capabilities":  [
+                                             "Layer 3: Boulder.Sdk + IBoulderEngineAccess + IHookManager (MonoMod detours)",
+                                             "services.shared",
+                                             "gameplay.rules"
+                                         ],
+                        "requiredCapabilities":  [
+
+                                                 ],
+                        "supportedTerrariaVersions":  [
+                                                          "1.4.6.1"
+                                                      ],
+                        "dependencies":  [
+
+                                         ],
+                        "optionalDependencies":  [
+
+                                                 ],
+                        "conflicts":  [
+
+                                      ],
+                        "loadOrder":  100,
+                        "entryAssembly":  "Boulder.Challenger.WerewolfDash.dll",
+                        "entryType":  null,
+                        "sourcePath":  "plugins/Boulder.Challenger.WerewolfDash",
+                        "downloadPath":  "plugins/downloads/Boulder.Challenger.WerewolfDash-v1.0.0.zip",
+                        "zipName":  "Boulder.Challenger.WerewolfDash-v1.0.0.zip",
+                        "sha256":  "f9e101e584dad185082de7e8ee9f3417ad6d5697a0a7278b9db03a4a029db00a",
+                        "sizeBytes":  15700
+                    },
+                    {
+                        "id":  "boulder.catalog.additionalpylons",
+                        "name":  "AdditionalPylons",
+                        "projectName":  "Boulder.Plugin.AdditionalPylons",
+                        "version":  "1.2.1-boulder.1",
+                        "apiVersion":  "2.0",
+                        "category":  "World & Building",
+                        "kind":  "catalog-port",
+                        "bundledInDefaultRelease":  false,
+                        "description":  "Customize the placement limit for each pylon type, with options to bypass town NPC and biome requirements.",
+                        "author":  "Stealownz, GanDiXiEn (肝帝熙恩); Boulder port by Boulder Contributors",
+                        "originalAuthors":  [
+                                                "Stealownz",
+                                                "GanDiXiEn (肝帝熙恩)"
+                                            ],
+                        "originalRepository":  "https://github.com/Adventure-Terraria-Server-Project/AdditionalPylons-Plugin; https://github.com/UnrealMultiple/TShockPlugin (src/AdditionalPylons)",
+                        "originalLicense":  "GPL-3.0",
+                        "forkModifications":  [
+                                                  "Ported from TShock / `TerrariaApi.Server` / `LazyAPI` to **Boulder API 2.0** (`BoulderPluginBase` + Layer 2 `IBoulderEngineAccess` + Layer 3 `IHookManager`).",
+                                                  "Replaced raw `On.Terraria.GameContent.TeleportPylonsSystem.*` hooks with managed `IHookManager.AddOnHook` detours (automatically disposed on plugin unload and hot-reload) covering `DoesPylonHaveEnoughNPCsAroundIt`, `DoesPylonAcceptTeleportation`, and `HandleTeleportRequest` for Terraria 1.4.6.1.",
+                                                  "Replaced `GetDataHandlers.{PlaceTileEntity, SendTileRect, PlayerUpdate}` and `ServerApi.Hooks.ServerLeave` with `IPacketService.RegisterFilter` (Packets 20, 87, and 13), `PlayerMoveEvent`, and `PlayerLeftEvent`.",
+                                                  "Renamed the bypass permission to `additionalpylons.bypass` and added `/additionalpylons reload` (`additionalpylons.admin`).",
+                                                  "Replaced `LazyAPI` config with `System.Text.Json` via `IPluginContext.LoadConfig<AdditionalPylonsConfig>()` / `SaveConfig(...)`, preserving all 13 configuration keys and defaults (including Underworld and Shimmer pylons)."
+                                              ],
+                        "commands":  [
+                                         {
+                                             "name":  "additionalpylons",
+                                             "aliases":  [
+
+                                                         ],
+                                             "permission":  "additionalpylons.admin",
+                                             "description":  "Shows AdditionalPylons status or reloads configuration with '/additionalpylons reload'.",
+                                             "usage":  "/additionalpylons [reload]"
+                                         }
+                                     ],
+                        "permissions":  [
+                                            "additionalpylons.bypass",
+                                            "additionalpylons.admin"
+                                        ],
+                        "capabilities":  [
+                                             "Layer 3: Boulder.Sdk + IBoulderEngineAccess + IHookManager (MonoMod detours)",
+                                             "hooking.monomod-detour",
+                                             "packets.filter"
+                                         ],
+                        "requiredCapabilities":  [
+                                                     "hooking.monomod-detour"
+                                                 ],
+                        "supportedTerrariaVersions":  [
+                                                          "1.4.6.1"
+                                                      ],
+                        "dependencies":  [
+
+                                         ],
+                        "optionalDependencies":  [
+
+                                                 ],
+                        "conflicts":  [
+
+                                      ],
+                        "loadOrder":  100,
+                        "entryAssembly":  "Boulder.Plugin.AdditionalPylons.dll",
+                        "entryType":  "Boulder.Plugin.AdditionalPylons.AdditionalPylonsPlugin",
+                        "sourcePath":  "plugins/catalog/Boulder.Plugin.AdditionalPylons",
+                        "downloadPath":  "plugins/downloads/Boulder.Plugin.AdditionalPylons-v1.2.1-boulder.1.zip",
+                        "zipName":  "Boulder.Plugin.AdditionalPylons-v1.2.1-boulder.1.zip",
+                        "sha256":  "a016299ccd212273f774d9fd5b87aae4ba21f3ca5f8d21c194dd90a76426761f",
+                        "sizeBytes":  13432
+                    },
+                    {
+                        "id":  "boulder.catalog.autoteam",
+                        "name":  "AutoTeam",
+                        "projectName":  "Boulder.Plugin.AutoTeam",
+                        "version":  "2.4.9.1-boulder.1",
+                        "apiVersion":  "2.0",
+                        "category":  "Quality of Life",
+                        "kind":  "catalog-port",
+                        "bundledInDefaultRelease":  false,
+                        "description":  "Automatically assigns and enforces player teams based on permission group configuration.",
+                        "author":  "ShiQi (十七), GanDiXiEn (肝帝熙恩)",
+                        "originalAuthors":  [
+                                                "ShiQi (十七)",
+                                                "GanDiXiEn (肝帝熙恩)"
+                                            ],
+                        "originalRepository":  "https://github.com/UnrealMultiple/TShockPlugin (src/AutoTeam)",
+                        "originalLicense":  "GPL-3.0",
+                        "forkModifications":  [
+                                                  "Ported from TShock / TerrariaApi.Server / LazyAPI to pure Boulder API 2.0 Layer 1 (`BoulderPluginBase`, zero TShock/OTAPI dependencies).",
+                                                  "Replaced `LazyAPI` config with `System.Text.Json` via `context.LoadConfig<AutoTeamConfig>()` / `context.SaveConfig(...)`, preserving the `Enable` and fixed `GroupTeam` config keys and default group mappings.",
+                                                  "Migrated `NetGreetPlayer` and `GetDataHandlers.PlayerTeam` to `PlayerJoinedEvent` and `PlayerTeamChangeEvent`, blocking manual team swaps when enforced unless the player has `noautoteam`.",
+                                                  "Supports both English and legacy Chinese team names in configuration, re-applies teams to online players when toggled on via `/autoteam` (`/at`), and provides full English user messages."
+                                              ],
+                        "commands":  [
+                                         {
+                                             "name":  "autoteam",
+                                             "aliases":  [
+                                                             "at"
+                                                         ],
+                                             "permission":  "autoteam.toggle",
+                                             "description":  "Toggle automatic group-based team assignment.",
+                                             "usage":  "/autoteam"
+                                         }
+                                     ],
+                        "permissions":  [
+                                            "autoteam.toggle",
+                                            "noautoteam"
+                                        ],
+                        "capabilities":  [
+                                             "Layer 1: Pure Boulder.Sdk"
+                                         ],
+                        "requiredCapabilities":  [
+
+                                                 ],
+                        "supportedTerrariaVersions":  [
+                                                          "1.4.6.1"
+                                                      ],
+                        "dependencies":  [
+
+                                         ],
+                        "optionalDependencies":  [
+
+                                                 ],
+                        "conflicts":  [
+
+                                      ],
+                        "loadOrder":  100,
+                        "entryAssembly":  "Boulder.Plugin.AutoTeam.dll",
+                        "entryType":  "Boulder.Plugin.AutoTeam.AutoTeamPlugin",
+                        "sourcePath":  "plugins/catalog/Boulder.Plugin.AutoTeam",
+                        "downloadPath":  "plugins/downloads/Boulder.Plugin.AutoTeam-v2.4.9.1-boulder.1.zip",
+                        "zipName":  "Boulder.Plugin.AutoTeam-v2.4.9.1-boulder.1.zip",
+                        "sha256":  "90af985811f65a5329d61331ca3e7b894699fddf45eb2fd3a321cee16fc731b5",
+                        "sizeBytes":  6533
+                    },
+                    {
+                        "id":  "boulder.catalog.back",
+                        "name":  "Back",
+                        "projectName":  "Boulder.Plugin.Back",
+                        "version":  "1.0.0.11-boulder.1",
+                        "apiVersion":  "2.0",
+                        "category":  "Teleportation & Homes",
+                        "kind":  "catalog-port",
+                        "bundledInDefaultRelease":  false,
+                        "description":  "Allows players to teleport back to their last death location with a configurable cooldown.",
+                        "author":  "Megghy, XiEn (熙恩)",
+                        "originalAuthors":  [
+                                                "Megghy",
+                                                "XiEn (熙恩 / 肝帝熙恩)"
+                                            ],
+                        "originalRepository":  "https://github.com/UnrealMultiple/TShockPlugin (src/Back)",
+                        "originalLicense":  "GPL-3.0",
+                        "forkModifications":  [
+                                                  "Ported from TShock / TerrariaApi.Server / LazyAPI to pure Boulder API 2.0 Layer 1 (`BoulderPluginBase`, zero TShock/OTAPI dependencies).",
+                                                  "Replaced `LazyAPI` config with `System.Text.Json` via `context.LoadConfig<BackConfig>()` preserving the `CD` config key (default `20` seconds).",
+                                                  "Migrated `GetDataHandlers.KillMe`, `NetGreetPlayer`, and `ServerLeave` to `PlayerDeathEvent`, `PlayerJoinedEvent`, and `PlayerLeftEvent` with thread-safe `ConcurrentDictionary` tracking and full cooldown/location cleanup on disconnect.",
+                                                  "Updated `Teleport` to use Boulder's tile-coordinate `IBoulderPlayer.Teleport(tileX, tileY)` API and English user messages."
+                                              ],
+                        "commands":  [
+                                         {
+                                             "name":  "back",
+                                             "aliases":  [
+
+                                                         ],
+                                             "permission":  "back",
+                                             "description":  "Return to your last death location.",
+                                             "usage":  "/back"
+                                         }
+                                     ],
+                        "permissions":  [
+                                            "back"
+                                        ],
+                        "capabilities":  [
+                                             "Layer 1: Pure Boulder.Sdk"
+                                         ],
+                        "requiredCapabilities":  [
+
+                                                 ],
+                        "supportedTerrariaVersions":  [
+                                                          "1.4.6.1"
+                                                      ],
+                        "dependencies":  [
+
+                                         ],
+                        "optionalDependencies":  [
+
+                                                 ],
+                        "conflicts":  [
+
+                                      ],
+                        "loadOrder":  100,
+                        "entryAssembly":  "Boulder.Plugin.Back.dll",
+                        "entryType":  "Boulder.Plugin.Back.BackPlugin",
+                        "sourcePath":  "plugins/catalog/Boulder.Plugin.Back",
+                        "downloadPath":  "plugins/downloads/Boulder.Plugin.Back-v1.0.0.11-boulder.1.zip",
+                        "zipName":  "Boulder.Plugin.Back-v1.0.0.11-boulder.1.zip",
+                        "sha256":  "2b32a5b9e7b05adbfa55577f9f7e422becb7922b3274a5b00d99350c47ba5692",
+                        "sizeBytes":  6197
+                    },
+                    {
+                        "id":  "boulder.catalog.bannpc",
+                        "name":  "BanNpc",
+                        "projectName":  "Boulder.Plugin.BanNpc",
+                        "version":  "1.0.0.8-boulder.1",
+                        "apiVersion":  "2.0",
+                        "category":  "World & Building",
+                        "kind":  "catalog-port",
+                        "bundledInDefaultRelease":  false,
+                        "description":  "Prevents configured NPC types from spawning or transforming into banned NPCs.",
+                        "author":  "Patrikk, GK",
+                        "originalAuthors":  [
+                                                "Patrikk",
+                                                "GK"
+                                            ],
+                        "originalRepository":  "https://github.com/UnrealMultiple/TShockPlugin (src/BanNpc)",
+                        "originalLicense":  "GPL-3.0",
+                        "forkModifications":  [
+                                                  "Ported from TShock / TerrariaApi.Server / LazyAPI to Boulder API 2.0 (`BoulderPluginBase` + Layer 2 `IBoulderEngineAccess`).",
+                                                  "Replaced `LazyAPI` config with `System.Text.Json` via `context.LoadConfig<BanNpcConfig>()` / `context.SaveConfig(...)`, preserving the `BanNpcs` property name.",
+                                                  "Blocked banned NPCs pre-instantiation via `NpcSpawnAttemptEvent`, with post-spawn despawn fallback on `NpcSpawnEvent` and transform/active protection via `NpcAiUpdateEvent` (checking both `type` and `netID`).",
+                                                  "Replaced `TShock.Utils.GetNPCByIdOrName` with native Terraria `Lang.GetNPCNameValue` / `NPCID` lookup supporting both positive and negative netIDs, multi-word names, and headless ID fallback.",
+                                                  "Added `/bm clear` subcommand and full English messages."
+                                              ],
+                        "commands":  [
+                                         {
+                                             "name":  "bm",
+                                             "aliases":  [
+
+                                                         ],
+                                             "permission":  "bannpc.use",
+                                             "description":  "Manage the blocked NPC spawn list.",
+                                             "usage":  "/bm <add|del|list|clear> [name or ID]"
+                                         }
+                                     ],
+                        "permissions":  [
+                                            "bannpc.use"
+                                        ],
+                        "capabilities":  [
+                                             "Layer 2: Boulder.Sdk + IBoulderEngineAccess"
+                                         ],
+                        "requiredCapabilities":  [
+
+                                                 ],
+                        "supportedTerrariaVersions":  [
+                                                          "1.4.6.1"
+                                                      ],
+                        "dependencies":  [
+
+                                         ],
+                        "optionalDependencies":  [
+
+                                                 ],
+                        "conflicts":  [
+
+                                      ],
+                        "loadOrder":  100,
+                        "entryAssembly":  "Boulder.Plugin.BanNpc.dll",
+                        "entryType":  "Boulder.Plugin.BanNpc.BanNpcPlugin",
+                        "sourcePath":  "plugins/catalog/Boulder.Plugin.BanNpc",
+                        "downloadPath":  "plugins/downloads/Boulder.Plugin.BanNpc-v1.0.0.8-boulder.1.zip",
+                        "zipName":  "Boulder.Plugin.BanNpc-v1.0.0.8-boulder.1.zip",
+                        "sha256":  "da026c8ac57ed54a499f29ea15ff743c8467b6b2b3d0e462e90900e06162e343",
+                        "sizeBytes":  10623
+                    },
+                    {
+                        "id":  "boulder.catalog.bedset",
+                        "name":  "BedSet",
+                        "projectName":  "Boulder.Plugin.BedSet",
+                        "version":  "1.0.0.8-boulder.1",
+                        "apiVersion":  "2.0",
+                        "category":  "Teleportation & Homes",
+                        "kind":  "catalog-port",
+                        "bundledInDefaultRelease":  false,
+                        "description":  "Sets and persists custom per-player respawn points via /shome.",
+                        "author":  "cmgy",
+                        "originalAuthors":  [
+                                                "cmgy (also listed as pang2333 in upstream README)"
+                                            ],
+                        "originalRepository":  "https://github.com/UnrealMultiple/TShockPlugin (src/BedSet)",
+                        "originalLicense":  "GPL-3.0",
+                        "forkModifications":  [
+                                                  "Ported from TShock / TerrariaApi.Server / LazyAPI to pure Boulder API 2.0 Layer 1 (`BoulderPluginBase`, zero TShock/OTAPI dependencies).",
+                                                  "Replaced `LazyAPI` config file storage with Boulder's isolated async `IPluginStorage` (`context.Storage`) backed by a thread-safe in-memory cache for zero-blocking spawn handling.",
+                                                  "Migrated `GetDataHandlers.PlayerSpawn` and `TimingUtils.Delayed` to `PlayerSpawnEvent` + `context.RunAfter` calling `IBoulderPlayer.Teleport(tileX, tileY)` with tile coordinates and connection/alive checks.",
+                                                  "Added `/shome clear` convenience subcommand and full English messages."
+                                              ],
+                        "commands":  [
+                                         {
+                                             "name":  "shome",
+                                             "aliases":  [
+
+                                                         ],
+                                             "permission":  "bed.spawn.set",
+                                             "description":  "Set or clear your custom respawn point.",
+                                             "usage":  "/shome [clear]"
+                                         }
+                                     ],
+                        "permissions":  [
+                                            "bed.spawn.set"
+                                        ],
+                        "capabilities":  [
+                                             "Layer 1: Pure Boulder.Sdk",
+                                             "storage.sqlite-kv"
+                                         ],
+                        "requiredCapabilities":  [
+
+                                                 ],
+                        "supportedTerrariaVersions":  [
+                                                          "1.4.6.1"
+                                                      ],
+                        "dependencies":  [
+
+                                         ],
+                        "optionalDependencies":  [
+
+                                                 ],
+                        "conflicts":  [
+
+                                      ],
+                        "loadOrder":  100,
+                        "entryAssembly":  "Boulder.Plugin.BedSet.dll",
+                        "entryType":  "Boulder.Plugin.BedSet.BedSetPlugin",
+                        "sourcePath":  "plugins/catalog/Boulder.Plugin.BedSet",
+                        "downloadPath":  "plugins/downloads/Boulder.Plugin.BedSet-v1.0.0.8-boulder.1.zip",
+                        "zipName":  "Boulder.Plugin.BedSet-v1.0.0.8-boulder.1.zip",
+                        "sha256":  "f3c489bab6e9877519dbd5f4e4de3d5c0a43e3b3c6317991fa4cf02c8e00266a",
+                        "sizeBytes":  8219
+                    },
+                    {
+                        "id":  "boulder.catalog.bottlerefund",
+                        "name":  "BottleRefund",
+                        "projectName":  "Boulder.Plugin.BottleRefund",
+                        "version":  "1.0.0-boulder.1",
+                        "apiVersion":  "2.0",
+                        "category":  "Gameplay & Combat",
+                        "kind":  "catalog-port",
+                        "bundledInDefaultRelease":  false,
+                        "description":  "Automatically refunds empty glass bottles when drinking potions using delayed inventory-ledger settlement.",
+                        "author":  "NotNow (不是现在); Boulder port by Boulder Contributors",
+                        "originalAuthors":  [
+                                                "NotNow (不是现在)"
+                                            ],
+                        "originalRepository":  "https://github.com/UnrealMultiple/TShockPlugin (src/BottleRefund)",
+                        "originalLicense":  "GPL-3.0",
+                        "forkModifications":  [
+                                                  "Ported from TShock / `TerrariaApi.Server` / `Newtonsoft.Json` to **Boulder API 2.0** (`BoulderPluginBase` + Layer 2 `IBoulderEngineAccess`).",
+                                                  "Preserved the exact delayed (8s) inventory-ledger settlement algorithm (exact slot-move matching, partial chest-deposit consumption, partial drop consumption, single-unit drink classification, and ledger overflow protection).",
+                                                  "Replaced `GetDataHandlers.{PlayerSlot, ItemDrop, ChestItemChange}`, `ServerApi.Hooks.{ServerLeave, GameUpdate, GamePostInitialize}`, and `Main.OnTickForThirdPartySoftwareOnly` with `PlayerInventoryUpdateEvent`, `PlayerItemDropEvent`, `IPacketService.RegisterFilter` (Packet 32 `ChestItem`), `PlayerLeftEvent`, and Boulder's auto-cleaned `RunEvery` main-thread pump.",
+                                                  "Replaced `Newtonsoft.Json` configuration with `System.Text.Json` via `IPluginContext.LoadConfig<BottleRefundConfig>()` / `SaveConfig(...)`, preserving all 8 `BottleRefund.json` keys and defaults.",
+                                                  "Added `/bottlerefund reload` (`bottlerefund.admin`) for live configuration reload and potion-set refresh."
+                                              ],
+                        "commands":  [
+                                         {
+                                             "name":  "bottlerefund",
+                                             "aliases":  [
+
+                                                         ],
+                                             "permission":  "bottlerefund.admin",
+                                             "description":  "Shows BottleRefund status or reloads configuration with '/bottlerefund reload'.",
+                                             "usage":  "/bottlerefund [reload]"
+                                         }
+                                     ],
+                        "permissions":  [
+                                            "bottlerefund.admin"
+                                        ],
+                        "capabilities":  [
+                                             "Layer 2: Boulder.Sdk + IBoulderEngineAccess",
+                                             "packets.filter"
+                                         ],
+                        "requiredCapabilities":  [
+
+                                                 ],
+                        "supportedTerrariaVersions":  [
+                                                          "1.4.6.1"
+                                                      ],
+                        "dependencies":  [
+
+                                         ],
+                        "optionalDependencies":  [
+
+                                                 ],
+                        "conflicts":  [
+
+                                      ],
+                        "loadOrder":  100,
+                        "entryAssembly":  "Boulder.Plugin.BottleRefund.dll",
+                        "entryType":  "Boulder.Plugin.BottleRefund.BottleRefundPlugin",
+                        "sourcePath":  "plugins/catalog/Boulder.Plugin.BottleRefund",
+                        "downloadPath":  "plugins/downloads/Boulder.Plugin.BottleRefund-v1.0.0-boulder.1.zip",
+                        "zipName":  "Boulder.Plugin.BottleRefund-v1.0.0-boulder.1.zip",
+                        "sha256":  "ed32eec7b19232d4b80034f70617aa47141ab393b74e2887a1e3da4b66299c16",
+                        "sizeBytes":  13965
+                    },
+                    {
+                        "id":  "boulder.catalog.bridgebuilder",
+                        "name":  "BridgeBuilder",
+                        "projectName":  "Boulder.Plugin.BridgeBuilder",
+                        "version":  "1.1.4.1-boulder.1",
+                        "apiVersion":  "2.0",
+                        "category":  "World & Building",
+                        "kind":  "catalog-port",
+                        "bundledInDefaultRelease":  false,
+                        "description":  "Quickly builds horizontal or vertical bridges using held platforms, planter boxes, team blocks, or walls.",
+                        "author":  "Soofa, GanDiXiEn (肝帝熙恩)",
+                        "originalAuthors":  [
+                                                "Soofa",
+                                                "GanDiXiEn (肝帝熙恩)"
+                                            ],
+                        "originalRepository":  "https://github.com/Soof4/BridgeBuilder; https://github.com/UnrealMultiple/TShockPlugin (src/BridgeBuilder)",
+                        "originalLicense":  "GPL-3.0",
+                        "forkModifications":  [
+                                                  "Ported from TShock / TerrariaApi.Server / LazyAPI to Boulder API 2.0 (`BoulderPluginBase` + Layer 2 `IBoulderEngineAccess`).",
+                                                  "Fixed upstream thread-safety bug by marshaling all tile reads, tile/wall placements, inventory decrements, and packet sends onto Terraria's main game thread via `IGameThreadDispatcher` instead of running in `Task.Run`.",
+                                                  "Replaced `LazyAPI` config with `System.Text.Json` via `context.LoadConfig<BridgeBuilderConfig>()`, preserving `TilesID`, `WallsID`, and `MaxTile` keys and actively enforcing configured tile/wall allowlists.",
+                                                  "Replaced `TShock.Regions.InArea` with `context.Regions.CanBuild(player, x, y, out _)` so region owners/members can build in their own regions while protected areas remain blocked.",
+                                                  "Mutates tiles safely through `IBoulderEngineAccess.PlaceTile` / `IBoulderEngineAccess.Tiles.MutateTile` (preserving `CompactTileStorage`), batches network sync once via `IWorld.SyncSectionToAll(...)`, and syncs the decremented held item via `PacketId.PlayerSlot`.",
+                                                  "Translated all messages and documentation to English."
+                                              ],
+                        "commands":  [
+                                         {
+                                             "name":  "bridge",
+                                             "aliases":  [
+
+                                                         ],
+                                             "permission":  "bridgebuilder.bridge",
+                                             "description":  "Builds a bridge in the direction you are facing, or up/down, using held platforms, planter boxes, team blocks, or walls.",
+                                             "usage":  "/bridge [up|down]"
+                                         }
+                                     ],
+                        "permissions":  [
+                                            "bridgebuilder.bridge"
+                                        ],
+                        "capabilities":  [
+                                             "Layer 2: Boulder.Sdk + IBoulderEngineAccess",
+                                             "regions"
+                                         ],
+                        "requiredCapabilities":  [
+
+                                                 ],
+                        "supportedTerrariaVersions":  [
+                                                          "1.4.6.1"
+                                                      ],
+                        "dependencies":  [
+
+                                         ],
+                        "optionalDependencies":  [
+
+                                                 ],
+                        "conflicts":  [
+
+                                      ],
+                        "loadOrder":  100,
+                        "entryAssembly":  "Boulder.Plugin.BridgeBuilder.dll",
+                        "entryType":  "Boulder.Plugin.BridgeBuilder.BridgeBuilderPlugin",
+                        "sourcePath":  "plugins/catalog/Boulder.Plugin.BridgeBuilder",
+                        "downloadPath":  "plugins/downloads/Boulder.Plugin.BridgeBuilder-v1.1.4.1-boulder.1.zip",
+                        "zipName":  "Boulder.Plugin.BridgeBuilder-v1.1.4.1-boulder.1.zip",
+                        "sha256":  "637177cef671f4542b11fe1352255f00d72387ec14a0f3ae2481da8da8a68249",
+                        "sizeBytes":  10236
+                    },
+                    {
+                        "id":  "boulder.catalog.challenger",
+                        "name":  "Challenger",
+                        "projectName":  "Boulder.Plugin.Challenger",
+                        "version":  "1.3.0.0-boulder.1",
+                        "apiVersion":  "2.0",
+                        "category":  "Bosses & Difficulty",
+                        "kind":  "catalog-port",
+                        "bundledInDefaultRelease":  false,
+                        "description":  "Increases game difficulty with custom Pre-Hardmode & Hardmode Boss AIs, armor/accessory & Lunar gear skills, monster lifesteal, and Hardmode world events.",
+                        "author":  "zZhi (z枳), XingYeShenHua (星夜神花), YuXue (羽学); Boulder port by Boulder Contributors",
+                        "originalAuthors":  [
+                                                "zZhi (z枳)",
+                                                "XingYeShenHua (星夜神花)",
+                                                "YuXue (羽学)"
+                                            ],
+                        "originalRepository":  "Original repository: https://github.com/skywhale-zhi/Challenger; Upstream TShock plugin distribution: https://github.com/UnrealMultiple/TShockPlugin",
+                        "originalLicense":  "GPL-3.0",
+                        "forkModifications":  [
+                                                  "**Full English Translation:** Translated all commands, broadcasts, combat text callouts, item/equipment tips, and all 160 configuration keys into English.",
+                                                  "**Local Hardmode Expansion:** Preserved and ported the complete local Hardmode expansion (`CNpcs/Hardmode/`), including all 10 Hardmode Boss AI suites (`QueenSlime`, `TheTwins` (`Retinazer` & `Spazmatism`), `TheDestroyer`, `SkeletronPrime`, `Plantera`, `Golem` (+ `GolemHead`), `DukeFishron`, `EmpressOfLight`, `LunaticCultist`, and `MoonLord`), plus `HardmodeGearHandler` (Solar Flare, Vortex, Nebula, Stardust armor passives & `/cf` active skills, Spore Sac, Shiny Stone, Soaring Insignia, Ankh Shield), `HardmodeWorldHandler` (Blood Moon / Solar Eclipse debuff escalation, Hardmode boss victory bounties, world progression tiering, boss damage scaling), and the `/cboss` and `/cstatus` commands.",
+                                                  "**Complete Boulder API 2.0 Port (Terraria 1.4.6.1 / .NET 10):** Ported from TShock / TerrariaApi.Server / `Newtonsoft.Json` to **Boulder API 2.0** (`BoulderPluginBase`, Layer 2 `IBoulderEngineAccess`, `IEventBus`, `IPacketService`, and `System.Text.Json` via `IPluginContext.LoadConfig<T>()` / `SaveConfig<T>()`). Zero `TShockAPI`, `TerrariaApi.Server`, `LazyAPI`, or `Newtonsoft.Json` dependencies; requires no MonoMod detours (`IHookManager` not needed). Migrated all lifecycle hooks to Boulder-owned subscriptions (`ServerTickEvent`, `NpcAiUpdateEvent`, `NpcHurtEvent`, `NpcKilledEvent`, `ProjectileSpawnEvent`, `ProjectileUpdateEvent`, `ProjectileKillEvent`, `PlayerHurtEvent`, `PlayerInventoryUpdateEvent`, `TileEditEvent`, `PlayerJoinedEvent`, `PlayerLeftEvent`) plus a zero-allocation `IPacketService.RegisterFilter` parser for inbound `PacketId.PlayerHurtV2` to extract `_sourceNPCIndex` and `_sourceProjectileType`. Replaced off-thread `Task.Run` tile mutation in Mining Set Vein Miner with main-thread-only execution using `IBoulderEngineAccess.Tiles` and `WorldGen.KillTile`, fixed an array indexing bug in `EaterofWorldsBody.OnKilled` (`Main.projectile` vs `Main.npc`), wired `BeetleHeal` to read live configuration, and scoped all runtime state per plugin instance for leak-free collectible hot-reload. Added `/creload` and `/challenger reload` (`challenger.admin`) for live configuration reload.",
+                                                  "**Optional Companion Pairing:** Designed to pair cleanly alongside **`Boulder.Challenger.WerewolfDash`** (`boulder.challenger.werewolfdash`), which extends Werewolf (`NPCID.Werewolf`) combat with telegraphed lunges and counter-stagger windows on Boulder API 2.0."
+                                              ],
+                        "commands":  [
+                                         {
+                                             "name":  "cenable",
+                                             "aliases":  [
+
+                                                         ],
+                                             "permission":  "challenger.enable",
+                                             "description":  "Toggle Challenge Mode on or off.",
+                                             "usage":  "/cenable"
+                                         },
+                                         {
+                                             "name":  "cboss",
+                                             "aliases":  [
+
+                                                         ],
+                                             "permission":  "challenger.enable",
+                                             "description":  "Toggle Custom Boss AI (Pre-Hardmode & Hardmode) on or off.",
+                                             "usage":  "/cboss"
+                                         },
+                                         {
+                                             "name":  "cstatus",
+                                             "aliases":  [
+
+                                                         ],
+                                             "permission":  "challenger.status",
+                                             "description":  "View Challenge Mode status, world tier, and active skill cooldowns.",
+                                             "usage":  "/cstatus"
+                                         },
+                                         {
+                                             "name":  "ctip",
+                                             "aliases":  [
+
+                                                         ],
+                                             "permission":  "challenger.tip",
+                                             "description":  "Toggle item and equipment enhancement tips.",
+                                             "usage":  "/ctip"
+                                         },
+                                         {
+                                             "name":  "cf",
+                                             "aliases":  [
+
+                                                         ],
+                                             "permission":  "challenger.fun",
+                                             "description":  "Toggle or trigger equipment skills and states.",
+                                             "usage":  "/cf"
+                                         },
+                                         {
+                                             "name":  "creload",
+                                             "aliases":  [
+
+                                                         ],
+                                             "permission":  "challenger.admin",
+                                             "description":  "Reload Challenger configuration from disk.",
+                                             "usage":  "/creload"
+                                         },
+                                         {
+                                             "name":  "challenger",
+                                             "aliases":  [
+
+                                                         ],
+                                             "permission":  "challenger.admin",
+                                             "description":  "Challenger admin command.",
+                                             "usage":  "/challenger reload | status"
+                                         }
+                                     ],
+                        "permissions":  [
+                                            "challenger.enable",
+                                            "challenger.status",
+                                            "challenger.tip",
+                                            "challenger.fun",
+                                            "challenger.admin"
+                                        ],
+                        "capabilities":  [
+                                             "Layer 2: Boulder.Sdk + IBoulderEngineAccess",
+                                             "packets.filter"
+                                         ],
+                        "requiredCapabilities":  [
+
+                                                 ],
+                        "supportedTerrariaVersions":  [
+                                                          "1.4.6.1"
+                                                      ],
+                        "dependencies":  [
+
+                                         ],
+                        "optionalDependencies":  [
+
+                                                 ],
+                        "conflicts":  [
+
+                                      ],
+                        "loadOrder":  100,
+                        "entryAssembly":  "Boulder.Plugin.Challenger.dll",
+                        "entryType":  "Boulder.Plugin.Challenger.ChallengerPlugin",
+                        "sourcePath":  "plugins/catalog/Boulder.Plugin.Challenger",
+                        "downloadPath":  "plugins/downloads/Boulder.Plugin.Challenger-v1.3.0.0-boulder.1.zip",
+                        "zipName":  "Boulder.Plugin.Challenger-v1.3.0.0-boulder.1.zip",
+                        "sha256":  "b592075641f11da3f89606c495c3bd1369fde005f074c320e5572829c0f57a2d",
+                        "sizeBytes":  73249
+                    },
+                    {
+                        "id":  "boulder.catalog.criticalhit",
+                        "name":  "CriticalHit",
+                        "projectName":  "Boulder.Plugin.CriticalHit",
+                        "version":  "1.3.0.0-boulder.1",
+                        "apiVersion":  "2.0",
+                        "category":  "Gameplay & Combat",
+                        "kind":  "catalog-port",
+                        "bundledInDefaultRelease":  false,
+                        "description":  "Displays colored floating combat text when players hit or critically hit NPCs, classified by weapon type.",
+                        "author":  "White, Stone Free, GanDiXiEn (肝帝熙恩); Boulder port by Boulder Contributors",
+                        "originalAuthors":  [
+                                                "White",
+                                                "Stone Free",
+                                                "GanDiXiEn (肝帝熙恩)"
+                                            ],
+                        "originalRepository":  "https://github.com/UnrealMultiple/TShockPlugin (src/CriticalHit)",
+                        "originalLicense":  "GPL-3.0",
+                        "forkModifications":  [
+                                                  "Ported from TShock / TerrariaApi.Server (`ServerApi.Hooks.NpcStrike`, `GeneralHooks.ReloadEvent`, `Newtonsoft.Json`) to **Boulder API 2.0** (`BoulderPluginBase`, `NpcHurtEvent`, and Layer 2 `IBoulderEngineAccess`).",
+                                                  "Preserved the v1.3.0.0 weapon classification (`Melee`, `Explosive`, `Ranged`, `Magic`) using `ItemID.Sets.Explosives` and the attacker's held item (`Main.player[idx].HeldItem`).",
+                                                  "Broadcasts colored floating combat text on the main game thread via `IBoulderEngineAccess.SendNetMessage` (`PacketId.CreateCombatTextExtended` / `MessageID.CombatTextString`).",
+                                                  "Replaced `Newtonsoft.Json` config handling with `System.Text.Json` via `IPluginContext.LoadConfig<CriticalHitConfig>()` / `SaveConfig(...)`, preserving all `CriticalConfig.json` keys (`Enable`, `OnlyShowOnCrit`, `CritMessages`) and English default messages.",
+                                                  "Added `/criticalhit reload` command (`criticalhit.admin`) for live configuration reloading and English command/log messages."
+                                              ],
+                        "commands":  [
+                                         {
+                                             "name":  "criticalhit",
+                                             "aliases":  [
+
+                                                         ],
+                                             "permission":  "criticalhit.admin",
+                                             "description":  "Shows CriticalHit status or reloads configuration with '/criticalhit reload'.",
+                                             "usage":  "/criticalhit [reload]"
+                                         }
+                                     ],
+                        "permissions":  [
+                                            "criticalhit.admin"
+                                        ],
+                        "capabilities":  [
+                                             "Layer 2: Boulder.Sdk + IBoulderEngineAccess"
+                                         ],
+                        "requiredCapabilities":  [
+
+                                                 ],
+                        "supportedTerrariaVersions":  [
+                                                          "1.4.6.1"
+                                                      ],
+                        "dependencies":  [
+
+                                         ],
+                        "optionalDependencies":  [
+
+                                                 ],
+                        "conflicts":  [
+
+                                      ],
+                        "loadOrder":  100,
+                        "entryAssembly":  "Boulder.Plugin.CriticalHit.dll",
+                        "entryType":  "Boulder.Plugin.CriticalHit.CriticalHitPlugin",
+                        "sourcePath":  "plugins/catalog/Boulder.Plugin.CriticalHit",
+                        "downloadPath":  "plugins/downloads/Boulder.Plugin.CriticalHit-v1.3.0.0-boulder.1.zip",
+                        "zipName":  "Boulder.Plugin.CriticalHit-v1.3.0.0-boulder.1.zip",
+                        "sha256":  "8f4ffbc15cb4e83bba8bc99ca66f1623ae0c8244f1accb7a88ae962a3890efc8",
+                        "sizeBytes":  9311
+                    },
+                    {
+                        "id":  "boulder.catalog.dailymerchant",
+                        "name":  "DailyMerchant",
+                        "projectName":  "Boulder.Plugin.DailyMerchant",
+                        "version":  "1.1.0-boulder.1",
+                        "apiVersion":  "2.0",
+                        "category":  "World & Building",
+                        "kind":  "catalog-port",
+                        "bundledInDefaultRelease":  false,
+                        "description":  "Guarantees daily Travelling Merchant visits and daytime Skeleton Merchant spawns near world spawn when players are nearby.",
+                        "author":  "NotNow (不是现在); Boulder port by Boulder Contributors",
+                        "originalAuthors":  [
+                                                "NotNow (不是现在)"
+                                            ],
+                        "originalRepository":  "https://github.com/UnrealMultiple/TShockPlugin (src/DailyMerchant)",
+                        "originalLicense":  "GPL-3.0",
+                        "forkModifications":  [
+                                                  "Ported from TShock / TerrariaApi.Server (`ServerApi.Hooks.GameUpdate`, `GeneralHooks.ReloadEvent`, `Newtonsoft.Json`) to **Boulder API 2.0** (`BoulderPluginBase`, `ServerTickEvent`, and Layer 2 `IBoulderEngineAccess`).",
+                                                  "Preserved vanilla-aligned daily Travelling Merchant triggering (`WorldGen.SpawnTravelNPC()`) and daytime Skeleton Merchant anchor spawning near world spawn (including `Main.teamBasedSpawnsSeed` / `ExtraSpawnPointManager.extraSpawnPoints` support and dungeon/Lihzahrd/liquid floor exclusions).",
+                                                  "Moved cached anchor state from static fields to instance fields for clean collectible hot-reload, routed tile reads through `IBoulderEngineAccess.Tiles.GetTile`, and synced spawned merchants via `IBoulderEngineAccess.SendNetMessage((int)PacketId.NpcUpdate, ...)`.",
+                                                  "Replaced `Newtonsoft.Json` config handling with `System.Text.Json` via `IPluginContext.LoadConfig<DailyMerchantConfig>()`, preserving `EnableDailyTravellingMerchant` and `EnableDailySkeletonMerchant` keys and defaults.",
+                                                  "Added `/dailymerchant reload` (`dailymerchant.admin`) command and English command/log messages."
+                                              ],
+                        "commands":  [
+                                         {
+                                             "name":  "dailymerchant",
+                                             "aliases":  [
+
+                                                         ],
+                                             "permission":  "dailymerchant.admin",
+                                             "description":  "Shows DailyMerchant status or reloads configuration with '/dailymerchant reload'.",
+                                             "usage":  "/dailymerchant [reload]"
+                                         }
+                                     ],
+                        "permissions":  [
+                                            "dailymerchant.admin"
+                                        ],
+                        "capabilities":  [
+                                             "Layer 2: Boulder.Sdk + IBoulderEngineAccess"
+                                         ],
+                        "requiredCapabilities":  [
+
+                                                 ],
+                        "supportedTerrariaVersions":  [
+                                                          "1.4.6.1"
+                                                      ],
+                        "dependencies":  [
+
+                                         ],
+                        "optionalDependencies":  [
+
+                                                 ],
+                        "conflicts":  [
+
+                                      ],
+                        "loadOrder":  100,
+                        "entryAssembly":  "Boulder.Plugin.DailyMerchant.dll",
+                        "entryType":  "Boulder.Plugin.DailyMerchant.DailyMerchantPlugin",
+                        "sourcePath":  "plugins/catalog/Boulder.Plugin.DailyMerchant",
+                        "downloadPath":  "plugins/downloads/Boulder.Plugin.DailyMerchant-v1.1.0-boulder.1.zip",
+                        "zipName":  "Boulder.Plugin.DailyMerchant-v1.1.0-boulder.1.zip",
+                        "sha256":  "58dbbb2155cfeec77d69a662b05063163e3b5d43a79190426d200152f87e4d30",
+                        "sizeBytes":  9295
+                    },
+                    {
+                        "id":  "boulder.catalog.dwtp",
+                        "name":  "DwTP",
+                        "projectName":  "Boulder.Plugin.DwTP",
+                        "version":  "1.0.3.1-boulder.1",
+                        "apiVersion":  "2.0",
+                        "category":  "Teleportation & Homes",
+                        "kind":  "catalog-port",
+                        "bundledInDefaultRelease":  false,
+                        "description":  "Teleports players to world landmarks: Shimmer, Jungle Temple, Plantera's Bulb, Dungeon, or the last Boss Treasure Bag.",
+                        "author":  "YuXue (羽学)",
+                        "originalAuthors":  [
+                                                "YuXue (羽学)"
+                                            ],
+                        "originalRepository":  "https://github.com/UnrealMultiple/TShockPlugin (src/DwTP)",
+                        "originalLicense":  "GPL-3.0",
+                        "forkModifications":  [
+                                                  "Ported from TShock / TerrariaApi.Server to Boulder API 2.0 (`BoulderPluginBase` + Layer 2 `IBoulderEngineAccess`).",
+                                                  "Fixed upstream boss tracking bug where every non-boss NPC kill overwrote the recorded Treasure Bag coordinates after the first boss kill; now tracks only `NpcKilledEvent` entries with `IsBoss == true`.",
+                                                  "Fixed upstream nested tile-scan loops to exit immediately on the first match, verify `tile.active()` / `tile.liquid > 0`, and clamp teleport coordinates safely inside world bounds.",
+                                                  "Reads world tiles through `IBoulderEngineAccess.Tiles` on the main game thread, places safe Gray Brick floor tiles via `IBoulderEngineAccess.PlaceTile` + `IWorld.SyncSectionToAll(...)`, and teleports using tile-coordinate `IBoulderPlayer.Teleport(tileX, tileY)`.",
+                                                  "Added English aliases (`shimmer`, `temple`, `bulb`, `dungeon`, `treasure`, `treasurebag`) alongside the original short subcommands (`wg`, `sm`, `hb`, `dl`, `bag`) and full English messages."
+                                              ],
+                        "commands":  [
+                                         {
+                                             "name":  "dw",
+                                             "aliases":  [
+
+                                                         ],
+                                             "permission":  "dw.use",
+                                             "description":  "Teleport to Shimmer, Jungle Temple, Plantera's Bulb, Dungeon, or last Boss Treasure Bag.",
+                                             "usage":  "/dw <wg|shimmer|sm|temple|hb|bulb|dl|dungeon|bag|treasure>"
+                                         }
+                                     ],
+                        "permissions":  [
+                                            "dw.use"
+                                        ],
+                        "capabilities":  [
+                                             "Layer 2: Boulder.Sdk + IBoulderEngineAccess"
+                                         ],
+                        "requiredCapabilities":  [
+
+                                                 ],
+                        "supportedTerrariaVersions":  [
+                                                          "1.4.6.1"
+                                                      ],
+                        "dependencies":  [
+
+                                         ],
+                        "optionalDependencies":  [
+
+                                                 ],
+                        "conflicts":  [
+
+                                      ],
+                        "loadOrder":  100,
+                        "entryAssembly":  "Boulder.Plugin.DwTP.dll",
+                        "entryType":  "Boulder.Plugin.DwTP.DwTPPlugin",
+                        "sourcePath":  "plugins/catalog/Boulder.Plugin.DwTP",
+                        "downloadPath":  "plugins/downloads/Boulder.Plugin.DwTP-v1.0.3.1-boulder.1.zip",
+                        "zipName":  "Boulder.Plugin.DwTP-v1.0.3.1-boulder.1.zip",
+                        "sha256":  "53facba4294aac54f2a41661cdd85556c732600ab6e1a7a613490af7e4d930c9",
+                        "sizeBytes":  10034
+                    },
+                    {
+                        "id":  "boulder.catalog.enemyprefixes",
+                        "name":  "EnemyPrefixes",
+                        "projectName":  "Boulder.Plugin.EnemyPrefixes",
+                        "version":  "1.0.1-boulder.1",
+                        "apiVersion":  "2.0",
+                        "category":  "Bosses & Difficulty",
+                        "kind":  "catalog-port",
+                        "bundledInDefaultRelease":  false,
+                        "description":  "Ordinary monsters can spawn with a prefix: stronger, faster, with biome or type effects.",
+                        "author":  "Casa; Boulder port by Boulder Contributors",
+                        "originalAuthors":  [
+                                                "Casa (local custom plugin originally written for TShock 6.2.1)"
+                                            ],
+                        "originalRepository":  "Casa (local custom plugin originally written for TShock 6.2.1)",
+                        "originalLicense":  "Local Custom (Casa; see CREDITS.md and docs/architecture/LICENSES.md)",
+                        "forkModifications":  [
+                                                  "Ported from TShock / TerrariaApi.Server (`TerrariaPlugin`, `ServerApi.Hooks.*`, `GetDataHandlers.PlayerDamage`, `GeneralHooks.ReloadEvent`) to **Boulder API 2.0** (`BoulderPluginBase` + Layer 2 `IBoulderEngineAccess`) targeting **Terraria 1.4.6.1 (OTAPI 3.3.15)**.",
+                                                  "Zero `TShockAPI`, `TerrariaApi.Server`, or `Newtonsoft.Json` dependencies; configuration uses `System.Text.Json` via `IPluginContext.LoadConfig<PrefixConfig>()` preserving the full `EnemyPrefixes.json` schema, all 10 default excluded NPCs, and all 18 default prefixes.",
+                                                  "Migrated lifecycle events to Boulder's owned subscriptions: `NpcSpawnEvent`, `NpcKilledEvent`, `ServerTickEvent`, `PlayerHurtEvent`, `PlayerLeftEvent`, and `IPacketService.RegisterFilter` (zero-allocation extraction of `PlayerDeathReason._sourceNPCIndex` from inbound `PacketId.PlayerHurtV2` to pair with `PlayerHurtEvent`).",
+                                                  "Syncs prefixed NPC names (`npc.GivenName`) via `IBoulderEngineAccess.SendNetMessage((int)PacketId.UpdateNpcName, ...)` (packet 56), applies on-hit debuffs via `IBoulderPlayer.AddBuff(...)`, scales movement with `Collision.TileCollision`, and evaluates nearby player biomes via `IBoulderEngineAccess.Players` (`Player.Zone*`).",
+                                                  "Preserved `/enemyprefixes reload | list | stats` with `enemyprefixes.reload` and `enemyprefixes.admin` permission checks, instance-scoped state for clean collectible hot-reload, and thread-safe stats snapshots."
+                                              ],
+                        "commands":  [
+                                         {
+                                             "name":  "enemyprefixes",
+                                             "aliases":  [
+
+                                                         ],
+                                             "permission":  null,
+                                             "description":  "Reload the config, list the prefixes, or count live prefixed monsters.",
+                                             "usage":  "/enemyprefixes reload | list | stats"
+                                         }
+                                     ],
+                        "permissions":  [
+                                            "enemyprefixes.admin",
+                                            "enemyprefixes.reload"
+                                        ],
+                        "capabilities":  [
+                                             "Layer 2: Boulder.Sdk + IBoulderEngineAccess",
+                                             "packets.filter"
+                                         ],
+                        "requiredCapabilities":  [
+
+                                                 ],
+                        "supportedTerrariaVersions":  [
+                                                          "1.4.6.1"
+                                                      ],
+                        "dependencies":  [
+
+                                         ],
+                        "optionalDependencies":  [
+
+                                                 ],
+                        "conflicts":  [
+
+                                      ],
+                        "loadOrder":  100,
+                        "entryAssembly":  "Boulder.Plugin.EnemyPrefixes.dll",
+                        "entryType":  "Boulder.Plugin.EnemyPrefixes.EnemyPrefixesPlugin",
+                        "sourcePath":  "plugins/catalog/Boulder.Plugin.EnemyPrefixes",
+                        "downloadPath":  "plugins/downloads/Boulder.Plugin.EnemyPrefixes-v1.0.1-boulder.1.zip",
+                        "zipName":  "Boulder.Plugin.EnemyPrefixes-v1.0.1-boulder.1.zip",
+                        "sha256":  "8e09f27e8c96c253f8258cb9a8f1d5e6b08dee68a9bf3732b0ccee2eb248c6d9",
+                        "sizeBytes":  21148
+                    },
+                    {
+                        "id":  "boulder.catalog.essentialsplus",
+                        "name":  "EssentialsPlus",
+                        "projectName":  "Boulder.Plugin.EssentialsPlus",
+                        "version":  "1.1.0.1-boulder.1",
+                        "apiVersion":  "2.0",
+                        "category":  "Admin, Social & Utilities",
+                        "kind":  "catalog-port",
+                        "bundledInDefaultRelease":  false,
+                        "description":  "Essential administration, teleportation, home management, mute, ruler, lookup, and command scheduling utilities for Boulder servers.",
+                        "author":  "WhiteX, Average, Cjx, GanDiXiEn (肝帝熙恩), Cai; Boulder port by Boulder Contributors",
+                        "originalAuthors":  [
+                                                "WhiteX",
+                                                "Average",
+                                                "Cjx",
+                                                "GanDiXiEn (肝帝熙恩)",
+                                                "Cai"
+                                            ],
+                        "originalRepository":  "https://github.com/QuiCM/EssentialsPlus; https://github.com/UnrealMultiple/TShockPlugin (src/EssentialsPlus)",
+                        "originalLicense":  "GPL-3.0",
+                        "forkModifications":  [
+                                                  "Ported from TShock / `TerrariaApi.Server` / `LazyAPI` / `Newtonsoft.Json` / `Microsoft.Data.Sqlite` / `MySql.Data.MySqlClient` to native **Boulder API 2.0** (`BoulderPluginBase`, `IBoulderEngineAccess`, `IPluginStorage`, and `System.Text.Json`) with zero external database or serialization NuGet packages.",
+                                                  "Standardized all user-facing messages, help text, and configuration keys in English and stripped Chinese-specific command aliases.",
+                                                  "Replaced SQLite/MySQL tables (`Homes`, `Mutes`, `TpAllows`) with Boulder's isolated async SQLite WAL key-value store (`IPluginStorage`) backed by thread-safe in-memory caches (`homes:<worldId>:<playerKey>`, `mutes`, `tpallow:<playerKey>`).",
+                                                  "Migrated all hooks to Boulder API 2.0 events and timers: `PlayerCommandEvent`, `PlayerChatEvent`, `PlayerDeathEvent`, `PlayerTeleportEvent`, `TileEditEvent`, `PlayerJoinedEvent`, `PlayerLeftEvent`, `RunEvery`, and `RunAfter`.",
+                                                  "Updated Terraria 1.4.6.1 (`OTAPI 3.3.15`) engine integration to use `Item.type` (instead of removed `Item.netID`), `IGuardedTileAccess` (preserving `CompactTileStorage`), and `PacketId.TimeSet` / `PacketId.Teleport`.",
+                                                  "Fixed the upstream permission typo where `Permissions.HomeSet` pointed to `\"essentials.home.delete\"`: `/sethome` now uses `\"essentials.home.set\"` as its canonical permission while also honoring legacy `\"essentials.home.delete\"` grants for seamless permission migration.",
+                                                  "Added `/efind` as an alias for `/find` (and expanded `/find` with `-buff` and `-prefix` alongside `-command`, `-item`, `-npc`, `-tile`, and `-wall`): if `Boulder.Plugin.RecipesBrowser` is loaded alongside `EssentialsPlus`, use `/efind` to invoke EssentialsPlus lookup cleanly without conflicting with RecipesBrowser's `/find`.",
+                                                  "Added `/essentialsplus reload` (`/eplus reload`) under `essentials.admin` for runtime config and storage cache reload, and `/cancel` / `/timecmd cancel` for cancelling scheduled `/timecmd` tasks.",
+                                                  "Note on `/kickall -nosave`: the `-nosave` switch is preserved for syntax compatibility; Boulder manages Server-Side Character snapshots through its core `SscService`."
+                                              ],
+                        "commands":  [
+                                         {
+                                             "name":  "find",
+                                             "aliases":  [
+                                                             "efind"
+                                                         ],
+                                             "permission":  "essentials.find",
+                                             "description":  "Finds commands, items, NPCs, tiles, walls, buffs, or prefixes by name.",
+                                             "usage":  "/find <-command|-item|-npc|-tile|-wall|-buff|-prefix> <search...> [page]"
+                                         },
+                                         {
+                                             "name":  "freezetime",
+                                             "aliases":  [
+
+                                                         ],
+                                             "permission":  "essentials.freezetime",
+                                             "description":  "Toggles freezing the world time.",
+                                             "usage":  "/freezetime"
+                                         },
+                                         {
+                                             "name":  "kickall",
+                                             "aliases":  [
+
+                                                         ],
+                                             "permission":  "essentials.kickall",
+                                             "description":  "Kicks everyone on the server with lower kickall permission.",
+                                             "usage":  "/kickall [-nosave] [reason]"
+                                         },
+                                         {
+                                             "name":  "=",
+                                             "aliases":  [
+
+                                                         ],
+                                             "permission":  "essentials.lastcommand",
+                                             "description":  "Repeats your last executed command.",
+                                             "usage":  "/="
+                                         },
+                                         {
+                                             "name":  "more",
+                                             "aliases":  [
+                                                             "stack"
+                                                         ],
+                                             "permission":  "essentials.more",
+                                             "description":  "Maximizes stack size of your held item (or 'all'/'fall' for full inventory).",
+                                             "usage":  "/more [all|fall]"
+                                         },
+                                         {
+                                             "name":  "mute",
+                                             "aliases":  [
+
+                                                         ],
+                                             "permission":  "essentials.mute",
+                                             "description":  "Manages persistent player mutes.",
+                                             "usage":  "/mute <add <name> [time]|del <name>|list|help>"
+                                         },
+                                         {
+                                             "name":  "pvpget",
+                                             "aliases":  [
+
+                                                         ],
+                                             "permission":  "essentials.pvp",
+                                             "description":  "Toggles your PvP status.",
+                                             "usage":  "/pvpget"
+                                         },
+                                         {
+                                             "name":  "send",
+                                             "aliases":  [
+
+                                                         ],
+                                             "permission":  "essentials.send",
+                                             "description":  "Broadcasts a message in a custom RGB color.",
+                                             "usage":  "/send [r,g,b] <text...>"
+                                         },
+                                         {
+                                             "name":  "sudo",
+                                             "aliases":  [
+
+                                                         ],
+                                             "permission":  "essentials.sudo",
+                                             "description":  "Executes a command as another online player.",
+                                             "usage":  "/sudo [-f|-force] <player> <command...>"
+                                         },
+                                         {
+                                             "name":  "timecmd",
+                                             "aliases":  [
+
+                                                         ],
+                                             "permission":  "essentials.timecmd",
+                                             "description":  "Executes a command after a given time interval (or repeats with -repeat).",
+                                             "usage":  "/timecmd [-r|-repeat] <time> <command...> | /timecmd cancel"
+                                         },
+                                         {
+                                             "name":  "cancel",
+                                             "aliases":  [
+
+                                                         ],
+                                             "permission":  null,
+                                             "description":  "Cancels all pending /timecmd commands you scheduled.",
+                                             "usage":  "/cancel"
+                                         },
+                                         {
+                                             "name":  "essentialsplus",
+                                             "aliases":  [
+                                                             "eplus"
+                                                         ],
+                                             "permission":  "essentials.admin",
+                                             "description":  "Shows EssentialsPlus status or reloads config and storage caches.",
+                                             "usage":  "/essentialsplus [reload|status]"
+                                         },
+                                         {
+                                             "name":  "delhome",
+                                             "aliases":  [
+
+                                                         ],
+                                             "permission":  "essentials.home.delete",
+                                             "description":  "Deletes one of your home points.",
+                                             "usage":  "/delhome [home name]"
+                                         },
+                                         {
+                                             "name":  "sethome",
+                                             "aliases":  [
+
+                                                         ],
+                                             "permission":  null,
+                                             "description":  "Sets or updates one of your home points.",
+                                             "usage":  "/sethome [home name]"
+                                         },
+                                         {
+                                             "name":  "myhome",
+                                             "aliases":  [
+
+                                                         ],
+                                             "permission":  "essentials.home.tp",
+                                             "description":  "Teleports you to one of your home points or lists them with -list.",
+                                             "usage":  "/myhome [home name|-list]"
+                                         },
+                                         {
+                                             "name":  "tpallow",
+                                             "aliases":  [
+
+                                                         ],
+                                             "permission":  "essentials.tpallow",
+                                             "description":  "Manages whether others can teleport to you.",
+                                             "usage":  "/tpallow [on|off]"
+                                         },
+                                         {
+                                             "name":  "ruler",
+                                             "aliases":  [
+
+                                                         ],
+                                             "permission":  "essentials.ruler",
+                                             "description":  "Measures the distance between two blocks.",
+                                             "usage":  "/ruler [1|2]"
+                                         },
+                                         {
+                                             "name":  "eback",
+                                             "aliases":  [
+                                                             "b"
+                                                         ],
+                                             "permission":  "essentials.tp.eback",
+                                             "description":  "Teleports you back to your previous position after dying or teleporting.",
+                                             "usage":  "/eback [steps]"
+                                         },
+                                         {
+                                             "name":  "down",
+                                             "aliases":  [
+
+                                                         ],
+                                             "permission":  "essentials.tp.down",
+                                             "description":  "Teleports you down through a layer of blocks.",
+                                             "usage":  "/down [levels]"
+                                         },
+                                         {
+                                             "name":  "left",
+                                             "aliases":  [
+
+                                                         ],
+                                             "permission":  "essentials.tp.left",
+                                             "description":  "Teleports you left through a layer of blocks.",
+                                             "usage":  "/left [levels]"
+                                         },
+                                         {
+                                             "name":  "right",
+                                             "aliases":  [
+
+                                                         ],
+                                             "permission":  "essentials.tp.right",
+                                             "description":  "Teleports you right through a layer of blocks.",
+                                             "usage":  "/right [levels]"
+                                         },
+                                         {
+                                             "name":  "up",
+                                             "aliases":  [
+
+                                                         ],
+                                             "permission":  "essentials.tp.up",
+                                             "description":  "Teleports you up through a layer of blocks.",
+                                             "usage":  "/up [levels]"
+                                         }
+                                     ],
+                        "permissions":  [
+                                            "essentials.admin",
+                                            "essentials.find",
+                                            "essentials.freezetime",
+                                            "essentials.home.delete",
+                                            "essentials.home.set",
+                                            "essentials.home.tp",
+                                            "essentials.kickall",
+                                            "essentials.lastcommand",
+                                            "essentials.more",
+                                            "essentials.mute",
+                                            "essentials.tpallow",
+                                            "essentials.pvp",
+                                            "essentials.ruler",
+                                            "essentials.send",
+                                            "essentials.sudo",
+                                            "essentials.sudo.force",
+                                            "essentials.sudo.super",
+                                            "essentials.sudo.invisible",
+                                            "essentials.timecmd",
+                                            "essentials.tp.eback",
+                                            "essentials.tp.down",
+                                            "essentials.tp.left",
+                                            "essentials.tp.right",
+                                            "essentials.tp.up"
+                                        ],
+                        "capabilities":  [
+                                             "Layer 2: Boulder.Sdk + IBoulderEngineAccess",
+                                             "packets.filter",
+                                             "storage.sqlite-kv",
+                                             "services.shared"
+                                         ],
+                        "requiredCapabilities":  [
+
+                                                 ],
+                        "supportedTerrariaVersions":  [
+                                                          "1.4.6.1"
+                                                      ],
+                        "dependencies":  [
+
+                                         ],
+                        "optionalDependencies":  [
+
+                                                 ],
+                        "conflicts":  [
+
+                                      ],
+                        "loadOrder":  100,
+                        "entryAssembly":  "Boulder.Plugin.EssentialsPlus.dll",
+                        "entryType":  "Boulder.Plugin.EssentialsPlus.EssentialsPlusPlugin",
+                        "sourcePath":  "plugins/catalog/Boulder.Plugin.EssentialsPlus",
+                        "downloadPath":  "plugins/downloads/Boulder.Plugin.EssentialsPlus-v1.1.0.1-boulder.1.zip",
+                        "zipName":  "Boulder.Plugin.EssentialsPlus-v1.1.0.1-boulder.1.zip",
+                        "sha256":  "d2c4f35634296d770d3ba5e808e0357296cc86db6d35cbf8c49eee2f95725fa3",
+                        "sizeBytes":  46641
+                    },
+                    {
+                        "id":  "boulder.catalog.fullhealthrespawn",
+                        "name":  "FullHealthRespawn",
+                        "projectName":  "Boulder.Plugin.FullHealthRespawn",
+                        "version":  "1.2.1-boulder.1",
+                        "apiVersion":  "2.0",
+                        "category":  "Gameplay & Combat",
+                        "kind":  "catalog-port",
+                        "bundledInDefaultRelease":  false,
+                        "description":  "Automatically restores players to their full maximum health on join and respawn.",
+                        "author":  "NotNow (不是现在)",
+                        "originalAuthors":  [
+                                                "NotNow (不是现在)"
+                                            ],
+                        "originalRepository":  "https://github.com/UnrealMultiple/TShockPlugin (src/FullHealthRespawn)",
+                        "originalLicense":  "GPL-3.0",
+                        "forkModifications":  [
+                                                  "Ported from TShock / TerrariaApi.Server to Boulder API 2.0 (`BoulderPluginBase` + Layer 2 `IBoulderEngineAccess`).",
+                                                  "Subscribed to `PlayerJoinedEvent`, `PlayerRespawnEvent`, and `PlayerSpawnEvent` instead of TShock hooks and per-tick `GameUpdate` queue polling.",
+                                                  "Restores `Main.player[idx].statLife` to `statLifeMax2` on the main game thread and synchronizes both `PacketId.PlayerHealOther` and `PacketId.PlayerHp` (working cleanly in both SSC and non-SSC modes), with `IBoulderPlayer.Heal` fallback in headless environments.",
+                                                  "Added delayed settle ticks via `context.RunAfter` so vanilla respawn health resets cannot overwrite the restored life total.",
+                                                  "Translated all documentation and logs to English."
+                                              ],
+                        "commands":  [
+
+                                     ],
+                        "permissions":  [
+
+                                        ],
+                        "capabilities":  [
+                                             "Layer 2: Boulder.Sdk + IBoulderEngineAccess"
+                                         ],
+                        "requiredCapabilities":  [
+
+                                                 ],
+                        "supportedTerrariaVersions":  [
+                                                          "1.4.6.1"
+                                                      ],
+                        "dependencies":  [
+
+                                         ],
+                        "optionalDependencies":  [
+
+                                                 ],
+                        "conflicts":  [
+
+                                      ],
+                        "loadOrder":  100,
+                        "entryAssembly":  "Boulder.Plugin.FullHealthRespawn.dll",
+                        "entryType":  "Boulder.Plugin.FullHealthRespawn.FullHealthRespawnPlugin",
+                        "sourcePath":  "plugins/catalog/Boulder.Plugin.FullHealthRespawn",
+                        "downloadPath":  "plugins/downloads/Boulder.Plugin.FullHealthRespawn-v1.2.1-boulder.1.zip",
+                        "zipName":  "Boulder.Plugin.FullHealthRespawn-v1.2.1-boulder.1.zip",
+                        "sha256":  "b81e65307b020be2fd512492aa29a24a7020bd2f09487add7faafb0e1633111b",
+                        "sizeBytes":  5314
+                    },
+                    {
+                        "id":  "boulder.catalog.ghostview",
+                        "name":  "GhostView",
+                        "projectName":  "Boulder.Plugin.GhostView",
+                        "version":  "1.0.0.1-boulder.1",
+                        "apiVersion":  "2.0",
+                        "category":  "Quality of Life",
+                        "kind":  "catalog-port",
+                        "bundledInDefaultRelease":  false,
+                        "description":  "Turns dead players into spectating ghosts and preserves respawn cooldown across disconnects.",
+                        "author":  "Eustia; Boulder port by Boulder Contributors",
+                        "originalAuthors":  [
+                                                "Eustia"
+                                            ],
+                        "originalRepository":  "https://github.com/UnrealMultiple/TShockPlugin (src/GhostView)",
+                        "originalLicense":  "GPL-3.0",
+                        "forkModifications":  [
+                                                  "Ported from TShock / `TerrariaApi.Server` to **Boulder API 2.0** (`BoulderPluginBase` + Layer 2 `IBoulderEngineAccess`).",
+                                                  "Replaced `TShock.ServerSideCharacterConfig.Settings.Enabled` with `Main.ServerSideCharacter`, logging a clear warning and idling cleanly whenever Server-Side Characters are disabled.",
+                                                  "Replaced `TShock.Config.Settings.RespawnSeconds` / `RespawnBossSeconds` with a dedicated `config.json` (`GhostViewConfig`) managed via `IPluginContext.LoadConfig<GhostViewConfig>()` / `SaveConfig(...)`, plus `/ghostview reload` (`ghostview.admin`).",
+                                                  "Replaced `Main.DelayedProcesses` coroutines with Boulder's auto-cleaned main-thread `RunEvery` scheduler and unified countdown tracking so remaining times stay consistent across death, disconnect, reconnect, and hot-reload.",
+                                                  "Replaced `GetDataHandlers.{KillMe, PlayerSpawn}` and `ServerApi.Hooks.{NetGreetPlayer, ServerLeave}` with `PlayerDeathEvent`, `PlayerSpawnEvent`, `PlayerJoinedEvent`, and `PlayerLeftEvent`, syncing player state via `IBoulderEngineAccess.SendNetMessage` (`PlayerUpdate`, `PlayerHp`, `PlayerBuff`)."
+                                              ],
+                        "commands":  [
+                                         {
+                                             "name":  "ghostview",
+                                             "aliases":  [
+
+                                                         ],
+                                             "permission":  "ghostview.admin",
+                                             "description":  "Shows GhostView status or reloads configuration with '/ghostview reload'.",
+                                             "usage":  "/ghostview [reload]"
+                                         }
+                                     ],
+                        "permissions":  [
+                                            "ghostview.admin"
+                                        ],
+                        "capabilities":  [
+                                             "Layer 2: Boulder.Sdk + IBoulderEngineAccess"
+                                         ],
+                        "requiredCapabilities":  [
+
+                                                 ],
+                        "supportedTerrariaVersions":  [
+                                                          "1.4.6.1"
+                                                      ],
+                        "dependencies":  [
+
+                                         ],
+                        "optionalDependencies":  [
+
+                                                 ],
+                        "conflicts":  [
+
+                                      ],
+                        "loadOrder":  100,
+                        "entryAssembly":  "Boulder.Plugin.GhostView.dll",
+                        "entryType":  "Boulder.Plugin.GhostView.GhostViewPlugin",
+                        "sourcePath":  "plugins/catalog/Boulder.Plugin.GhostView",
+                        "downloadPath":  "plugins/downloads/Boulder.Plugin.GhostView-v1.0.0.1-boulder.1.zip",
+                        "zipName":  "Boulder.Plugin.GhostView-v1.0.0.1-boulder.1.zip",
+                        "sha256":  "9c220ca7f8602da307c78a6f2a31be55bdecab5c43db97045a74d68dacef5749",
+                        "sizeBytes":  9850
+                    },
+                    {
+                        "id":  "boulder.catalog.helpplus",
+                        "name":  "HelpPlus",
+                        "projectName":  "Boulder.Plugin.HelpPlus",
+                        "version":  "2026.9.28.0-boulder.1",
+                        "apiVersion":  "2.0",
+                        "category":  "Admin, Social & Utilities",
+                        "kind":  "catalog-port",
+                        "bundledInDefaultRelease":  false,
+                        "description":  "Enhanced paginated /help command with inline short command hints, line-width wrapping, and detailed command inspection.",
+                        "author":  "Cai, YuXue (羽学); Boulder port by Boulder Contributors",
+                        "originalAuthors":  [
+                                                "Cai",
+                                                "YuXue (羽学)"
+                                            ],
+                        "originalRepository":  "https://github.com/UnrealMultiple/TShockPlugin (src/HelpPlus)",
+                        "originalLicense":  "GPL-3.0",
+                        "forkModifications":  [
+                                                  "Ported from TShock / TerrariaApi.Server (`TShockAPI.Commands.ChatCommands`, `PaginationTools`, `Newtonsoft.Json`) to pure Layer 1 **Boulder API 2.0** (`BoulderPluginBase`, `ICommandRegistry.GetAllCommands()`) with zero Engine API or OTAPI dependency.",
+                                                  "Overrides `/help` (plus `/h` and `/?` aliases) cleanly via `[Command(\"help\", ...)]`; Boulder's `CommandRegistry` automatically restores the built-in `/help` handler on plugin unload or hot-reload.",
+                                                  "Deduplicates overridden command names and filters listed/inspected commands via `ICommandSender.HasPermission(cmd.Permission)`, while rendering clean plain-text output for console senders and Terraria color-tagged output for in-game players.",
+                                                  "Preserved all `HelpPlus.json` configuration keys (`CommandsPerPage`, `CharsPerLine`, `SortAlphabetically`, `DisplayShortHints`, `ShortCommandHints`) and all 178 English short command hints via `System.Text.Json` (`IPluginContext.LoadConfig<HelpPlusConfig>()`).",
+                                                  "Added `/helpplus reload` (`helpplus.admin`) for live configuration reloading and English messages."
+                                              ],
+                        "commands":  [
+                                         {
+                                             "name":  "helpplus",
+                                             "aliases":  [
+
+                                                         ],
+                                             "permission":  "helpplus.admin",
+                                             "description":  "Shows HelpPlus status or reloads configuration with '/helpplus reload'.",
+                                             "usage":  "/helpplus [reload]"
+                                         },
+                                         {
+                                             "name":  "help",
+                                             "aliases":  [
+                                                             "h",
+                                                             "?"
+                                                         ],
+                                             "permission":  null,
+                                             "description":  "Displays a paginated command list or detailed help for a specific command.",
+                                             "usage":  "/help [command|page]"
+                                         }
+                                     ],
+                        "permissions":  [
+                                            "helpplus.admin"
+                                        ],
+                        "capabilities":  [
+                                             "Layer 1: Pure Boulder.Sdk"
+                                         ],
+                        "requiredCapabilities":  [
+
+                                                 ],
+                        "supportedTerrariaVersions":  [
+                                                          "1.4.6.1"
+                                                      ],
+                        "dependencies":  [
+
+                                         ],
+                        "optionalDependencies":  [
+
+                                                 ],
+                        "conflicts":  [
+
+                                      ],
+                        "loadOrder":  100,
+                        "entryAssembly":  "Boulder.Plugin.HelpPlus.dll",
+                        "entryType":  "Boulder.Plugin.HelpPlus.HelpPlusPlugin",
+                        "sourcePath":  "plugins/catalog/Boulder.Plugin.HelpPlus",
+                        "downloadPath":  "plugins/downloads/Boulder.Plugin.HelpPlus-v2026.9.28.0-boulder.1.zip",
+                        "zipName":  "Boulder.Plugin.HelpPlus-v2026.9.28.0-boulder.1.zip",
+                        "sha256":  "a3f131f58290667ba8b1d45ca1e2b679ddbe5cb3c9619a7775cf14938fccf8b8",
+                        "sizeBytes":  12699
+                    },
+                    {
+                        "id":  "boulder.catalog.herbbloom",
+                        "name":  "HerbBloom",
+                        "projectName":  "Boulder.Plugin.HerbBloom",
+                        "version":  "1.0.0-boulder.1",
+                        "apiVersion":  "2.0",
+                        "category":  "Quality of Life",
+                        "kind":  "catalog-port",
+                        "bundledInDefaultRelease":  false,
+                        "description":  "Makes all herbs bloom unconditionally (Shiverthorn-style), prevents un-blooming, and supports optional growth acceleration.",
+                        "author":  "NotNow (不是现在); Boulder port by Boulder Contributors",
+                        "originalAuthors":  [
+                                                "NotNow (不是现在)"
+                                            ],
+                        "originalRepository":  "https://github.com/UnrealMultiple/TShockPlugin (src/HerbBloom)",
+                        "originalLicense":  "GPL-3.0",
+                        "forkModifications":  [
+                                                  "Ported from TShock / TerrariaApi.Server (`ServerApi.Hooks.GameUpdate`, `Main.OnTickForThirdPartySoftwareOnly`, background scanner `Thread`, `Newtonsoft.Json`) to **Boulder API 2.0** (`BoulderPluginBase`, `ServerTickEvent`, and Layer 2 `IBoulderEngineAccess`).",
+                                                  "Replaced the background scanner thread with budgeted, incremental main-thread scanning on `ServerTickEvent` to guarantee thread-safe access to `CompactTileStorage` (`IBoulderEngineAccess.Tiles.GetTile`) without ever replacing `Main.tile` and with zero leaked threads on hot-reload.",
+                                                  "Preserved player-proximity scanning, rolling full-world column sweeps, Shiverthorn-style `MatureHerbs` -> `BloomingHerbs` conversion, un-bloom prevention, optional immature herb acceleration, and rate-limited 1x1 `IBoulderEngineAccess.SendTileSquare` broadcasts.",
+                                                  "Replaced `Newtonsoft.Json` config handling with `System.Text.Json` via `IPluginContext.LoadConfig<HerbBloomConfig>()`, preserving all `HerbBloom.json` keys, defaults, and clamping rules.",
+                                                  "Added `/herbbloom reload` (`herbbloom.admin`) command and English command/log messages."
+                                              ],
+                        "commands":  [
+                                         {
+                                             "name":  "herbbloom",
+                                             "aliases":  [
+
+                                                         ],
+                                             "permission":  "herbbloom.admin",
+                                             "description":  "Shows HerbBloom status or reloads configuration with '/herbbloom reload'.",
+                                             "usage":  "/herbbloom [reload]"
+                                         }
+                                     ],
+                        "permissions":  [
+                                            "herbbloom.admin"
+                                        ],
+                        "capabilities":  [
+                                             "Layer 2: Boulder.Sdk + IBoulderEngineAccess"
+                                         ],
+                        "requiredCapabilities":  [
+
+                                                 ],
+                        "supportedTerrariaVersions":  [
+                                                          "1.4.6.1"
+                                                      ],
+                        "dependencies":  [
+
+                                         ],
+                        "optionalDependencies":  [
+
+                                                 ],
+                        "conflicts":  [
+
+                                      ],
+                        "loadOrder":  100,
+                        "entryAssembly":  "Boulder.Plugin.HerbBloom.dll",
+                        "entryType":  "Boulder.Plugin.HerbBloom.HerbBloomPlugin",
+                        "sourcePath":  "plugins/catalog/Boulder.Plugin.HerbBloom",
+                        "downloadPath":  "plugins/downloads/Boulder.Plugin.HerbBloom-v1.0.0-boulder.1.zip",
+                        "zipName":  "Boulder.Plugin.HerbBloom-v1.0.0-boulder.1.zip",
+                        "sha256":  "99e677dcfb9bb906de8ce9578a3b5c78e30b788e1ffef3c7308776cd469b3eb8",
+                        "sizeBytes":  10405
+                    },
+                    {
+                        "id":  "boulder.catalog.interlopersmadness",
+                        "name":  "InterlopersMadness",
+                        "projectName":  "Boulder.Plugin.InterlopersMadness",
+                        "version":  "1.2.1-boulder.1",
+                        "apiVersion":  "2.0",
+                        "category":  "Bosses & Difficulty",
+                        "kind":  "catalog-port",
+                        "bundledInDefaultRelease":  false,
+                        "description":  "Biomes, cactus, ice and chlorophyte punish the players, some enemies get auras and new abilities, and a boss fight tracker reports who did what.",
+                        "author":  "Casa; Boulder port by Boulder Contributors",
+                        "originalAuthors":  [
+                                                "Casa (local custom plugin originally written for TShock 6.2.1)"
+                                            ],
+                        "originalRepository":  "Casa (local custom plugin originally written for TShock 6.2.1)",
+                        "originalLicense":  "Local Custom (Casa; see CREDITS.md and docs/architecture/LICENSES.md)",
+                        "forkModifications":  [
+                                                  "Ported from TShock / TerrariaApi.Server (`TerrariaPlugin`, `ServerApi.Hooks.*`, `GetDataHandlers.*`, `GeneralHooks.ReloadEvent`) to **Boulder API 2.0** (`BoulderPluginBase` + Layer 2 `IBoulderEngineAccess`) targeting **Terraria 1.4.6.1 (OTAPI 3.3.15)**.",
+                                                  "Zero `TShockAPI`, `TerrariaApi.Server`, `LazyAPI`, or `Newtonsoft.Json` dependencies; configuration uses `System.Text.Json` via `IPluginContext.LoadConfig<MadnessConfig>()` preserving the full `InterlopersMadness.json` schema and defaults across all 9 features.",
+                                                  "Preserved all 9 gameplay & analytics features: `BiomeCurses`, `CactusThorns`, `IceTouch`, `ChlorophyteSpores`, `BossTracker`, `EnemyAuras`, `WraithDodge`, `WanderingEyeSplit`, and `WerewolfDash`.",
+                                                  "Migrated all runtime hooks to Boulder's owned subscriptions and services: `ServerTickEvent`, `PlayerLeftEvent`, `TileEditEvent`, `NpcHurtEvent`, `NpcLootEvent`, `NpcSpawnEvent`, `NpcKilledEvent`, `PlayerHurtEvent`, `PlayerDeathEvent`, and a zero-allocation `IPacketService.RegisterFilter` observer for inbound `PacketId.PlayerHealOther` (packet 66) to track cross-player healing during boss fights.",
+                                                  "Uses `IBoulderEngineAccess.Tiles` (preserving `CompactTileStorage` integrity), `IBoulderEngineAccess.VersionAdapter.SendPlayerHurt` / `SpawnProjectile` (Terraria 1.4.6.1 signatures), `IBoulderEngineAccess.SendNetMessage`, and `Item.type` (replacing removed `Item.netID`).",
+                                                  "Runtime boss fight JSON reports are written asynchronously to `Path.Combine(context.DataDirectory, \"BossFights\")` using an instance-scoped `JsonSerializerOptions` for clean collectible hot-reload.",
+                                                  "Preserved `/madness <reload|status>` (`interlopersmadness.reload`) and `/bossstats [live|list|<fight#>] [player]` (`interlopersmadness.bossstats`), plus wildcard-safe `interlopersmadness.immune` checks."
+                                              ],
+                        "commands":  [
+                                         {
+                                             "name":  "madness",
+                                             "aliases":  [
+
+                                                         ],
+                                             "permission":  "interlopersmadness.reload",
+                                             "description":  "Reload the config, or list the features and whether each is on.",
+                                             "usage":  "/madness reload | status"
+                                         },
+                                         {
+                                             "name":  "bossstats",
+                                             "aliases":  [
+
+                                                         ],
+                                             "permission":  "interlopersmadness.bossstats",
+                                             "description":  "Boss fight summary, the fight list, or one player's detailed stats.",
+                                             "usage":  "/bossstats [live | list | <fight#>] [player]"
+                                         }
+                                     ],
+                        "permissions":  [
+                                            "interlopersmadness.reload",
+                                            "interlopersmadness.bossstats"
+                                        ],
+                        "capabilities":  [
+                                             "Layer 2: Boulder.Sdk + IBoulderEngineAccess",
+                                             "packets.filter"
+                                         ],
+                        "requiredCapabilities":  [
+
+                                                 ],
+                        "supportedTerrariaVersions":  [
+                                                          "1.4.6.1"
+                                                      ],
+                        "dependencies":  [
+
+                                         ],
+                        "optionalDependencies":  [
+
+                                                 ],
+                        "conflicts":  [
+
+                                      ],
+                        "loadOrder":  100,
+                        "entryAssembly":  "Boulder.Plugin.InterlopersMadness.dll",
+                        "entryType":  "Boulder.Plugin.InterlopersMadness.InterlopersMadnessPlugin",
+                        "sourcePath":  "plugins/catalog/Boulder.Plugin.InterlopersMadness",
+                        "downloadPath":  "plugins/downloads/Boulder.Plugin.InterlopersMadness-v1.2.1-boulder.1.zip",
+                        "zipName":  "Boulder.Plugin.InterlopersMadness-v1.2.1-boulder.1.zip",
+                        "sha256":  "86270c494fc23533f638691be41c1ff44b98a0be08010a6071e45e01fe716b7a",
+                        "sizeBytes":  40094
+                    },
+                    {
+                        "id":  "boulder.catalog.itemdecoration",
+                        "name":  "ItemDecoration",
+                        "projectName":  "Boulder.Plugin.ItemDecoration",
+                        "version":  "3.0.2.1-boulder.1",
+                        "apiVersion":  "2.0",
+                        "category":  "Admin, Social & Utilities",
+                        "kind":  "catalog-port",
+                        "bundledInDefaultRelease":  false,
+                        "description":  "Displays floating held-item particles above players' heads, rarity-colored combat text on item switch, and item prefixes in chat.",
+                        "author":  "FrankV22, Soofa, ShaoSiMing (少司命); Boulder port by Boulder Contributors",
+                        "originalAuthors":  [
+                                                "FrankV22",
+                                                "Soofa",
+                                                "ShaoSiMing (少司命)"
+                                            ],
+                        "originalRepository":  "itsFrankV22/ItemsDeco-Plugin + FloatingText-Chat; https://github.com/UnrealMultiple/TShockPlugin (src/ItemDecoration)",
+                        "originalLicense":  "GPL-3.0",
+                        "forkModifications":  [
+                                                  "Ported from TShock / `TerrariaApi.Server` / `LazyAPI` to **Boulder API 2.0** (`BoulderPluginBase` + Layer 2 `IBoulderEngineAccess`).",
+                                                  "Replaced raw `On.OTAPI.Hooks.MessageBuffer.InvokeGetData` hook with `IPacketService.RegisterFilter` inspecting inbound Packet 13 (`PacketId.PlayerUpdate`) before vanilla updates `Main.player[who].selectedItem`.",
+                                                  "Replaced `LazyAPI.Extensions.SendCombatText` with `IBoulderEngineAccess.SendNetMessage((int)PacketId.CreateCombatTextExtended, ...)` and kept `ParticleOrchestrator.BroadcastParticleSpawn` on the main game thread.",
+                                                  "Replaced `PlayerHooks.PlayerChat` manual re-broadcast with `PlayerChatEvent` message rewriting (`e.Message`).",
+                                                  "Preserved all configuration keys and defaults from `ItemDecoration.en-US.json` via `System.Text.Json` (`IPluginContext.LoadConfig<ItemDecorationConfig>()`) and added `/itemdeco reload` (`itemdecoration.admin`)."
+                                              ],
+                        "commands":  [
+                                         {
+                                             "name":  "itemdeco",
+                                             "aliases":  [
+                                                             "itemdecoration"
+                                                         ],
+                                             "permission":  "itemdecoration.admin",
+                                             "description":  "Shows ItemDecoration status or reloads configuration with '/itemdeco reload'.",
+                                             "usage":  "/itemdeco [reload]"
+                                         }
+                                     ],
+                        "permissions":  [
+                                            "itemdecoration.admin"
+                                        ],
+                        "capabilities":  [
+                                             "Layer 2: Boulder.Sdk + IBoulderEngineAccess",
+                                             "packets.filter"
+                                         ],
+                        "requiredCapabilities":  [
+
+                                                 ],
+                        "supportedTerrariaVersions":  [
+                                                          "1.4.6.1"
+                                                      ],
+                        "dependencies":  [
+
+                                         ],
+                        "optionalDependencies":  [
+
+                                                 ],
+                        "conflicts":  [
+
+                                      ],
+                        "loadOrder":  100,
+                        "entryAssembly":  "Boulder.Plugin.ItemDecoration.dll",
+                        "entryType":  "Boulder.Plugin.ItemDecoration.ItemDecorationPlugin",
+                        "sourcePath":  "plugins/catalog/Boulder.Plugin.ItemDecoration",
+                        "downloadPath":  "plugins/downloads/Boulder.Plugin.ItemDecoration-v3.0.2.1-boulder.1.zip",
+                        "zipName":  "Boulder.Plugin.ItemDecoration-v3.0.2.1-boulder.1.zip",
+                        "sha256":  "15e3265a7ce93c2df8b24630a592960ace7a1f0a0924206df2600fae0b96eb6b",
+                        "sizeBytes":  9977
+                    },
+                    {
+                        "id":  "boulder.catalog.listplugins",
+                        "name":  "ListPlugins",
+                        "projectName":  "Boulder.Plugin.ListPlugins",
+                        "version":  "1.0.9.1-boulder.1",
+                        "apiVersion":  "2.0",
+                        "category":  "Admin, Social & Utilities",
+                        "kind":  "catalog-port",
+                        "bundledInDefaultRelease":  false,
+                        "description":  "Lists all loaded Boulder plugins with name, version, author, and description.",
+                        "author":  "iheart, YuXue (羽学), GanDiXiEn (肝帝熙恩); Boulder port by Boulder Contributors",
+                        "originalAuthors":  [
+                                                "iheart",
+                                                "YuXue (羽学)",
+                                                "GanDiXiEn (肝帝熙恩)"
+                                            ],
+                        "originalRepository":  "https://github.com/UnrealMultiple/TShockPlugin (src/ListPlugins)",
+                        "originalLicense":  "GPL-3.0",
+                        "forkModifications":  [
+                                                  "Ported from TShock / TSAPI (`ServerApi.Plugins`) to pure Layer 1 **Boulder API 2.0** (`IPluginContext.Server.GetLoadedPlugins()`) with zero Engine API or OTAPI dependency.",
+                                                  "Replaced dynamic reflection helper with strongly-typed `PluginMetadata` formatting and clean plain-text output for console senders.",
+                                                  "Uses `Random.Shared` for per-entry Terraria chat color tags (`[c/RRGGBB:Name]`) and registers `/pllist` (`/listplugins`) with permission `listplugin`.",
+                                                  "Supports clean collectible hot-reload via `BoulderPluginBase` lifecycle cleanup."
+                                              ],
+                        "commands":  [
+                                         {
+                                             "name":  "pllist",
+                                             "aliases":  [
+                                                             "listplugins"
+                                                         ],
+                                             "permission":  "listplugin",
+                                             "description":  "Lists all loaded Boulder plugins.",
+                                             "usage":  "/pllist"
+                                         }
+                                     ],
+                        "permissions":  [
+                                            "listplugin"
+                                        ],
+                        "capabilities":  [
+                                             "Layer 1: Pure Boulder.Sdk"
+                                         ],
+                        "requiredCapabilities":  [
+
+                                                 ],
+                        "supportedTerrariaVersions":  [
+                                                          "1.4.6.1"
+                                                      ],
+                        "dependencies":  [
+
+                                         ],
+                        "optionalDependencies":  [
+
+                                                 ],
+                        "conflicts":  [
+
+                                      ],
+                        "loadOrder":  100,
+                        "entryAssembly":  "Boulder.Plugin.ListPlugins.dll",
+                        "entryType":  "Boulder.Plugin.ListPlugins.ListPluginsPlugin",
+                        "sourcePath":  "plugins/catalog/Boulder.Plugin.ListPlugins",
+                        "downloadPath":  "plugins/downloads/Boulder.Plugin.ListPlugins-v1.0.9.1-boulder.1.zip",
+                        "zipName":  "Boulder.Plugin.ListPlugins-v1.0.9.1-boulder.1.zip",
+                        "sha256":  "b49cdd0507f270c60610386835d2e45136e39d88a4031e749353a04a2c726914",
+                        "sizeBytes":  5411
+                    },
+                    {
+                        "id":  "boulder.catalog.maptp",
+                        "name":  "MapTp",
+                        "projectName":  "Boulder.Plugin.MapTp",
+                        "version":  "1.0.5.1-boulder.1",
+                        "apiVersion":  "2.0",
+                        "category":  "Teleportation & Homes",
+                        "kind":  "catalog-port",
+                        "bundledInDefaultRelease":  false,
+                        "description":  "Allows permitted players to teleport to map ping locations with optional solid-block collision checks.",
+                        "author":  "Nova4334, GanDiXiEn (肝帝熙恩); Boulder port by Boulder Contributors",
+                        "originalAuthors":  [
+                                                "Nova4334",
+                                                "GanDiXiEn (肝帝熙恩)"
+                                            ],
+                        "originalRepository":  "https://github.com/UnrealMultiple/TShockPlugin (src/MapTp)",
+                        "originalLicense":  "GPL-3.0",
+                        "forkModifications":  [
+                                                  "Ported from TShock (`GetDataHandlers.ReadNetModule`) to **Boulder API 2.0** using `IPacketService.RegisterFilter` on Packet 82 (`PacketId.LoadNetModule`), resolving the `NetPingModule` ID dynamically via `NetManager.Instance.GetId<NetPingModule>()` and parsing the little-endian `Vector2` tile coordinates without heap allocations.",
+                                                  "**Fixed upstream solid-block check bug**: The original TShock implementation mistakenly checked `!(pos.X == Tile.Type_Solid && pos.Y == Tile.Type_Solid)` (comparing coordinates against the constant `0`) instead of inspecting the tile grid. This Boulder port bounds-checks `(tileX, tileY)` through `IBoulderEngineAccess.Tiles` and verifies `tile.active() && Main.tileSolid[tile.type]` on the main game thread before teleporting via `player.Teleport(tileX, tileY)`.",
+                                                  "Preserves permission semantics: `maptp` allows teleportation into any in-bounds tile (including solid blocks), while `maptp.noclip` allows teleportation only to non-solid tiles."
+                                              ],
+                        "commands":  [
+
+                                     ],
+                        "permissions":  [
+                                            "maptp",
+                                            "maptp.noclip"
+                                        ],
+                        "capabilities":  [
+                                             "Layer 2: Boulder.Sdk + IBoulderEngineAccess",
+                                             "packets.filter"
+                                         ],
+                        "requiredCapabilities":  [
+
+                                                 ],
+                        "supportedTerrariaVersions":  [
+                                                          "1.4.6.1"
+                                                      ],
+                        "dependencies":  [
+
+                                         ],
+                        "optionalDependencies":  [
+
+                                                 ],
+                        "conflicts":  [
+
+                                      ],
+                        "loadOrder":  100,
+                        "entryAssembly":  "Boulder.Plugin.MapTp.dll",
+                        "entryType":  "Boulder.Plugin.MapTp.MapTpPlugin",
+                        "sourcePath":  "plugins/catalog/Boulder.Plugin.MapTp",
+                        "downloadPath":  "plugins/downloads/Boulder.Plugin.MapTp-v1.0.5.1-boulder.1.zip",
+                        "zipName":  "Boulder.Plugin.MapTp-v1.0.5.1-boulder.1.zip",
+                        "sha256":  "4a3f1d49c27708ade3a9fcad9ce6ef5a08625fd8c14f44872b6276d87929d1f3",
+                        "sizeBytes":  5806
+                    },
+                    {
+                        "id":  "boulder.catalog.permabuff",
+                        "name":  "PermaBuff",
+                        "projectName":  "Boulder.Plugin.PermaBuff",
+                        "version":  "1.0.8.1-boulder.1",
+                        "apiVersion":  "2.0",
+                        "category":  "Gameplay & Combat",
+                        "kind":  "catalog-port",
+                        "bundledInDefaultRelease":  false,
+                        "description":  "Grants and persists permanent player buffs that automatically refresh on a configurable interval.",
+                        "author":  "ShaoSiMing (少司命); Boulder port by Boulder Contributors",
+                        "originalAuthors":  [
+                                                "ShaoSiMing (少司命)"
+                                            ],
+                        "originalRepository":  "https://github.com/UnrealMultiple/TShockPlugin (src/PermaBuff)",
+                        "originalLicense":  "GPL-3.0",
+                        "forkModifications":  [
+                                                  "Ported from TShock / `TerrariaApi.Server` / `MySql.Data` / `Newtonsoft.Json` to **Boulder API 2.0** (`BoulderPluginBase` + `IPluginStorage`).",
+                                                  "Replaced `TShock.DB` SQL table management with Boulder's isolated SQLite WAL key-value store (`IPluginStorage`: `player:<name>` storing `List<int>`), backed by a thread-safe in-memory cache loaded on enable.",
+                                                  "Replaced `ServerApi.Hooks.GameUpdate` tick counter with `IPluginContext.RunEvery(TimeSpan.FromSeconds(RefreshIntervalSeconds), ...)` calling `IBoulderPlayer.AddBuff(buffId, 18000)`.",
+                                                  "Replaced `ServerApi.Hooks.{NetGreetPlayer, ServerLeave}` with `PlayerJoinedEvent` and `PlayerLeftEvent` (pre-populating online players on hot-reload).",
+                                                  "Preserved all commands (`/permabuff` / `/pbuff`, `/gpermabuff` / `/gpbuff`, `/clearbuffs` / `/cbuff [all]`), added `/permabuff reload` (`permabuff.admin`), and preserved `PermaBuff.json` options (`RestrictedBuffs`, `RefreshIntervalSeconds`) using `System.Text.Json`."
+                                              ],
+                        "commands":  [
+                                         {
+                                             "name":  "permabuff",
+                                             "aliases":  [
+                                                             "pbuff"
+                                                         ],
+                                             "permission":  null,
+                                             "description":  "Toggle a permanent buff on yourself or reload config with '/permabuff reload'.",
+                                             "usage":  "/permabuff <buffid|reload>"
+                                         },
+                                         {
+                                             "name":  "gpermabuff",
+                                             "aliases":  [
+                                                             "gpbuff"
+                                                         ],
+                                             "permission":  "gpermabuff.use",
+                                             "description":  "Toggle a permanent buff on another online player.",
+                                             "usage":  "/gpermabuff <buffid> <player>"
+                                         },
+                                         {
+                                             "name":  "clearbuffs",
+                                             "aliases":  [
+                                                             "cbuff"
+                                                         ],
+                                             "permission":  "clearbuffs.use",
+                                             "description":  "Clear your permanent buffs, or all players' permanent buffs with '/clearbuffs all'.",
+                                             "usage":  "/clearbuffs [all]"
+                                         }
+                                     ],
+                        "permissions":  [
+                                            "permabuff.use",
+                                            "permabuff.admin",
+                                            "gpermabuff.use",
+                                            "clearbuffs.use",
+                                            "clearbuffs.admin"
+                                        ],
+                        "capabilities":  [
+                                             "Layer 2: Boulder.Sdk + IBoulderEngineAccess",
+                                             "storage.sqlite-kv"
+                                         ],
+                        "requiredCapabilities":  [
+
+                                                 ],
+                        "supportedTerrariaVersions":  [
+                                                          "1.4.6.1"
+                                                      ],
+                        "dependencies":  [
+
+                                         ],
+                        "optionalDependencies":  [
+
+                                                 ],
+                        "conflicts":  [
+
+                                      ],
+                        "loadOrder":  100,
+                        "entryAssembly":  "Boulder.Plugin.PermaBuff.dll",
+                        "entryType":  "Boulder.Plugin.PermaBuff.PermaBuffPlugin",
+                        "sourcePath":  "plugins/catalog/Boulder.Plugin.PermaBuff",
+                        "downloadPath":  "plugins/downloads/Boulder.Plugin.PermaBuff-v1.0.8.1-boulder.1.zip",
+                        "zipName":  "Boulder.Plugin.PermaBuff-v1.0.8.1-boulder.1.zip",
+                        "sha256":  "018b67b23b63f4abe9cdd7d23ada8e89ec2ae32bbd0ab269ddaea330ca07b4d2",
+                        "sizeBytes":  14389
+                    },
+                    {
+                        "id":  "boulder.catalog.playerspeed",
+                        "name":  "PlayerSpeed",
+                        "projectName":  "Boulder.Plugin.PlayerSpeed",
+                        "version":  "1.2.6.1-boulder.1",
+                        "apiVersion":  "2.0",
+                        "category":  "Gameplay & Combat",
+                        "kind":  "catalog-port",
+                        "bundledInDefaultRelease":  false,
+                        "description":  "Enhances player dash and jump movement velocity with configurable cooldowns, item requirements, and boss progression tiers.",
+                        "author":  "NiGuangBenPao (逆光奔跑), YuXue (羽学); Boulder port by Boulder Contributors",
+                        "originalAuthors":  [
+                                                "NiGuangBenPao (逆光奔跑)",
+                                                "YuXue (羽学)"
+                                            ],
+                        "originalRepository":  "https://github.com/UnrealMultiple/TShockPlayerSpeed; https://github.com/UnrealMultiple/TShockPlugin (src/PlayerSpeed)",
+                        "originalLicense":  "GPL-3.0",
+                        "forkModifications":  [
+                                                  "Ported from TShock / `TerrariaApi.Server` / `LazyAPI` / `MySql.Data` to **Boulder API 2.0** (`BoulderPluginBase` + Layer 2 `IBoulderEngineAccess` + `IPluginStorage`).",
+                                                  "Replaced `TShock.DB` SQL table persistence with Boulder's isolated SQLite WAL storage (`IPluginStorage`: `player:<name>`) backed by an in-memory cache.",
+                                                  "Replaced `GetDataHandlers.PlayerUpdate`, `ServerApi.Hooks.{NpcKilled, NetGreetPlayer}` with `IPacketService.RegisterFilter` (Packet 13 `PacketId.PlayerUpdate`), `NpcKilledEvent`, `PlayerJoinedEvent`, and `PlayerLeftEvent`.",
+                                                  "Mutates `Main.player[idx].velocity` on the main game thread after packet processing and broadcasts `PacketId.PlayerUpdate` via `IBoulderEngineAccess.SendNetMessage`.",
+                                                  "Replaced `LazyAPI` config with `System.Text.Json` (`IPluginContext.LoadConfig<PlayerSpeedConfig>()`), preserving all keys and defaults from `PlayerSpeed.en-US.json`.",
+                                                  "Preserved `/vel` (`/playerspeed`) with all EN and short subcommands (`on|off|mess|boss|del|reset|set|s|sd|speed|gd|h|height|t|sj|time|cooldown|c|ct|count|r|range`, item `add`/`del`), added `/vel reload`, and fixed the upstream bug preventing `/vel on` when disabled and bounds-checked `/vel del`."
+                                              ],
+                        "commands":  [
+                                         {
+                                             "name":  "vel",
+                                             "aliases":  [
+                                                             "playerspeed"
+                                                         ],
+                                             "permission":  null,
+                                             "description":  "View PlayerSpeed status or configure dash/jump velocity settings.",
+                                             "usage":  "/vel [on|off|mess|boss|del|reset|set|reload]"
+                                         }
+                                     ],
+                        "permissions":  [
+                                            "vel.use",
+                                            "vel.admin"
+                                        ],
+                        "capabilities":  [
+                                             "Layer 2: Boulder.Sdk + IBoulderEngineAccess",
+                                             "packets.filter",
+                                             "storage.sqlite-kv"
+                                         ],
+                        "requiredCapabilities":  [
+
+                                                 ],
+                        "supportedTerrariaVersions":  [
+                                                          "1.4.6.1"
+                                                      ],
+                        "dependencies":  [
+
+                                         ],
+                        "optionalDependencies":  [
+
+                                                 ],
+                        "conflicts":  [
+
+                                      ],
+                        "loadOrder":  100,
+                        "entryAssembly":  "Boulder.Plugin.PlayerSpeed.dll",
+                        "entryType":  "Boulder.Plugin.PlayerSpeed.PlayerSpeedPlugin",
+                        "sourcePath":  "plugins/catalog/Boulder.Plugin.PlayerSpeed",
+                        "downloadPath":  "plugins/downloads/Boulder.Plugin.PlayerSpeed-v1.2.6.1-boulder.1.zip",
+                        "zipName":  "Boulder.Plugin.PlayerSpeed-v1.2.6.1-boulder.1.zip",
+                        "sha256":  "06e2827c0e9d74efb9b227486ad8d31f877fb2b03f7b51efd51dd49c6ad4d046",
+                        "sizeBytes":  22700
+                    },
+                    {
+                        "id":  "boulder.catalog.randomfishingloot",
+                        "name":  "RandomFishingLoot",
+                        "projectName":  "Boulder.Plugin.RandomFishingLoot",
+                        "version":  "2.5.0.1-boulder.1",
+                        "apiVersion":  "2.0",
+                        "category":  "Gameplay & Combat",
+                        "kind":  "catalog-port",
+                        "bundledInDefaultRelease":  false,
+                        "description":  "Replaces caught fishing loot based on boss progression stages or random NPC rolls.",
+                        "author":  "Yuchun (愚蠢); Boulder port by Boulder Contributors",
+                        "originalAuthors":  [
+                                                "Yuchun (愚蠢)"
+                                            ],
+                        "originalRepository":  "https://github.com/UnrealMultiple/TShockPlugin (src/RandomFishingLoot)",
+                        "originalLicense":  "GPL-3.0",
+                        "forkModifications":  [
+                                                  "Ported from TShock / `TerrariaApi.Server` / `ModFramework.HookEvents` to **Boulder API 2.0** (`BoulderPluginBase`, Layer 2 `IBoulderEngineAccess`, and Layer 3 `IHookManager`).",
+                                                  "Replaced `ModFramework.HookEvents.Terraria.Projectile.{FishingCheck_RollItemDrop, FishingCheck_RollEnemySpawns, AI_061_FishingBobber_GiveItemToPlayer}` with managed `IHookManager.AddOnHook` detours (tracked in `/bapi hooks` and automatically disposed on plugin unload and hot-reload).",
+                                                  "Replaced `GetDataHandlers.NewProjectile` binary `ai[1]` packet patching with Boulder's `PacketReceivedEvent` (`ModifiedPayload`) and `SpanPacketReader`, updated for the Terraria 1.4.6.1 (`OTAPI 3.3.15`) Packet 27 `ProjectileKey` wire layout.",
+                                                  "Replaced `GetDataHandlers.ProjectileKill` and `ServerApi.Hooks.ServerLeave` with `ProjectileKillEvent`, `PacketId.ProjectileDestroy` cleanup, and `PlayerLeftEvent`.",
+                                                  "Preserved the complete `RandomFishingLoot.json` schema (`Version`, `Notes`, `Enabled`, `Mode`, `AnnounceToPlayer`, `AllowQuestFish`, `AllowCrates`, `BlockedItemIds`, `RandomNpc`, `AlwaysAvailable`, `Stages`), all 10 progression stages, named `ItemID`/`NPCID`/`ProjectileID` resolution, vanilla crate & quest fish preservation, and `/fishrand [reload|r|sample|preview [n]|stages|stage <id>]` command suite using pure `System.Text.Json`."
+                                              ],
+                        "commands":  [
+                                         {
+                                             "name":  "fishrand",
+                                             "aliases":  [
+
+                                                         ],
+                                             "permission":  null,
+                                             "description":  "Manage RandomFishingLoot. Usage: /fishrand [reload|r|sample|preview [count]|stages|stage <stageId>]",
+                                             "usage":  "/fishrand [reload|r|sample|preview [count]|stages|stage <stageId>]"
+                                         }
+                                     ],
+                        "permissions":  [
+                                            "fishrand.admin"
+                                        ],
+                        "capabilities":  [
+                                             "Layer 3: Boulder.Sdk + IBoulderEngineAccess + IHookManager (MonoMod detours)",
+                                             "hooking.monomod-detour",
+                                             "packets.filter"
+                                         ],
+                        "requiredCapabilities":  [
+                                                     "hooking.monomod-detour"
+                                                 ],
+                        "supportedTerrariaVersions":  [
+                                                          "1.4.6.1"
+                                                      ],
+                        "dependencies":  [
+
+                                         ],
+                        "optionalDependencies":  [
+
+                                                 ],
+                        "conflicts":  [
+
+                                      ],
+                        "loadOrder":  100,
+                        "entryAssembly":  "Boulder.Plugin.RandomFishingLoot.dll",
+                        "entryType":  "Boulder.Plugin.RandomFishingLoot.RandomFishingLootPlugin",
+                        "sourcePath":  "plugins/catalog/Boulder.Plugin.RandomFishingLoot",
+                        "downloadPath":  "plugins/downloads/Boulder.Plugin.RandomFishingLoot-v2.5.0.1-boulder.1.zip",
+                        "zipName":  "Boulder.Plugin.RandomFishingLoot-v2.5.0.1-boulder.1.zip",
+                        "sha256":  "6618521c74a45ffb477a96a6ce8dca1839846dac57d008a361e0aa099a5440f6",
+                        "sizeBytes":  33836
+                    },
+                    {
+                        "id":  "boulder.catalog.recipesbrowser",
+                        "name":  "RecipesBrowser",
+                        "projectName":  "Boulder.Plugin.RecipesBrowser",
+                        "version":  "1.1.3.1-boulder.1",
+                        "apiVersion":  "2.0",
+                        "category":  "Quality of Life",
+                        "kind":  "catalog-port",
+                        "bundledInDefaultRelease":  false,
+                        "description":  "Looks up Terraria item crafting recipes and reverse material uses via /find (/fd, /recipe).",
+                        "author":  "Prism (棱镜), YuXue (羽学), Cai; Boulder port by Boulder Contributors",
+                        "originalAuthors":  [
+                                                "Prism (棱镜)",
+                                                "YuXue (羽学)",
+                                                "Cai"
+                                            ],
+                        "originalRepository":  "https://github.com/1242509682/RecipesBrowser; https://github.com/UnrealMultiple/TShockPlugin (src/RecipesBrowser)",
+                        "originalLicense":  "GPL-3.0",
+                        "forkModifications":  [
+                                                  "Ported from TShock / OTAPI `IL.Terraria.Lang.BuildMapAtlas` to **Boulder API 2.0** using `IHookManager.AddILHook` (automatically disposed on unload/hot-reload) and `IBoulderEngineAccess.Recipes`.",
+                                                  "**Safe IL cursor patch**: Replaced brittle index-based `il.Instrs.RemoveAt(0)` removals with a `MonoMod.Cil.ILCursor` pattern match targeting the `ldsfld Main.dedServ` / `brfalse` / `ret` guard, and wrapped `MapHelper.Initialize()` + `Lang.BuildMapAtlas()` on the main thread with a graceful fallback to `TileID.Search.GetName`.",
+                                                  "Replaced `TShock.Utils.GetItemByIdOrName` and `TShock.Utils.ItemTag` with native Terraria item resolution (`Lang.GetItemNameValue` + `ItemID.Search`), multi-word item query parsing for both result (`c`) and material (`r`) modes, `RecipeGroup` matching in material mode, and Terraria 1.4.6.1 recipe condition reporting (`needTorchGodsFavor`, `needMechdusa`, `needGraveyardBiome`, etc.).",
+                                                  "Registers `/find` with aliases `/fd` and `/recipe` under permission `recipesbrowser.use`."
+                                              ],
+                        "commands":  [
+                                         {
+                                             "name":  "find",
+                                             "aliases":  [
+                                                             "fd",
+                                                             "recipe"
+                                                         ],
+                                             "permission":  "recipesbrowser.use",
+                                             "description":  "Looks up crafting recipes ('c', default) or items crafted from a material ('r').",
+                                             "usage":  "/find <item ID|name> [c|r]"
+                                         }
+                                     ],
+                        "permissions":  [
+                                            "recipesbrowser.use"
+                                        ],
+                        "capabilities":  [
+                                             "Layer 3: Boulder.Sdk + IBoulderEngineAccess + IHookManager (MonoMod detours)",
+                                             "hooking.monomod-detour"
+                                         ],
+                        "requiredCapabilities":  [
+                                                     "hooking.monomod-detour"
+                                                 ],
+                        "supportedTerrariaVersions":  [
+                                                          "1.4.6.1"
+                                                      ],
+                        "dependencies":  [
+
+                                         ],
+                        "optionalDependencies":  [
+
+                                                 ],
+                        "conflicts":  [
+
+                                      ],
+                        "loadOrder":  100,
+                        "entryAssembly":  "Boulder.Plugin.RecipesBrowser.dll",
+                        "entryType":  "Boulder.Plugin.RecipesBrowser.RecipesBrowserPlugin",
+                        "sourcePath":  "plugins/catalog/Boulder.Plugin.RecipesBrowser",
+                        "downloadPath":  "plugins/downloads/Boulder.Plugin.RecipesBrowser-v1.1.3.1-boulder.1.zip",
+                        "zipName":  "Boulder.Plugin.RecipesBrowser-v1.1.3.1-boulder.1.zip",
+                        "sha256":  "1f72940391c282814ed0a534bd4539f0ae59c252fa58ec8f301dd401a036af27",
+                        "sizeBytes":  12413
+                    },
+                    {
+                        "id":  "boulder.catalog.refishtask",
+                        "name":  "ReFishTask",
+                        "projectName":  "Boulder.Plugin.ReFishTask",
+                        "version":  "1.4.5.1-boulder.1",
+                        "apiVersion":  "2.0",
+                        "category":  "Gameplay & Combat",
+                        "kind":  "catalog-port",
+                        "bundledInDefaultRelease":  false,
+                        "description":  "Allows players to complete unlimited Angler fishing quests per day with optional progression-aware quest cycling.",
+                        "author":  "onusai, YuXue (羽学); Boulder port by Boulder Contributors",
+                        "originalAuthors":  [
+                                                "onusai",
+                                                "YuXue (羽学)"
+                                            ],
+                        "originalRepository":  "https://github.com/onusai/tshock-quest-fish-unlimited; https://github.com/UnrealMultiple/TShockPlugin (src/ReFishTask)",
+                        "originalLicense":  "GPL-3.0",
+                        "forkModifications":  [
+                                                  "Ported from TShock (`ServerApi.Hooks.NetGetData`, `ServerApi.Hooks.ServerJoin`, `Newtonsoft.Json`) to **Boulder API 2.0** using `IPacketService.RegisterFilter` on Packet 75 (`PacketId.CompleteAnglerQuest`), `PlayerJoinedEvent`, and `System.Text.Json` via `IPluginContext.LoadConfig<ReFishTaskConfig>()`.",
+                                                  "Defers `Main.anglerWhoFinishedToday` removal, progression-aware quest fish rolling (`SwitchQuestFish`), and `NetMessage.SendAnglerQuest(whoAmI)` onto the main game thread after vanilla packet 75 executes, ensuring the player's name is cleanly cleared immediately.",
+                                                  "Added `/refishtask reload` command under permission `refishtask.admin` and bounded the quest fish reroll loop to avoid infinite loops in custom world configurations."
+                                              ],
+                        "commands":  [
+                                         {
+                                             "name":  "refishtask",
+                                             "aliases":  [
+
+                                                         ],
+                                             "permission":  "refishtask.admin",
+                                             "description":  "Displays ReFishTask status or reloads configuration with '/refishtask reload'.",
+                                             "usage":  "/refishtask [reload]"
+                                         }
+                                     ],
+                        "permissions":  [
+                                            "refishtask.admin"
+                                        ],
+                        "capabilities":  [
+                                             "Layer 2: Boulder.Sdk + IBoulderEngineAccess",
+                                             "packets.filter"
+                                         ],
+                        "requiredCapabilities":  [
+
+                                                 ],
+                        "supportedTerrariaVersions":  [
+                                                          "1.4.6.1"
+                                                      ],
+                        "dependencies":  [
+
+                                         ],
+                        "optionalDependencies":  [
+
+                                                 ],
+                        "conflicts":  [
+
+                                      ],
+                        "loadOrder":  100,
+                        "entryAssembly":  "Boulder.Plugin.ReFishTask.dll",
+                        "entryType":  "Boulder.Plugin.ReFishTask.ReFishTaskPlugin",
+                        "sourcePath":  "plugins/catalog/Boulder.Plugin.ReFishTask",
+                        "downloadPath":  "plugins/downloads/Boulder.Plugin.ReFishTask-v1.4.5.1-boulder.1.zip",
+                        "zipName":  "Boulder.Plugin.ReFishTask-v1.4.5.1-boulder.1.zip",
+                        "sha256":  "4f83651f174c2b2ca0bc97155af60fda0dd87591a844a62191165269af4c8316",
+                        "sizeBytes":  6945
+                    },
+                    {
+                        "id":  "boulder.catalog.sandstorm",
+                        "name":  "Sandstorm",
+                        "projectName":  "Boulder.Plugin.Sandstorm",
+                        "version":  "1.0.5.1-boulder.1",
+                        "apiVersion":  "2.0",
+                        "category":  "World & Building",
+                        "kind":  "catalog-port",
+                        "bundledInDefaultRelease":  false,
+                        "description":  "Toggles Terraria sandstorms and configures wind speed targets and broadcasts via /sandstorm (/sd).",
+                        "author":  "onusai, YuXue (羽学); Boulder port by Boulder Contributors",
+                        "originalAuthors":  [
+                                                "onusai",
+                                                "YuXue (羽学)"
+                                            ],
+                        "originalRepository":  "https://github.com/onusai/tshock-onus-utility; https://github.com/UnrealMultiple/TShockPlugin (src/Sandstorm)",
+                        "originalLicense":  "GPL-3.0",
+                        "forkModifications":  [
+                                                  "Ported from TShock (`Newtonsoft.Json`, `GeneralHooks.ReloadEvent`) to **Boulder API 2.0** using `System.Text.Json`, `IPluginContext.LoadConfig<SandstormConfig>()` / `SaveConfig`, and main-thread marshalling via `IGameThreadDispatcher`.",
+                                                  "Preserves JSON configuration keys (`Usage`, `CommandEnabled`, `BroadcastEnabled`, `BroadcastColorRGB`, `StartWindSpeedTarget`, `StopWindSpeedTarget`) and adds `/sandstorm reload` under permission `sandstorm.admin`.",
+                                                  "**Terraria 1.4.6.1 weather safety fix**: Automatically normalizes legacy mph wind targets (`|value| > 0.8`, such as `35` / `20` from older TShock configs) into Terraria's native `[-0.8, 0.8]` wind range (`value / 50f`), preventing vanilla 1.4.6.1 `Main.UpdateWeather` client crashes while ensuring `Main.windSpeedCurrent` meets `Sandstorm.HasSufficientWind()` (`>= 0.6f`) when starting a sandstorm.",
+                                                  "Broadcasts `PacketId.WorldInfo` on both start and stop so clients immediately reflect the sandstorm state change."
+                                              ],
+                        "commands":  [
+                                         {
+                                             "name":  "sandstorm",
+                                             "aliases":  [
+                                                             "sd"
+                                                         ],
+                                             "permission":  "sandstorm.admin",
+                                             "description":  "Toggles the active sandstorm event, or reloads configuration with '/sandstorm reload'.",
+                                             "usage":  "/sandstorm [reload]"
+                                         }
+                                     ],
+                        "permissions":  [
+                                            "sandstorm.admin"
+                                        ],
+                        "capabilities":  [
+                                             "Layer 2: Boulder.Sdk + IBoulderEngineAccess",
+                                             "packets.filter"
+                                         ],
+                        "requiredCapabilities":  [
+
+                                                 ],
+                        "supportedTerrariaVersions":  [
+                                                          "1.4.6.1"
+                                                      ],
+                        "dependencies":  [
+
+                                         ],
+                        "optionalDependencies":  [
+
+                                                 ],
+                        "conflicts":  [
+
+                                      ],
+                        "loadOrder":  100,
+                        "entryAssembly":  "Boulder.Plugin.Sandstorm.dll",
+                        "entryType":  "Boulder.Plugin.Sandstorm.SandstormPlugin",
+                        "sourcePath":  "plugins/catalog/Boulder.Plugin.Sandstorm",
+                        "downloadPath":  "plugins/downloads/Boulder.Plugin.Sandstorm-v1.0.5.1-boulder.1.zip",
+                        "zipName":  "Boulder.Plugin.Sandstorm-v1.0.5.1-boulder.1.zip",
+                        "sha256":  "a0d97a7dd4ec596e7978433a3563a6549cdd685abbd71b929c52f73aa30e83d3",
+                        "sizeBytes":  7506
+                    },
+                    {
+                        "id":  "boulder.catalog.showarmors",
+                        "name":  "ShowArmors",
+                        "projectName":  "Boulder.Plugin.ShowArmors",
+                        "version":  "1.0.6.1-boulder.1",
+                        "apiVersion":  "2.0",
+                        "category":  "Admin, Social & Utilities",
+                        "kind":  "catalog-port",
+                        "bundledInDefaultRelease":  false,
+                        "description":  "Displays a player's equipped armor, accessories, and held item using Terraria chat item tags.",
+                        "author":  "Ak, GanDiXiEn (肝帝熙恩); Boulder port by Boulder Contributors",
+                        "originalAuthors":  [
+                                                "Ak",
+                                                "GanDiXiEn (肝帝熙恩)"
+                                            ],
+                        "originalRepository":  "https://github.com/yf836760/ShowArmors; https://github.com/UnrealMultiple/TShockPlugin (src/ShowArmors)",
+                        "originalLicense":  "GPL-3.0",
+                        "forkModifications":  [
+                                                  "Ported from TShock (`TSPlayer.TPlayer`) to **Boulder API 2.0** using `IBoulderEngineAccess.Players[idx]` marshalled safely onto Terraria's main game thread via `IGameThreadDispatcher.InvokeOnMainThreadAsync`.",
+                                                  "Registers `/showarmors` with aliases `/show` and `/zb` under permission `showarmors`.",
+                                                  "Formats equipped armor (`armor[0..2]`), accessories (`armor[3..9]`), and held item (`inventory[selectedItem]`) using `[i/p<prefix>:<netID>]` tags with bounds-checked `Lang.prefix` resolution.",
+                                                  "Cleaned up duplicate \"Holding\" text when inspecting another player and handled empty held slots gracefully."
+                                              ],
+                        "commands":  [
+                                         {
+                                             "name":  "showarmors",
+                                             "aliases":  [
+                                                             "show",
+                                                             "zb"
+                                                         ],
+                                             "permission":  "showarmors",
+                                             "description":  "Broadcast your equipped armor and accessories, or inspect another online player.",
+                                             "usage":  "/showarmors [player]"
+                                         }
+                                     ],
+                        "permissions":  [
+                                            "showarmors"
+                                        ],
+                        "capabilities":  [
+                                             "Layer 2: Boulder.Sdk + IBoulderEngineAccess"
+                                         ],
+                        "requiredCapabilities":  [
+
+                                                 ],
+                        "supportedTerrariaVersions":  [
+                                                          "1.4.6.1"
+                                                      ],
+                        "dependencies":  [
+
+                                         ],
+                        "optionalDependencies":  [
+
+                                                 ],
+                        "conflicts":  [
+
+                                      ],
+                        "loadOrder":  100,
+                        "entryAssembly":  "Boulder.Plugin.ShowArmors.dll",
+                        "entryType":  "Boulder.Plugin.ShowArmors.ShowArmorsPlugin",
+                        "sourcePath":  "plugins/catalog/Boulder.Plugin.ShowArmors",
+                        "downloadPath":  "plugins/downloads/Boulder.Plugin.ShowArmors-v1.0.6.1-boulder.1.zip",
+                        "zipName":  "Boulder.Plugin.ShowArmors-v1.0.6.1-boulder.1.zip",
+                        "sha256":  "9403c781d22131048993da6de8f43eaa41c2224e2620502f5da442faaf09071d",
+                        "sizeBytes":  7729
+                    },
+                    {
+                        "id":  "boulder.catalog.smartqol",
+                        "name":  "SmartQoL",
+                        "projectName":  "Boulder.Plugin.SmartQoL",
+                        "version":  "2.2.0-boulder.1",
+                        "apiVersion":  "2.0",
+                        "category":  "Quality of Life",
+                        "kind":  "catalog-port",
+                        "bundledInDefaultRelease":  false,
+                        "description":  "Comprehensive vanilla-compatible QoL suite (27 modules) inspired by top Steam Workshop tModLoader QoL mods.",
+                        "author":  "SmartQoL / Casa; Boulder port by Boulder Contributors",
+                        "originalAuthors":  [
+                                                "SmartQoL / Casa (local custom plugin originally authored for TShock 6.2.1 / Terraria 1.4.5.x)"
+                                            ],
+                        "originalRepository":  "SmartQoL / Casa (local custom plugin originally authored for TShock 6.2.1 / Terraria 1.4.5.x)",
+                        "originalLicense":  "Local Custom (Casa; see CREDITS.md and docs/architecture/LICENSES.md)",
+                        "forkModifications":  [
+                                                  "Ported from TShock 6.2.1 (`TShockAPI`, `TerrariaApi.Server`, `Newtonsoft.Json`) to **Boulder API 2.0** (`BoulderPluginBase`, Layer 2 `IBoulderEngineAccess`, Layer 3 `IHookManager`, and `System.Text.Json`) with zero legacy TShock, TSAPI, LazyAPI, or Newtonsoft.Json dependencies.",
+                                                  "Replaced raw `On.Terraria.*` and TSAPI world hooks with managed `IHookManager.AddOnHook` detours (tracked in `/bapi hooks` and automatically disposed on plugin unload/hot-reload): `Terraria.NPC.checkDead` (`ImmortalTownNpcs`) `Terraria.Projectile.ExplodeTiles` (`ExplosionShield`) `Terraria.WorldGen.hardUpdateWorld` & `Terraria.WorldGen.SpreadGrass` (`BiomeSpreadControl`) `Terraria.WorldGen.dropMeteor`, `Terraria.WorldGen.meteor`, `Terraria.Main.checkHalloween`, `Terraria.Main.checkXMas` (`WorldTweaks`)",
+                                                  "Migrated all event subscriptions to native Boulder SDK events (`ServerTickEvent`, `PlayerJoinedEvent`, `PlayerLeftEvent`, `NpcHurtEvent`, `NpcDeathEvent`, `NpcSpawnEvent`, `ProjectileSpawnEvent`, `PlayerItemDropEvent`, `PlayerBuffApplyEvent`, `PlayerBuffRemoveEvent`, `PlayerDeathEvent`, `PlayerRespawnEvent`, `WorldTileBreakEvent`).",
+                                                  "Replaced `Main.tile` direct grid access and `TSPlayer.HasBuildPermission` with `IBoulderEngineAccess.Tiles`, `IWorld.SyncSectionToAll` / `IBoulderEngineAccess.SendTileSquare`, and `context.Regions.CanBuild(player, tileX, tileY, out _)`.",
+                                                  "Preserved the complete `SmartQoL.json` configuration schema and defaults via `context.LoadConfig<PluginConfig>(\"SmartQoL.json\")` / `context.SaveConfig(...)`, all 27 QoL modules, all 22 `/qol` (`/smartqol`) subcommands, and all 5 permission nodes."
+                                              ],
+                        "commands":  [
+                                         {
+                                             "name":  "qol",
+                                             "aliases":  [
+                                                             "smartqol"
+                                                         ],
+                                             "permission":  null,
+                                             "description":  "SmartQoL v2.2 hub. Usage: ",
+                                             "usage":  null
+                                         }
+                                     ],
+                        "permissions":  [
+                                            "smartqol.use",
+                                            "smartqol.admin.spawn",
+                                            "smartqol.admin.build",
+                                            "smartqol.admin.event",
+                                            "smartqol.admin.reload"
+                                        ],
+                        "capabilities":  [
+                                             "Layer 3: Boulder.Sdk + IBoulderEngineAccess + IHookManager (MonoMod detours)",
+                                             "hooking.monomod-detour",
+                                             "regions"
+                                         ],
+                        "requiredCapabilities":  [
+                                                     "hooking.monomod-detour"
+                                                 ],
+                        "supportedTerrariaVersions":  [
+                                                          "1.4.6.1"
+                                                      ],
+                        "dependencies":  [
+
+                                         ],
+                        "optionalDependencies":  [
+
+                                                 ],
+                        "conflicts":  [
+
+                                      ],
+                        "loadOrder":  100,
+                        "entryAssembly":  "Boulder.Plugin.SmartQoL.dll",
+                        "entryType":  "Boulder.Plugin.SmartQoL.SmartQoLPlugin",
+                        "sourcePath":  "plugins/catalog/Boulder.Plugin.SmartQoL",
+                        "downloadPath":  "plugins/downloads/Boulder.Plugin.SmartQoL-v2.2.0-boulder.1.zip",
+                        "zipName":  "Boulder.Plugin.SmartQoL-v2.2.0-boulder.1.zip",
+                        "sha256":  "47963abaa2a0e42d044b97e1be92f3acf215898b934a50fdd0e84bc36b7f2dd6",
+                        "sizeBytes":  62772
+                    },
+                    {
+                        "id":  "boulder.catalog.townnpchomes",
+                        "name":  "TownNPCHomes",
+                        "projectName":  "Boulder.Plugin.TownNPCHomes",
+                        "version":  "1.2.0.0-boulder.1",
+                        "apiVersion":  "2.0",
+                        "category":  "World & Building",
+                        "kind":  "catalog-port",
+                        "bundledInDefaultRelease":  false,
+                        "description":  "Teleports town NPCs back to their assigned homes via /npchome or immediately when rooms are assigned.",
+                        "author":  "Prism (棱镜), YuXue (羽学); Boulder port by Boulder Contributors",
+                        "originalAuthors":  [
+                                                "Prism (棱镜)",
+                                                "YuXue (羽学)"
+                                            ],
+                        "originalRepository":  "https://www.bbstr.net/r/72/; https://github.com/UnrealMultiple/TShockPlugin (src/TownNPCHomes, locally rewritten v1.2.0.0)",
+                        "originalLicense":  "GPL-3.0",
+                        "forkModifications":  [
+                                                  "Ported from TShock (`GetDataHandlers.NPCHome`) to **Boulder API 2.0** using `IPacketService.RegisterFilter` on Packet 60 (`PacketId.UpdateNpcHome`) and `/npchome` under permission `townnpchomes.use`.",
+                                                  "Preserves the exact v1.2.0.0 floor stand math (`tileX * 16f + 8f - npc.width * 0.5f`, `tileY * 16f - npc.height - 0.1f`), resets `npc.velocity` and `npc.netOffset` to `Vector2.Zero`, marks `npc.netUpdate = true`, and broadcasts `PacketId.NpcUpdate` via `IBoulderEngineAccess`.",
+                                                  "Marshals post-assignment teleportation onto the main game thread after vanilla `WorldGen.moveRoom` validates the room, and supports both classic town NPCs (`townNPC`) and town pets/slimes (`isLikeATownNPC`)."
+                                              ],
+                        "commands":  [
+                                         {
+                                             "name":  "npchome",
+                                             "aliases":  [
+
+                                                         ],
+                                             "permission":  "townnpchomes.use",
+                                             "description":  "Teleports all housed town NPCs back to their assigned homes.",
+                                             "usage":  "/npchome"
+                                         }
+                                     ],
+                        "permissions":  [
+                                            "townnpchomes.use"
+                                        ],
+                        "capabilities":  [
+                                             "Layer 2: Boulder.Sdk + IBoulderEngineAccess",
+                                             "packets.filter"
+                                         ],
+                        "requiredCapabilities":  [
+
+                                                 ],
+                        "supportedTerrariaVersions":  [
+                                                          "1.4.6.1"
+                                                      ],
+                        "dependencies":  [
+
+                                         ],
+                        "optionalDependencies":  [
+
+                                                 ],
+                        "conflicts":  [
+
+                                      ],
+                        "loadOrder":  100,
+                        "entryAssembly":  "Boulder.Plugin.TownNPCHomes.dll",
+                        "entryType":  "Boulder.Plugin.TownNPCHomes.TownNPCHomesPlugin",
+                        "sourcePath":  "plugins/catalog/Boulder.Plugin.TownNPCHomes",
+                        "downloadPath":  "plugins/downloads/Boulder.Plugin.TownNPCHomes-v1.2.0.0-boulder.1.zip",
+                        "zipName":  "Boulder.Plugin.TownNPCHomes-v1.2.0.0-boulder.1.zip",
+                        "sha256":  "2d87f99ab9bed01e7753c884ac5e99840a99a10d503b627848ca50eb406fca38",
+                        "sizeBytes":  7391
+                    },
+                    {
+                        "id":  "boulder.catalog.veinminer",
+                        "name":  "VeinMiner",
+                        "projectName":  "Boulder.Plugin.VeinMiner",
+                        "version":  "1.6.1.2-boulder.1",
+                        "apiVersion":  "2.0",
+                        "category":  "Quality of Life",
+                        "kind":  "catalog-port",
+                        "bundledInDefaultRelease":  false,
+                        "description":  "Chain-mines contiguous ore veins with region protection, inventory delivery, and reward exchange rules.",
+                        "author":  "Megghy, YSpoof, Maxthegreat99, GanDiXiEn (肝帝熙恩), Cai; Boulder port by Boulder Contributors",
+                        "originalAuthors":  [
+                                                "Megghy",
+                                                "YSpoof",
+                                                "Maxthegreat99",
+                                                "GanDiXiEn (肝帝熙恩)",
+                                                "Cai"
+                                            ],
+                        "originalRepository":  "https://github.com/Maxthegreat99/TSHockVeinMiner; https://github.com/UnrealMultiple/TShockPlugin (src/VeinMiner)",
+                        "originalLicense":  "GPL-3.0",
+                        "forkModifications":  [
+                                                  "Ported from TShock / `TerrariaApi.Server` / `Newtonsoft.Json` to **Boulder API 2.0** (`BoulderPluginBase` + Layer 2 `IBoulderEngineAccess`).",
+                                                  "Replaced `GetDataHandlers.TileEdit`, `ServerApi.Hooks.ServerJoin`, and `GeneralHooks.ReloadEvent` with `WorldTileBreakEvent`, `PlayerJoinedEvent`, `PlayerLeftEvent`, and `/veinminer reload` (`veinminer.admin`).",
+                                                  "Replaced recursive O(N^2) `GetVein` with an iterative 8-direction DFS (`Stack<(int, int)>` + `HashSet<(int, int)>`, capped at 5000 tiles) enforcing `IRegionService.CanBuild` on every tile in the vein.",
+                                                  "Routed all tile reads and tile kills through `IBoulderEngineAccess.Tiles` and `IBoulderEngineAccess.KillTile` (preserving `CompactTileStorage` without touching `Main.tile`), followed by batched network syncing via `IWorld.SyncSectionToAll`.",
+                                                  "Preserved all `VeinMiner.json` configuration options (`Enable`, `PutIntoInventory`, `TargetTileIDs`, `IgnoreAboveTileIDs`, `ExchangeRules`) using `System.Text.Json` via `IPluginContext.LoadConfig<VeinMinerConfig>()`."
+                                              ],
+                        "commands":  [
+                                         {
+                                             "name":  "veinminer",
+                                             "aliases":  [
+                                                             "vm"
+                                                         ],
+                                             "permission":  null,
+                                             "description":  "Toggle vein mining or mining messages, or reload configuration with '/veinminer reload'.",
+                                             "usage":  "/veinminer [msg|reload]"
+                                         }
+                                     ],
+                        "permissions":  [
+                                            "veinminer",
+                                            "veinminer.admin"
+                                        ],
+                        "capabilities":  [
+                                             "Layer 2: Boulder.Sdk + IBoulderEngineAccess",
+                                             "regions"
+                                         ],
+                        "requiredCapabilities":  [
+
+                                                 ],
+                        "supportedTerrariaVersions":  [
+                                                          "1.4.6.1"
+                                                      ],
+                        "dependencies":  [
+
+                                         ],
+                        "optionalDependencies":  [
+
+                                                 ],
+                        "conflicts":  [
+
+                                      ],
+                        "loadOrder":  100,
+                        "entryAssembly":  "Boulder.Plugin.VeinMiner.dll",
+                        "entryType":  "Boulder.Plugin.VeinMiner.VeinMinerPlugin",
+                        "sourcePath":  "plugins/catalog/Boulder.Plugin.VeinMiner",
+                        "downloadPath":  "plugins/downloads/Boulder.Plugin.VeinMiner-v1.6.1.2-boulder.1.zip",
+                        "zipName":  "Boulder.Plugin.VeinMiner-v1.6.1.2-boulder.1.zip",
+                        "sha256":  "b4f3a173c85e7e01aa26bde339780a5aa603547e5848d593517fe29b5d27fc75",
+                        "sizeBytes":  15615
+                    }
+                ]
+}

@@ -1,0 +1,18 @@
+{
+  "id": "boulder.catalog.bridgebuilder",
+  "name": "BridgeBuilder",
+  "version": "1.1.4.1-boulder.1",
+  "description": "Quickly builds horizontal or vertical bridges using held platforms, planter boxes, team blocks, or walls.",
+  "author": "Soofa, GanDiXiEn (肝帝熙恩)",
+  "entryAssembly": "Boulder.Plugin.BridgeBuilder.dll",
+  "entryType": "Boulder.Plugin.BridgeBuilder.BridgeBuilderPlugin",
+  "apiVersion": "2.0",
+  "dependencies": [],
+  "permissions": [
+    "bridgebuilder.bridge"
+  ],
+  "loadOrder": 100,
+  "supportedTerrariaVersions": [
+    "1.4.6.1"
+  ]
+}

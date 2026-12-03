@@ -2,7 +2,7 @@
   <PropertyGroup>
     <OutputType>Exe</OutputType>
     <AssemblyName>Boulder.Server</AssemblyName>
-    <Description>Boulder — Next-Generation Terraria 1.4.5 Server executable replacing TSAPI and TShock.</Description>
+    <Description>Boulder — Next-Generation Terraria 1.4.6.1 Dedicated Server executable.</Description>
   </PropertyGroup>
 
   <ItemGroup>

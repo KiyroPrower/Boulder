@@ -13,13 +13,12 @@ using Terraria.Localization;
 namespace Boulder.Engine.Otapi;
 
 /// <summary>
-/// Wraps a native Terraria 1.4.5 player slot and RemoteClient behind Boulder's clean IBoulderPlayer contract.
+/// Wraps a native Terraria 1.4.6.1 player slot and RemoteClient behind Boulder's clean IBoulderPlayer contract.
 /// </summary>
 public sealed class OtapiPlayerAdapter : IBoulderPlayer
 {
     private readonly IPermissionService _permissions;
     private readonly Action<Action> _runOnMainThread;
-    private readonly Func<int, string, bool>? _legacyPermissionFallback;
 
     public OtapiPlayerAdapter(
         int index,
@@ -27,8 +26,7 @@ public sealed class OtapiPlayerAdapter : IBoulderPlayer
         string ipAddress,
         string clientUuid,
         IPermissionService permissions,
-        Action<Action> runOnMainThread,
-        Func<int, string, bool>? legacyPermissionFallback = null)
+        Action<Action> runOnMainThread)
     {
         Index = index;
         GroupName = defaultGroup;
@@ -36,7 +34,6 @@ public sealed class OtapiPlayerAdapter : IBoulderPlayer
         ClientUuid = clientUuid;
         _permissions = permissions;
         _runOnMainThread = runOnMainThread;
-        _legacyPermissionFallback = legacyPermissionFallback;
     }
 
     public int Index { get; }
@@ -175,11 +172,7 @@ public sealed class OtapiPlayerAdapter : IBoulderPlayer
         }
 
         WhenConnected(_ => NetMessage.SendPlayerHurt(Index, Reason(deathReason), Math.Min(amount, short.MaxValue),
-            hitDirection, false, pvp, -1
-#if !BOULDER_TERRARIA_1458
-            , false
-#endif
-            ));
+            hitDirection, false, pvp, -1, false));
     }
 
     public void Kill(string? deathReason = null) => WhenConnected(p =>
@@ -221,8 +214,7 @@ public sealed class OtapiPlayerAdapter : IBoulderPlayer
     });
 
     public bool HasPermission(string permission) =>
-        _permissions.HasPermission(GroupName, permission) ||
-        (_legacyPermissionFallback?.Invoke(Index, permission) ?? false);
+        _permissions.HasPermission(GroupName, permission);
 
     public void SetAuthentication(long accountId, string accountName, string groupName)
     {

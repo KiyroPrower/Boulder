@@ -345,21 +345,13 @@ public sealed partial class LabPlugin
         await ObserveAndCancel<PlayerBuffRemoveEvent>(nameof(PlayerBuffRemoveEvent), withBuff, () => buffList(), () => !PlayerA.buffType.Contains(5));
 
         // ---- PvP, team, teleport, movement ----
-        async Task peaceful()
-        {
-            await AntiSpamPause();
-            await Game(() => { PlayerA.hostile = false; });
-        }
+        Task peaceful() => Game(() => { PlayerA.hostile = false; });
 
         await ObserveAndCancel<PlayerPvpToggleEvent>(nameof(PlayerPvpToggleEvent), peaceful, () => Pvp(_a, true), () => PlayerA.hostile);
         await Mutate<PlayerPvpToggleEvent>(nameof(PlayerPvpToggleEvent), "Enabled", peaceful, e => e.Enabled = false, () => Pvp(_a, true),
             () => (!PlayerA.hostile, $"hostile={PlayerA.hostile}"));
 
-        async Task noTeam()
-        {
-            await AntiSpamPause();
-            await Game(() => { PlayerA.team = 0; });
-        }
+        Task noTeam() => Game(() => { PlayerA.team = 0; });
 
         await ObserveAndCancel<PlayerTeamChangeEvent>(nameof(PlayerTeamChangeEvent), noTeam, () => Team(_a, 2), () => PlayerA.team == 2);
         await Mutate<PlayerTeamChangeEvent>(nameof(PlayerTeamChangeEvent), "NewTeam", noTeam, e => e.NewTeam = 4, () => Team(_a, 2),

@@ -5,10 +5,7 @@
     <Nullable>enable</Nullable>
     <LangVersion>latest</LangVersion>
     <Version>0.6.0-alpha.1</Version>
-    <BoulderTerrariaTarget Condition="'$(BoulderTerrariaTarget)' == ''">1.4.6.1</BoulderTerrariaTarget>
-    <OtapiUpcomingVersion Condition="'$(BoulderTerrariaTarget)' == '1.4.5.8'">3.3.14</OtapiUpcomingVersion>
-    <OtapiUpcomingVersion Condition="'$(BoulderTerrariaTarget)' != '1.4.5.8'">3.3.15</OtapiUpcomingVersion>
-    <DefineConstants Condition="'$(BoulderTerrariaTarget)' == '1.4.5.8'">$(DefineConstants);BOULDER_TERRARIA_1458</DefineConstants>
+    <OtapiUpcomingVersion>3.3.15</OtapiUpcomingVersion>
     <Authors>Boulder Contributors</Authors>
     <Company>Boulder</Company>
     <Product>Boulder Terraria Server</Product>

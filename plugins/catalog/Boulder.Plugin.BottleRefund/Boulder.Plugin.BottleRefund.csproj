@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <BoulderUseEngineApi>true</BoulderUseEngineApi>
+    <Description>Automatically refunds empty glass bottles when drinking potions using a delayed inventory-ledger settlement algorithm.</Description>
+  </PropertyGroup>
+</Project>

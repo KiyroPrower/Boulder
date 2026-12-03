@@ -1,0 +1,19 @@
+{
+  "id": "boulder.catalog.interlopersmadness",
+  "name": "InterlopersMadness",
+  "version": "1.2.1-boulder.1",
+  "description": "Biomes, cactus, ice and chlorophyte punish the players, some enemies get auras and new abilities, and a boss fight tracker reports who did what.",
+  "author": "Casa; Boulder port by Boulder Contributors",
+  "entryAssembly": "Boulder.Plugin.InterlopersMadness.dll",
+  "entryType": "Boulder.Plugin.InterlopersMadness.InterlopersMadnessPlugin",
+  "apiVersion": "2.0",
+  "dependencies": [],
+  "permissions": [
+    "interlopersmadness.reload",
+    "interlopersmadness.bossstats"
+  ],
+  "loadOrder": 100,
+  "supportedTerrariaVersions": [
+    "1.4.6.1"
+  ]
+}

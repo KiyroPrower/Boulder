@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <BoulderUseEngineApi>true</BoulderUseEngineApi>
+    <Description>Enhances player dash and jump movement velocity with configurable cooldowns, item requirements, and boss progression tiers.</Description>
+  </PropertyGroup>
+</Project>

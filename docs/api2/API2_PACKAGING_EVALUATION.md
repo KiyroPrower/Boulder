@@ -12,11 +12,11 @@ All four public API layers already pack cleanly with `dotnet pack -c Release` (`
 | `Boulder.Protocol` | `Boulder.Protocol.0.6.0-alpha.1.nupkg` | `21.5 KB` | *(none)* |
 | `Boulder.Sdk` | `Boulder.Sdk.0.6.0-alpha.1.nupkg` | `87.4 KB` | `Boulder.Protocol`, `Microsoft.Extensions.*.Abstractions` |
 | `Boulder.Hooking` | `Boulder.Hooking.0.6.0-alpha.1.nupkg` | `20.6 KB` | `Boulder.Sdk`, `MonoMod.RuntimeDetour 25.3.6` |
-| `Boulder.Engine.Api` | `Boulder.Engine.Api.0.6.0-alpha.1.nupkg` | `13.0 KB` | `Boulder.Sdk`, `Boulder.Hooking`, `OTAPI.Upcoming $(OtapiUpcomingVersion)` |
+| `Boulder.Engine.Api` | `Boulder.Engine.Api.0.6.0-alpha.1.nupkg` | `13.0 KB` | `Boulder.Sdk`, `Boulder.Hooking`, `OTAPI.Upcoming 3.3.15` |
 
 ### Packaging Gaps To Resolve Before Beta Publication
 
-1. **Dual-target `Boulder.Engine.Api` split:** `Boulder.Engine.Api` compiles against `$(OtapiUpcomingVersion)` (`3.3.14` for `1.4.5.8`, `3.3.15` for `1.4.6.1`). Publishing a single `Boulder.Engine.Api` package pins one OTAPI version; before beta/NuGet, either publish target-suffixed meta/engine packages (`Boulder.Engine.Api.1458` / `Boulder.Engine.Api.1461`) or document `<PackageReference Include="OTAPI.Upcoming" />` version override clearly.
+1. **`Boulder.Engine.Api` OTAPI version pinning:** `Boulder.Engine.Api` compiles against `OTAPI.Upcoming 3.3.15` (Terraria `1.4.6.1`). When future Terraria releases ship new OTAPI versions, document the supported `OTAPI.Upcoming` version range clearly (or version `Boulder.Engine.Api` alongside the Terraria target).
 2. **NuGet metadata & symbols:** Add `<PackageLicenseExpression>MIT</PackageLicenseExpression>`, `<PackageReadmeFile>`, `<RepositoryUrl>`, `<IncludeSymbols>true</IncludeSymbols>`, `<SymbolPackageFormat>snupkg</SymbolPackageFormat>`, and `<IsPackable>true</IsPackable>` explicitly on the four public packages (and `<IsPackable>false</IsPackable>` on internal host projects).
 3. **Runtime asset exclusion for plugins:** Plugins must never copy host assemblies beside their plugin DLL (`Private="false" ExcludeAssets="runtime"`). A future `buildTransitive/Boulder.Sdk.targets` (or `PrivateAssets="all"` guidance in the template) can enforce this automatically for NuGet consumers.
 

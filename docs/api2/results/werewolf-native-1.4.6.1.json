@@ -27,7 +27,7 @@
     "subject": "WerewolfDash",
     "check": "heavy hit during Windup deals 1.25x counter damage and staggers dash",
     "ok": true,
-    "note": "telegraph=True dealt=100 (expected 100) status=[Challenger WerewolfDash] Enabled=True | Tracked=2 (Windup=0, Dashing=0) | Dashes=2 | Staggers=1 | Debuffs=0 | LunarFrenzy=False | Speed=13.5/15.5"
+    "note": "telegraph=True dealt=100 (expected 100) status=[Challenger WerewolfDash] Enabled=True | Tracked=3 (Windup=0, Dashing=0) | Dashes=2 | Staggers=1 | Debuffs=0 | LunarFrenzy=False | Speed=13.5/15.5"
   },
   {
     "subject": "WerewolfDash",

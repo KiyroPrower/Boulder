@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <BoulderUseEngineApi>true</BoulderUseEngineApi>
+    <Description>Allows permitted players to teleport to map ping locations with optional solid-block collision checks.</Description>
+  </PropertyGroup>
+</Project>

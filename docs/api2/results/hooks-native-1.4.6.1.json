@@ -174,8 +174,8 @@
     "note": "result=42"
   },
   {
-    "subject": "Missing method",
-    "check": "differs between targets and is detected up front",
+    "subject": "RemoteClient.Activate and null guard",
+    "check": "1.4.6.1 Activate exists and null method is refused",
     "ok": true,
     "note": "release=329 RemoteClient.Activate=present nullRefused=True"
   },

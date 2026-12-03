@@ -9,8 +9,7 @@ using Terraria.Net.Sockets;
 namespace Boulder.Engine.Api;
 
 /// <summary>
-/// Dual-target version adapter abstracting verified differences between Terraria 1.4.5.8 (OTAPI 3.3.14)
-/// and Terraria 1.4.6.1 (OTAPI 3.3.15).
+/// Runtime version adapter for Terraria 1.4.6.1 (OTAPI 3.3.15).
 /// </summary>
 public interface IEngineVersionAdapter
 {
@@ -93,7 +92,7 @@ public interface IBoulderEngineAccess
     /// <summary>Guarded direct tile grid access preserving <c>CompactTileStorage</c>.</summary>
     IGuardedTileAccess Tiles { get; }
 
-    /// <summary>Dual-target version adapter for Terraria 1.4.5.8 / 1.4.6.1.</summary>
+    /// <summary>Runtime version adapter for Terraria 1.4.6.1 (OTAPI 3.3.15).</summary>
     IEngineVersionAdapter VersionAdapter { get; }
 
     /// <summary>Runtime version and capability registry.</summary>

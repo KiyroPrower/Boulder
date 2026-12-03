@@ -56,12 +56,6 @@ public sealed partial class LabPlugin : BoulderPluginBase
             ArrangeWorldGeneration();
         }
 
-        if (_suite is "trace" or "events")
-        {
-            OTAPI.Hooks.MessageBuffer.GetData += TraceFirst; // Before any bridge handler exists.
-            context.UsePacketMiddleware(new ArrivalCounter(this)); // Runs only for packets that reach Boulder.
-        }
-
         context.Subscribe<ServerStartingEvent>(e => _port = e.Port, EventPriority.Monitor);
         context.Subscribe<ServerTickEvent>(tick =>
         {
@@ -86,7 +80,6 @@ public sealed partial class LabPlugin : BoulderPluginBase
                 case "examples": await RunExampleSuiteAsync(); break;
                 case "hooks": await RunHookSuiteAsync(); break;
                 case "bench": await RunBenchSuiteAsync(); break;
-                case "trace": await RunTraceSuiteAsync(); break;
                 case "werewolf": await RunWerewolfSuiteAsync(); break;
                 default: Record("lab", "suite", false, $"unknown suite {_suite}"); break;
             }
@@ -140,46 +133,18 @@ public sealed partial class LabPlugin : BoulderPluginBase
         }
     }
 
-    private readonly ConcurrentDictionary<int, int> _arrived = new();
-
-    private sealed class ArrivalCounter(LabPlugin lab) : Boulder.Protocol.IPacketMiddleware
-    {
-        public string OwnerId => "boulder.eventlab";
-        public int Priority => int.MinValue;
-
-        public void Handle(ref Boulder.Protocol.PacketContext context)
-        {
-            if (context.Direction == Boulder.Protocol.PacketDirection.Inbound)
-            {
-                lab._arrived.AddOrUpdate(context.RawPacketId, 1, (_, n) => n + 1);
-            }
-        }
-    }
-
-    private Dictionary<int, int> ConsumedSnapshot() =>
-        _trace.ToDictionary(t => t.Key, t => t.Value.First - _arrived.GetValueOrDefault(t.Key));
-
-    /// <summary>Packet ids that something before Boulder cancelled since the snapshot (empty in native mode).</summary>
-    private string ConsumedSince(Dictionary<int, int> before)
-    {
-        string[] lost = ConsumedSnapshot().Select(c => (c.Key, Count: c.Value - before.GetValueOrDefault(c.Key)))
-            .Where(c => c.Count > 0).Select(c => $"{c.Key}x{c.Count}").ToArray();
-        return lost.Length == 0 ? "" : " consumedBeforeBoulder=" + string.Join(",", lost);
-    }
-
     /// <summary>Runs one case in isolation: a failing or throwing case never stops the suite.</summary>
     private async Task Case(string subject, string check, Func<Task<(bool Ok, string Note)>> body)
     {
         string rejoined = await RejoinIfDropped();
-        Dictionary<int, int> consumed = ConsumedSnapshot();
         try
         {
             (bool ok, string note) = await body();
-            Record(subject, check, ok, (ok ? note : note + ConsumedSince(consumed)) + rejoined);
+            Record(subject, check, ok, note + rejoined);
         }
         catch (Exception ex)
         {
-            Record(subject, check, false, $"{ex.GetType().Name}: {ex.Message}{ConsumedSince(consumed)}");
+            Record(subject, check, false, $"{ex.GetType().Name}: {ex.Message}");
         }
         finally
         {
@@ -192,9 +157,7 @@ public sealed partial class LabPlugin : BoulderPluginBase
 
     private static (bool, string) Verdict(bool ok, string note = "") => (ok, note);
 
-    private bool Bridged => _context.Server.HasLegacyBridge;
-
-    /// <summary>An anti-cheat may kick a scripted client; later cases must not run against a missing player.</summary>
+    /// <summary>Rejoins a scripted client if it dropped so later cases do not run against a missing player.</summary>
     private async Task<string> RejoinIfDropped()
     {
         if (_a is null || _b is null || _a.Slot < 0 || _b.Slot < 0 || !_botsExpected)
@@ -230,21 +193,6 @@ public sealed partial class LabPlugin : BoulderPluginBase
 
         return note;
     }
-
-    /// <summary>Selects an item the way a real client would before using it: anti-cheats check the held item.</summary>
-    private async Task Hold(int itemType, short stack = 1)
-    {
-        if (!Bridged)
-        {
-            return;
-        }
-
-        Slot(_a, 0, (short)itemType, stack);
-        Move(_a, await Game(() => PlayerA.position), false, 0);
-        await Settle(15);
-    }
-
-    private Task AntiSpamPause() => Bridged ? Task.Delay(6500) : Task.CompletedTask;
 
     // ---- taps ----
 

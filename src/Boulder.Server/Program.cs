@@ -72,7 +72,7 @@ public static class Program
 
         ILogger logger = loggerFactory.CreateLogger("Boulder.Bootstrap");
 
-        // Mirror Terraria & legacy plugin stdout lines directly into Boulder's Live WebSocket Console
+        // Mirror Terraria stdout lines directly into Boulder's Live WebSocket Console
         TextWriter originalOut = Console.Out;
         Console.SetOut(new ConsoleTapWriter(originalOut, consoleHub));
 
@@ -170,8 +170,6 @@ public static class Program
         await using ServiceProvider rootProvider = services.BuildServiceProvider();
         commandRegistry = new CommandRegistry(rootProvider, loggerFactory.CreateLogger<CommandRegistry>());
 
-        var compatBridge = new TShockCompatBridge(config.Compat, loggerFactory.CreateLogger<TShockCompatBridge>());
-
         engine = new OtapiServerEngine(
             config,
             configPath,
@@ -185,7 +183,6 @@ public static class Program
             bansRepo,
             sscService,
             consoleHub,
-            compatBridge,
             loggerFactory.CreateLogger<OtapiServerEngine>());
 
         string pluginsDir = Path.IsPathRooted(config.Server.PluginsDirectory)
@@ -213,7 +210,8 @@ public static class Program
         commandRegistry.Extensibility = extensibility;
         var dispatcher = new Boulder.Core.Threading.GameThreadDispatcher(engine.RunOnMainThread, pluginManager.Scheduler);
         var capabilities = new Boulder.Engine.Api.EngineVersionAdapter(
-            engine.Version, config.Engine.TileStorage.Provider, compatBridge.IsActive);
+            engine.Version, config.Engine.TileStorage.Provider);
+        engine.LoadedPluginsProvider = () => GetLoadedPluginMetadata(pluginManager);
         engine.Dispatcher = dispatcher;
         engine.GameplayRules = rulesEngine;
         engine.Extensibility = extensibility;
@@ -309,7 +307,7 @@ public static class Program
             return 0;
         }
 
-        // 6. Launch real Terraria 1.4.5.x dedicated server directly through OTAPI
+        // 6. Launch real Terraria 1.4.6.1 dedicated server directly through OTAPI
         string[] otapiArgs = StripBoulderArgs(args);
 
         engine.LaunchTerrariaDedicatedServer(otapiArgs);
@@ -359,10 +357,19 @@ public static class Program
         logger.LogInformation("=================================================================");
         logger.LogInformation("  BOULDER v0.6.0-alpha.1 (.NET {Runtime}) — Your Server. Your Rules.", Environment.Version);
         logger.LogInformation("  Compact Tile Storage ({TileProvider}) | Collectible ALC | SQLite WAL", config.Engine.TileStorage.Provider);
-        logger.LogInformation("  Mode: {Mode} | Legacy Bridge: {Bridge} | WebAdmin: {Web}",
+        logger.LogInformation("  Mode: {Mode} | WebAdmin: {Web}",
             headless ? "Headless Control Plane" : "Direct OTAPI Dedicated Server",
-            config.Compat.EnableTShockPluginBridge ? "ON (ServerPlugins)" : "OFF",
             config.WebAdmin.Enabled ? $"http://{config.WebAdmin.BindHost}:{config.WebAdmin.Port}" : "Disabled");
         logger.LogInformation("=================================================================");
     }
+
+    private static IReadOnlyList<PluginMetadata> GetLoadedPluginMetadata(PluginManager pluginManager) =>
+        pluginManager.GetLoadedPlugins()
+            .Select(p => new PluginMetadata(
+                p.Id,
+                p.Name,
+                Version.TryParse(p.Version, out Version? v) ? v : new Version(1, 0, 0),
+                p.Author,
+                p.Description))
+            .ToArray();
 }

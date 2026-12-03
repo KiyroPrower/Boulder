@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <BoulderUseEngineApi>true</BoulderUseEngineApi>
+    <Description>Displays a player's equipped armor, accessories, and held item via /showarmors.</Description>
+  </PropertyGroup>
+</Project>

@@ -40,7 +40,7 @@ if (-not $Keep -and (Test-Path $resolvedStage)) {
 }
 New-Item -ItemType Directory -Force $server, $save | Out-Null
 
-& $dotnet publish "$repo\src\Boulder.Server\Boulder.Server.csproj" -c Release -p:BoulderTerrariaTarget=1.4.6.1 -o $server --nologo -v quiet | Select-String ' error'
+& $dotnet publish "$repo\src\Boulder.Server\Boulder.Server.csproj" -c Release -o $server --nologo -v quiet | Select-String ' error'
 if ($LASTEXITCODE -ne 0) { throw 'Server publish failed.' }
 
 $projects = @(Get-Item "$repo\tests\Boulder.AcceptanceRecorder\Boulder.AcceptanceRecorder.csproj")
@@ -50,7 +50,7 @@ if ($IncludeExamples) {
 
 foreach ($proj in $projects) {
     $pluginDir = Join-Path $server "plugins\$($proj.BaseName)"
-    & $dotnet build $proj.FullName -c Release -p:BoulderTerrariaTarget=1.4.6.1 -o $pluginDir --nologo -v quiet | Select-String ' error'
+    & $dotnet build $proj.FullName -c Release -o $pluginDir --nologo -v quiet | Select-String ' error'
     if ($LASTEXITCODE -ne 0) { throw "Plugin build failed: $($proj.BaseName)" }
     Get-ChildItem $pluginDir -Filter *.dll | Where-Object Name -ne "$($proj.BaseName).dll" | Remove-Item -Force
 }
@@ -61,8 +61,7 @@ if (-not (Test-Path "$server\boulder.json")) {
   "Server": { "Name": "Boulder API 2.0 Acceptance (1.4.6.1 Native)", "Port": $Port, "MaxPlayers": 8, "PluginsDirectory": "plugins", "DatabasePath": "data/boulder.db" },
   "Security": { "DefaultGuestGroup": "guest", "RequireLoginToBuild": false },
   "Engine": { "TileStorage": { "Provider": "compact", "ValidateOnStartup": true } },
-  "WebAdmin": { "Enabled": false },
-  "Compat": { "EnableTShockPluginBridge": false }
+  "WebAdmin": { "Enabled": false }
 }
 "@ | Set-Content "$server\boulder.json" -Encoding ascii
 }

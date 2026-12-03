@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>Automatically assigns and enforces player teams based on permission group configuration.</Description>
+  </PropertyGroup>
+</Project>

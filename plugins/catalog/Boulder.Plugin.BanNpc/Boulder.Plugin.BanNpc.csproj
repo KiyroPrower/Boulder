@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <BoulderUseEngineApi>true</BoulderUseEngineApi>
+    <Description>Prevents configured NPC types from spawning or transforming into banned NPCs.</Description>
+  </PropertyGroup>
+</Project>

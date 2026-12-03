@@ -11,5 +11,6 @@
     <PackageReference Include="OTAPI.Upcoming" Version="$(OtapiUpcomingVersion)" ExcludeAssets="runtime" />
     <PackageReference Include="MonoMod.RuntimeDetour" Version="25.3.6" ExcludeAssets="runtime" />
     <None Update="plugin.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="CREDITS.md" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

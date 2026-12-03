@@ -1,10 +1,10 @@
-**Boulder `v0.5.0`** is a plugin-first, engine-decoupled Terraria dedicated server built on **`.NET 10.0.15 LTS`** directly over **OTAPI** (`3.3.15` for **Terraria `1.4.6.1` / Protocol `329`** by default, or `3.3.14` for **Terraria `1.4.5.8` / Protocol `326`** via `-p:BoulderTerrariaTarget=1.4.5.8`).
+**Boulder `v0.5.0`** is a plugin-first, engine-decoupled Terraria dedicated server built on **`.NET 10.0.15 LTS`** directly over **OTAPI `3.3.15`** for **Terraria `1.4.6.1` (Protocol `329`)**.
 
 Boulder independently replaces TSAPI and TShock with clean-room MIT **`CompactTileStorage`** + zero-allocation **`CompactTileWorldSerializer`**, formal `plugin.json` manifests, Kahn topological dependency resolution, collectible `AssemblyLoadContext` hot-reload, Dual-Layer APIs (High-Level + opt-in Low-Level), cross-plugin services, async SQLite WAL storage, O(1) spatial regions, packet firewall, microsecond `Avg/P50/P95/P99/Max` profiler + slow-handler watchdog, CLI diagnostics, and an embedded zero-dependency Web Admin UI.
 
 > **Release Status (`v0.5.0`):**
 > - Clean-room `CompactTileStorage` + `CompactTileWorldSerializer` verified (**SHA-256 bit-for-bit identical `.wld` output** across `11.97 MB` Large tile sections): **`347.64 MB` Small / `560.10 MB` Large RAM** (beating `TShock 6.2.1 ConstileationProvider` on both Small and Large) and **`178.2 ms` Small / `378.0 ms` Large saves** (`2.20×–2.57×` faster than TShock, `+0` GC collections on 5/5 Large saves).
-> - **34/34 automated xUnit tests PASS** with `0` warnings / `0` errors on both `1.4.6.1` and `1.4.5.8` targets.
+> - **34/34 automated xUnit tests PASS** with `0` warnings / `0` errors on Terraria `1.4.6.1` (`OTAPI 3.3.15`).
 > - Promoted to official `v0.5.0` by project owner authorization; the 20-point manual graphical Steam Terraria `1.4.6.1` checklist remains tracked in [VANILLA_CLIENT_ACCEPTANCE.md](VANILLA_CLIENT_ACCEPTANCE.md).
 
 ---
@@ -23,7 +23,8 @@ Boulder independently replaces TSAPI and TShock with clean-room MIT **`CompactTi
 - [Plugin Integration, Hot-Reload & Resilience (`PLUGIN_INTEGRATION_TESTS.md`)](PLUGIN_INTEGRATION_TESTS.md)
 - [Licenses & GPL-3.0 Legal Audit (`docs/architecture/LICENSES.md`)](docs/architecture/LICENSES.md)
 - [Final Compatibility Matrix (`docs/architecture/COMPATIBILITY.md`)](docs/architecture/COMPATIBILITY.md)
-- [Architecture Overview (`docs/ARCHITECTURE.md`)](docs/ARCHITECTURE.md) | [Plugin Guide (`docs/PLUGIN_GUIDE.md`)](docs/PLUGIN_GUIDE.md) | [CLI & Config (`docs/administration/CLI_AND_CONFIG.md`)](docs/administration/CLI_AND_CONFIG.md)
+- [Architecture Overview (`docs/ARCHITECTURE.md`)](docs/ARCHITECTURE.md) | [Plugin Guide (`docs/PLUGIN_GUIDE.md`)](docs/PLUGIN_GUIDE.md) | [API 2.0 Guide (`docs/api2/API_2_0_GUIDE.md`)](docs/api2/API_2_0_GUIDE.md) | [CLI & Config (`docs/administration/CLI_AND_CONFIG.md`)](docs/administration/CLI_AND_CONFIG.md)
+- [Plugin Catalog (`plugins/CATALOG.md`)](plugins/CATALOG.md) — Downloadable Boulder API 2.0 plugins
 
 ---
 
@@ -32,11 +33,10 @@ Boulder independently replaces TSAPI and TShock with clean-room MIT **`CompactTi
 | Component | Target / Version | Status |
 | :--- | :--- | :--- |
 | **Runtime** | `.NET 10.0 LTS` (verified `.NET 10.0.15`, `SDK 10.0.404`) | Verified |
-| **Terraria `1.4.6.1` (Default — Env B)** | `OTAPI.Upcoming 3.3.15` (Protocol `329`, auto x64 GNS->TCP fallback) | Engine/TCP verified; GUI sign-off pending |
-| **Terraria `1.4.5.8` (Benchmark Parity — Env A)** | `OTAPI.Upcoming 3.3.14` (Protocol `326`, `-p:BoulderTerrariaTarget=1.4.5.8`) | Verified (`60` live runs vs TShock `6.2.1`) |
+| **Terraria `1.4.6.1`** | `OTAPI.Upcoming 3.3.15` (Protocol `329`, auto x64 GNS->TCP fallback) | Engine/TCP verified; GUI sign-off pending |
 | **Detour Engine** | `MonoMod.RuntimeDetour 25.3.6` (`MonoMod.Core 1.3.6`) | Verified on `.NET 10` |
 | **Tile Storage** | `CompactTileStorage` (`14 B/tile`, `0` GC refs) + `CompactTileWorldSerializer` | Verified (SHA-256 bit-exact `.wld`) |
-| **Plugin SDK** | `Boulder.Sdk` API `1.0` (zero OTAPI dependency, zero breaking changes) | Verified (`34/34` tests pass) |
+| **Plugin SDK** | `Boulder.Sdk` API `1.0` & `2.0` (pure Boulder Native, zero OTAPI required) | Verified |
 | **SQLite Storage** | `Microsoft.Data.Sqlite 9.0.4` + `SQLitePCLRaw.lib.e_sqlite3 2.1.14` (WAL) | Verified |
 
 ---
@@ -51,15 +51,9 @@ Boulder independently replaces TSAPI and TShock with clean-room MIT **`CompactTi
 git clone https://github.com/KiyroPrower/Boulder.git
 cd Boulder
 
-# Build & test default target (Terraria 1.4.6.1 / OTAPI 3.3.15)
+# Build & test (Terraria 1.4.6.1 / OTAPI 3.3.15)
 dotnet build Boulder.sln -c Release
 dotnet test Boulder.sln -c Release --no-build
-```
-
-To build for **Terraria `1.4.5.8` (`OTAPI 3.3.14`)**:
-```powershell
-dotnet build Boulder.sln -c Release -p:BoulderTerrariaTarget=1.4.5.8
-dotnet test Boulder.sln -c Release -p:BoulderTerrariaTarget=1.4.5.8 --no-build
 ```
 
 ### 2. Publish a Self-Contained Server Folder
@@ -136,9 +130,6 @@ On first start, Boulder generates `boulder.json` with secure defaults and a cryp
     "BindHost": "127.0.0.1",
     "Port": 7878,
     "ApiToken": "<auto-generated-secret>"
-  },
-  "Compat": {
-    "EnableTShockPluginBridge": false
   }
 }
 ```
@@ -151,19 +142,22 @@ On first start, Boulder generates `boulder.json` with secure defaults and a cryp
 
 ## Plugin Installation & Development Guide
 
+- **Default Server Releases:** Official Boulder release archives (`Boulder-v<Version>-Terraria-1.4.6.1-net10.zip`) bundle **only** [`Boulder.WelcomePlugin`](plugins/official/Boulder.WelcomePlugin) (`boulder.official.welcome`).
+- **Optional & Community Plugins:** [`Boulder.HappinessRemoval`](plugins/Boulder.HappinessRemoval) is **excluded from default server releases** and offered optionally in the [Plugin Catalog (`plugins/CATALOG.md`)](plugins/CATALOG.md) alongside [`Boulder.Challenger.WerewolfDash`](plugins/Boulder.Challenger.WerewolfDash) and all **31** forked/migrated community & server plugins (**34** downloadable plugins total).
+
 ### Installing Plugins
-1. Create a subfolder under `plugins/` (e.g., `plugins/MyPlugin/`).
-2. Place the compiled plugin assembly (`MyPlugin.dll`) alongside its formal **`plugin.json`** manifest:
+1. Download a plugin `.zip` from [plugins/CATALOG.md](plugins/CATALOG.md) and extract its `<ProjectName>/` folder into `plugins/` (containing `<ProjectName>.dll`, `plugin.json`, and `CREDITS.md`).
+2. Or, for a custom plugin, create a subfolder `plugins/MyPlugin/` containing your compiled `MyPlugin.dll` alongside its formal **`plugin.json`** manifest:
    ```json
    {
-     "schemaVersion": "1.0",
      "id": "acme.welcome",
      "name": "Welcome Plugin",
      "version": "1.0.0",
-     "apiVersion": "1.0",
+     "description": "Greets joining players and adds /ping.",
+     "author": "You",
      "entryAssembly": "MyPlugin.dll",
      "entryType": "Acme.WelcomePlugin",
-     "authors": ["You"],
+     "apiVersion": "2.0",
      "dependencies": [],
      "conflicts": []
    }
@@ -203,7 +197,7 @@ public sealed class MyPlugin : BoulderPluginBase
 | Capability | TShock `6.2.1` / TSAPI | Boulder `v0.5.0` |
 | --- | --- | --- |
 | **Tile Memory & Save Engine** | GPL-3.0 `ConstileationProvider` (`567.61 MB` Large WS, `832.3 ms` Large save) | **MIT `CompactTileStorage` + `CompactTileWorldSerializer` (`560.10 MB` Large WS, `378.0 ms` Large save — `2.20×` faster, `+0` save GC, SHA-256 bit-exact)** |
-| **Runtime & Terraria Target** | `.NET 9` (EOL), Terraria `1.4.5.8` | **`.NET 10.0.15 LTS`, dual-target `Terraria 1.4.6.1` (default) + `1.4.5.8`** |
+| **Runtime & Terraria Target** | `.NET 9` (EOL), Terraria `1.4.5.8` | **`.NET 10.0.15 LTS`, Terraria `1.4.6.1` (`OTAPI 3.3.15`, Protocol `329`)** |
 | **Plugin Lifecycle & Hot-Reload** | Raw DLL load, restart required | **`plugin.json` manifests, Kahn dependency resolver, collectible ALC live hot-reload (zero Windows file locks)** |
 | **Dual-Layer API & Services** | Global statics, tight OTAPI coupling | **OTAPI-free `Boulder.Sdk` (`IWorld`, `INpc`, `IProjectile`, `IServiceRegistry`, `IPluginStorage`) + explicit opt-in `ILowLevelAccess`** |
 | **Storage, Security & Regions** | Sync SQLite/MySQL, O(N) regions | **Async SQLite WAL, PBKDF2-SHA512, versioned SSC, O(1) 32×32 `SpatialRegionIndex`, `PacketFirewallMiddleware`** |
@@ -214,7 +208,6 @@ public sealed class MyPlugin : BoulderPluginBase
 ## Known Limitations
 
 1. **Graphical Steam Terraria `1.4.6.1` Client Sign-Off Checklist:** Automated CLI/TCP/xUnit checks validated engine boot, protocol `329` handshakes, saves, and plugins; full 20-point human visual/gameplay sign-off is tracked in [VANILLA_CLIENT_ACCEPTANCE.md](VANILLA_CLIENT_ACCEPTANCE.md).
-2. **Legacy `TShockCompatBridge` Target Boundary:** Hosting legacy `TShock 6.2.1` / `TSAPI 6.2.1` plugins (`EnableTShockPluginBridge: true`) requires Environment A (`-p:BoulderTerrariaTarget=1.4.5.8`), because `TSAPI 6.2.1` throws `MissingFieldException: Terraria.RemoteClient.IsActive` on `OTAPI 3.3.15` (`Terraria 1.4.6.1`), where `IsActive` changed from a field to a property. Pure Boulder plugins work natively on both `1.4.6.1` and `1.4.5.8`.
 2. **Vanilla Client Protocol Boundaries:** Server-side plugins cannot add custom client sprites, custom item/tile IDs, or custom GUI windows to unmodified vanilla Terraria clients.
 3. **x64 Native `GNS_Wrapper` (Steam UDP GNS):** `OTAPI.Upcoming 3.3.15` does not ship a 64-bit `GNS_Wrapper.dll` (Steam distributes 32-bit `x86` only), so x64 servers automatically run standard Terraria TCP transport (`Netplay.UseGNS = false`).
 4. **Active 10–50 Player Gameplay & Multi-Hour Soak Benchmarks:** Current benchmarks cover real TCP handshakes (`1/8/16`), world generation/loading/saving, RAM, GC, and idle loops; sustained multi-player combat/building `Main.DoUpdate()` 60 TPS load testing and multi-hour soak runs are planned post-`v0.5.0`.

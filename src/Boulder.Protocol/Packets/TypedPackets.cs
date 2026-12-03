@@ -2,7 +2,7 @@ using System.Buffers.Binary;
 
 namespace Boulder.Protocol.Packets;
 
-// Layouts verified against the Terraria.MessageBuffer.GetData reader sequence in OTAPI 3.3.14 and 3.3.15.
+// Layouts verified against the Terraria.MessageBuffer.GetData reader sequence in OTAPI 3.3.15 (Terraria 1.4.6.1).
 
 /// <summary>Packet 35. Heal effect.</summary>
 public readonly record struct PlayerHealPacket(byte PlayerId, short Amount);

@@ -109,6 +109,7 @@ public sealed class PluginLifecycleTests
             await using ServiceProvider sp = new ServiceCollection().BuildServiceProvider();
             var cmds = new CommandRegistry(sp, lf.CreateLogger<CommandRegistry>());
             var server = new DummyServer(cmds);
+            Assert.Empty(((IBoulderServer)server).GetLoadedPlugins());
 
             await using var pm = new PluginManager(
                 pluginsDir, server, events, cmds, packets, perms, regions, lf, sharedServices, storageRepo);

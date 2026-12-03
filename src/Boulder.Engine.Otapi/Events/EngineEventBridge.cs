@@ -194,20 +194,14 @@ internal sealed class EngineEventBridge : IDisposable
             () => On.Terraria.Main.UpdateTime += OnUpdateTime,
             () => On.Terraria.Main.UpdateTime -= OnUpdateTime);
         Define("Netplay.OnConnectionAccepted",
-#if BOULDER_TERRARIA_1458
-            () => Wants<ConnectionAttemptEvent>() || Wants<ConnectionEstablishedEvent>(),
-#else
             Wants<ConnectionAttemptEvent>,
-#endif
             () => On.Terraria.Netplay.OnConnectionAccepted += OnConnectionAccepted,
             () => On.Terraria.Netplay.OnConnectionAccepted -= OnConnectionAccepted);
-#if !BOULDER_TERRARIA_1458
         // 1.4.6.1 only queues the socket on accept; the slot is assigned later by RemoteClient.Activate.
         Define("RemoteClient.Activate",
             Wants<ConnectionEstablishedEvent>,
             () => On.Terraria.RemoteClient.Activate += OnClientActivate,
             () => On.Terraria.RemoteClient.Activate -= OnClientActivate);
-#endif
     }
 
     private bool Passes<T>(T evt) where T : CancellableBoulderEvent
@@ -674,26 +668,13 @@ internal sealed class EngineEventBridge : IDisposable
         }
 
         orig(client);
-
-#if BOULDER_TERRARIA_1458
-        for (int i = 0; i < Netplay.Clients.Length; i++)
-        {
-            if (ReferenceEquals(Netplay.Clients[i]?.Socket, client))
-            {
-                _events.Publish(new ConnectionEstablishedEvent(i, address));
-                break;
-            }
-        }
-#endif
     }
 
-#if !BOULDER_TERRARIA_1458
     private void OnClientActivate(On.Terraria.RemoteClient.orig_Activate orig, RemoteClient self, ISocket socket)
     {
         orig(self, socket);
         _events.Publish(new ConnectionEstablishedEvent(self.Id, socket.GetRemoteAddress()?.ToString() ?? "unknown"));
     }
-#endif
 
     // ---- Polled world state (called once per tick) ----
 

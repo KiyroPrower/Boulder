@@ -42,7 +42,7 @@ public sealed class HappinessRemovalPlugin : BoulderPluginBase
         "HappinessRemoval",
         new Version(1, 0, 0),
         "Boulder Team",
-        "Removes NPC Happiness penalties on vanilla 1.4.5 clients via dialogue-scoped WorldInfo + Lovestruck overrides.");
+        "Removes NPC Happiness penalties on vanilla 1.4.6.1 clients via dialogue-scoped WorldInfo + Lovestruck overrides.");
 
     public override ValueTask OnEnableAsync(IPluginContext context, CancellationToken cancellationToken = default)
     {

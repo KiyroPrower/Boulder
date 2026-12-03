@@ -27,7 +27,6 @@ Packages are **not** published to NuGet yet; reference by project or by a local 
 - `NpcSpawnEvent.Cancel()` now really prevents the NPC.
 - `ServerInitializingEvent` fires after plugins load, so a plugin can receive it.
 - Outbound `PacketSendingEvent.ModifiedPayload` now takes effect (the original send is cancelled and a modified copy is sent).
-- Events driven by client packets may not fire under the TShock bridge: see `API2_TSHOCK_BRIDGE_COMPATIBILITY.md`.
 
 ## 4. Hooks
 

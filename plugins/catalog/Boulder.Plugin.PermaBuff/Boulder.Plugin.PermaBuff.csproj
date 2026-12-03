@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <BoulderUseEngineApi>true</BoulderUseEngineApi>
+    <Description>Grants and persists permanent player buffs that automatically refresh on a configurable interval.</Description>
+  </PropertyGroup>
+</Project>

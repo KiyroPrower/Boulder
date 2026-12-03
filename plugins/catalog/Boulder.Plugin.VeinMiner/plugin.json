@@ -1,0 +1,19 @@
+{
+  "id": "boulder.catalog.veinminer",
+  "name": "VeinMiner",
+  "version": "1.6.1.2-boulder.1",
+  "description": "Chain-mines contiguous ore veins with region protection, inventory delivery, and reward exchange rules.",
+  "author": "Megghy, YSpoof, Maxthegreat99, GanDiXiEn (肝帝熙恩), Cai; Boulder port by Boulder Contributors",
+  "entryAssembly": "Boulder.Plugin.VeinMiner.dll",
+  "entryType": "Boulder.Plugin.VeinMiner.VeinMinerPlugin",
+  "apiVersion": "2.0",
+  "dependencies": [],
+  "permissions": [
+    "veinminer",
+    "veinminer.admin"
+  ],
+  "loadOrder": 100,
+  "supportedTerrariaVersions": [
+    "1.4.6.1"
+  ]
+}

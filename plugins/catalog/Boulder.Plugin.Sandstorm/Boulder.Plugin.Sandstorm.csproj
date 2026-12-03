@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <BoulderUseEngineApi>true</BoulderUseEngineApi>
+    <Description>Toggles Terraria sandstorms and wind speed targets via /sandstorm (/sd).</Description>
+  </PropertyGroup>
+</Project>

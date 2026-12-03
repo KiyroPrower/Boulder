@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <BoulderUseEngineApi>true</BoulderUseEngineApi>
+    <BoulderUseHooking>true</BoulderUseHooking>
+    <Description>Looks up Terraria item crafting recipes and reverse material uses via /find (/fd, /recipe).</Description>
+  </PropertyGroup>
+</Project>

@@ -73,7 +73,7 @@ public static class TShockMigrator
 
         if (legacyPlugins > 0)
         {
-            notes.Add($"Found {legacyPlugins} legacy DLL(s) in ServerPlugins/; optional TShockCompatBridge can host them.");
+            notes.Add($"Found {legacyPlugins} legacy DLL(s) in ServerPlugins/; legacy TShock plugin DLLs are no longer hosted in Boulder. Use native Boulder API 2.0 plugins from the Boulder Plugin Catalog instead.");
         }
 
         notes.Add("Dry-run only: zero files were modified or deleted.");
@@ -125,7 +125,7 @@ public static class TShockMigrator
         bool migratedConfig = false;
         if (File.Exists(tshockConfigPath))
         {
-            ApplyTShockConfig(tshockConfigPath, tshockSscPath, tshockMotdPath, baseDirectory, config, logger);
+            ApplyTShockConfig(tshockConfigPath, tshockSscPath, tshockMotdPath, config, logger);
             migratedConfig = true;
         }
 
@@ -161,7 +161,6 @@ public static class TShockMigrator
         string configPath,
         string sscPath,
         string motdPath,
-        string baseDirectory,
         BoulderConfig config,
         ILogger logger)
     {
@@ -195,16 +194,6 @@ public static class TShockMigrator
 
             if (TryGetInt(root, "RestApiPort", out int restPort))
                 config.WebAdmin.Port = restPort;
-
-            // Enable legacy TShock 6.x plugin bridge automatically if ServerPlugins/ + bin/TerrariaServer.dll exist
-            string legacyDir = Path.Combine(baseDirectory, "ServerPlugins");
-            string tsapiDll = Path.Combine(baseDirectory, "bin", "TerrariaServer.dll");
-            if (Directory.Exists(legacyDir) && File.Exists(tsapiDll))
-            {
-                config.Compat.EnableTShockPluginBridge = true;
-                config.Compat.LegacyPluginsDirectory = "ServerPlugins";
-                config.Compat.TsapiAssemblyPath = "bin/TerrariaServer.dll";
-            }
         }
         catch (Exception ex)
         {

@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>Allows players to teleport back to their last death location with a configurable cooldown.</Description>
+  </PropertyGroup>
+</Project>

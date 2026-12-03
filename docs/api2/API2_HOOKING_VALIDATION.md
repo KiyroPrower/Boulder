@@ -1,14 +1,13 @@
 # API 2.0 — Runtime detour and IL hook validation
 
-Everything here ran on the real Terraria engine (suite `hooks`, results in `results/hooks-native-1.4.5.8.json` and `results/hooks-native-1.4.6.1.json`), plus unit tests on managed methods. Reproduce:
+Everything here ran on the real Terraria engine (suite `hooks`, results in `results/hooks-native-1.4.6.1.json`), plus unit tests on managed methods. Reproduce:
 
 ```powershell
-powershell -File scripts/run-api2-lab.ps1 -Suite hooks -Target 1.4.6.1
-powershell -File scripts/run-api2-lab.ps1 -Suite hooks -Target 1.4.5.8
+powershell -File scripts/run-api2-lab.ps1 -Suite hooks
 dotnet test tests/Boulder.Tests -c Release --filter "Api2HookingTests|Api2UnloadTests"
 ```
 
-**Result: 32 of 32 engine checks passed on both targets**, and the unit tests pass.
+**Result: 32 of 32 engine checks passed on Terraria 1.4.6.1**, and the unit tests pass.
 
 ## What was proven
 
@@ -26,7 +25,7 @@ dotnet test tests/Boulder.Tests -c Release --filter "Api2HookingTests|Api2Unload
 | Unload | The plugin's hooks are removed and vanilla behaviour is restored exactly; after unloading both hook plugins `GetAllHooks()` is empty |
 | Hot reload | Five consecutive reloads: no stacked or missing hooks, same results every round |
 | Memory | Unloaded plugins are collected (`ALC collected: True`) with every hook kind, and with no hooks |
-| Missing methods | `RemoteClient.Activate` exists only on 1.4.6.1; the lookup returns null on 1.4.5.8 and `AddPrefix(null)` throws `ArgumentNullException` up front |
+| Missing methods | Looking up an absent method returns null, and `AddPrefix(null)` throws `ArgumentNullException` up front |
 | By-ref parameters | Managed prefix/postfix is refused with guidance to use `AddOnHook` |
 
 ## Bugs this validation found and fixed

@@ -160,8 +160,7 @@ public sealed class WebAdminHost : IAsyncDisposable
                 product = "Boulder",
                 version = _server.Version,
                 engine = _server.EngineName,
-                running = _server.IsRunning,
-                legacyBridge = _server.HasLegacyBridge
+                running = _server.IsRunning
             }, ct).ConfigureAwait(false);
             return;
         }
@@ -205,7 +204,6 @@ public sealed class WebAdminHost : IAsyncDisposable
             {
                 world = _server.GetWorldSummary(),
                 metrics = _server.GetMetricsSnapshot(),
-                legacyBridge = _server.HasLegacyBridge,
                 gc = new
                 {
                     gen0 = GC.CollectionCount(0),
@@ -268,13 +266,6 @@ public sealed class WebAdminHost : IAsyncDisposable
         if (method == "GET" && path.Equals("/api/v1/plugins", StringComparison.OrdinalIgnoreCase))
         {
             await WriteJsonAsync(ctx.Response, 200, _plugins.GetLoadedPlugins(), ct).ConfigureAwait(false);
-            return;
-        }
-
-        // GET /api/v1/legacy-plugins (Bridged TShock 6.x plugins)
-        if (method == "GET" && path.Equals("/api/v1/legacy-plugins", StringComparison.OrdinalIgnoreCase))
-        {
-            await WriteJsonAsync(ctx.Response, 200, _server.GetLegacyPlugins(), ct).ConfigureAwait(false);
             return;
         }
 

@@ -68,7 +68,7 @@ public static class BoulderCli
         {
             BoulderConfig cfg = BoulderConfig.LoadOrCreate(configPath);
             Console.WriteLine($"[OK] Config valid: {configPath}");
-            Console.WriteLine($"     Port={cfg.Server.Port} | MaxPlayers={cfg.Server.MaxPlayers} | WebAdmin={(cfg.WebAdmin.Enabled ? cfg.WebAdmin.Port : "OFF")} | LegacyBridge={cfg.Compat.EnableTShockPluginBridge}");
+            Console.WriteLine($"     Port={cfg.Server.Port} | MaxPlayers={cfg.Server.MaxPlayers} | WebAdmin={(cfg.WebAdmin.Enabled ? cfg.WebAdmin.Port : "OFF")}");
             return 0;
         }
         catch (Exception ex)
@@ -172,14 +172,6 @@ public static class BoulderCli
         {
             Console.WriteLine($"       - {f.Id}: {f.ErrorMessage}");
             issues++;
-        }
-
-        if (cfg.Compat.EnableTShockPluginBridge)
-        {
-            string tsapi = Path.Combine(baseDir, cfg.Compat.TsapiAssemblyPath);
-            bool ok = File.Exists(tsapi);
-            Console.WriteLine($"  [{(ok ? "OK" : "FAIL")}] TShock Compat Bridge: {tsapi}");
-            if (!ok) issues++;
         }
 
         Console.WriteLine(issues == 0 ? "Doctor result: HEALTHY (0 issues)." : $"Doctor result: {issues} issue(s) found.");

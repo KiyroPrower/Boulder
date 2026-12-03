@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <BoulderUseEngineApi>true</BoulderUseEngineApi>
+    <BoulderUseHooking>true</BoulderUseHooking>
+    <Description>Customize the placement limit for each pylon type, with options to bypass town NPC, biome, and proximity requirements.</Description>
+  </PropertyGroup>
+</Project>

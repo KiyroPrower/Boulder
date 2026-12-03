@@ -1,11 +1,10 @@
 namespace Boulder.Sdk.Versioning;
 
 /// <summary>
-/// Well-known capability identifiers detected at runtime across Terraria 1.4.5.8 and 1.4.6.1.
+/// Well-known capability identifiers detected at runtime on Terraria 1.4.6.1 / OTAPI 3.3.15.
 /// </summary>
 public static class EngineCapability
 {
-    public const string Terraria1458 = "terraria.1.4.5.8";
     public const string Terraria1461 = "terraria.1.4.6.1";
     public const string CompactTileStorage = "engine.compact-tile-storage";
     public const string DirectEngineAccess = "engine.direct-access";
@@ -13,11 +12,9 @@ public static class EngineCapability
     public const string Packet163ServerInfo = "net.packet.163-server-info";
     public const string Packet165CustomServerAck = "net.packet.165-custom-server-ack";
     public const string RemoteClientIsActiveProperty = "engine.remoteclient.isactive-property";
-    public const string RemoteClientIsActiveField = "engine.remoteclient.isactive-field";
     public const string MonoModRuntimeDetour = "hooking.monomod-detour";
     public const string MonoModILHook = "hooking.monomod-il";
     public const string CollectiblePluginAlc = "runtime.collectible-alc";
-    public const string LegacyTShockBridge = "compat.tshock-bridge";
 }
 
 /// <summary>

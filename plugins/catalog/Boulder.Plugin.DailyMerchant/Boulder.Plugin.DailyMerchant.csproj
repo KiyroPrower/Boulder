@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <BoulderUseEngineApi>true</BoulderUseEngineApi>
+    <Description>Guarantees daily Travelling Merchant visits and daytime Skeleton Merchant spawns near world spawn when players are nearby.</Description>
+  </PropertyGroup>
+</Project>

@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <Description>Direct OTAPI runtime adapter for Boulder (Terraria 1.4.6.1 / 1.4.5.8) with interchangeable clean-room CompactTileStorage — zero TSAPI, zero TShock dependencies.</Description>
+    <Description>Direct OTAPI 3.3.15 runtime adapter for Boulder (Terraria 1.4.6.1) with interchangeable clean-room CompactTileStorage.</Description>
   </PropertyGroup>
 
   <ItemGroup>

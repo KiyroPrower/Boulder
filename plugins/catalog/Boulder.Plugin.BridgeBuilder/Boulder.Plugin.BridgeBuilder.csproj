@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <BoulderUseEngineApi>true</BoulderUseEngineApi>
+    <Description>Quickly builds horizontal or vertical bridges using held platforms, planter boxes, team blocks, or walls.</Description>
+  </PropertyGroup>
+</Project>

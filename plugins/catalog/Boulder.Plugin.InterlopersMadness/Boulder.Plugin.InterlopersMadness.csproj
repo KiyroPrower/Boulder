@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <BoulderUseEngineApi>true</BoulderUseEngineApi>
+    <Description>Biomes, cactus, ice and chlorophyte punish the players, some enemies get auras and new abilities, and a boss fight tracker reports who did what.</Description>
+  </PropertyGroup>
+</Project>

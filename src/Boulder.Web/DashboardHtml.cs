@@ -109,14 +109,6 @@ internal static class DashboardHtml
       </table>
     </section>
   </div>
-
-  <section class="panel" id="legacyPanel" style="display:none">
-    <h2>Bridged TShock 6.x Plugins (<span id="legacyCount">0</span>)</h2>
-    <table>
-      <thead><tr><th>Plugin</th><th>Version</th><th>Author</th><th>Description</th></tr></thead>
-      <tbody id="legacyBody"></tbody>
-    </table>
-  </section>
 </main>
 <script>
   let token = sessionStorage.getItem('boulder_token') || '';
@@ -167,8 +159,8 @@ internal static class DashboardHtml
   async function refreshAll() {
     if (!token) return;
     try {
-      const [mData, players, plugins, legacy] = await Promise.all([
-        api('/api/v1/metrics'), api('/api/v1/players'), api('/api/v1/plugins'), api('/api/v1/legacy-plugins')
+      const [mData, players, plugins] = await Promise.all([
+        api('/api/v1/metrics'), api('/api/v1/players'), api('/api/v1/plugins')
       ]);
       const m = mData.metrics, w = mData.world;
       document.getElementById('mTps').textContent = m.currentTps.toFixed(1) + ' TPS';
@@ -196,15 +188,6 @@ internal static class DashboardHtml
       document.getElementById('profBody').innerHTML = m.subsystemTimings.length === 0
         ? '<tr><td colspan="4" style="color:var(--muted)">No subsystem timings yet.</td></tr>'
         : m.subsystemTimings.slice(0, 10).map(s => `<tr><td>${esc(s.name)}</td><td>${s.invocations}</td><td>${s.avgMs.toFixed(3)}</td><td>${s.maxMs.toFixed(3)}</td></tr>`).join('');
-
-      const lp = document.getElementById('legacyPanel');
-      if (legacy && legacy.length > 0) {
-        lp.style.display = 'flex';
-        document.getElementById('legacyCount').textContent = legacy.length;
-        document.getElementById('legacyBody').innerHTML = legacy.map(p => `<tr><td><strong>${esc(p.name)}</strong></td><td>${esc(p.version)}</td><td>${esc(p.author)}</td><td style="color:var(--muted)">${esc(p.description)}</td></tr>`).join('');
-      } else {
-        lp.style.display = 'none';
-      }
     } catch {}
   }
 

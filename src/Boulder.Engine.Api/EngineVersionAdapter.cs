@@ -9,38 +9,19 @@ using Terraria.Net.Sockets;
 namespace Boulder.Engine.Api;
 
 /// <summary>
-/// Runtime Terraria version detector and dual-target capability adapter supporting both
-/// Terraria 1.4.5.8 (OTAPI 3.3.14, release 326) and Terraria 1.4.6.1 (OTAPI 3.3.15, release 329).
+/// Runtime Terraria version detector and capability adapter for Terraria 1.4.6.1 (OTAPI 3.3.15, release 329).
 /// </summary>
 public sealed class EngineVersionAdapter : IEngineVersionAdapter, IEngineCapabilityRegistry
 {
-    private static readonly FieldInfo? UseGnsField =
-        typeof(Netplay).GetField("UseGNS", BindingFlags.Public | BindingFlags.Static);
-
-    private static readonly PropertyInfo? RemoteClientIsActiveProp =
-        typeof(RemoteClient).GetProperty("IsActive", BindingFlags.Public | BindingFlags.Instance);
-    private static readonly FieldInfo? RemoteClientIsActiveField =
-        typeof(RemoteClient).GetField("IsActive", BindingFlags.Public | BindingFlags.Instance);
-
-    private static readonly PropertyInfo? RemoteClientSocketProp =
-        typeof(RemoteClient).GetProperty("Socket", BindingFlags.Public | BindingFlags.Instance);
-    private static readonly FieldInfo? RemoteClientSocketField =
-        typeof(RemoteClient).GetField("Socket", BindingFlags.Public | BindingFlags.Instance);
-
-    private static readonly MethodInfo? SendPlayerHurtMethod =
-        typeof(NetMessage).GetMethods(BindingFlags.Public | BindingFlags.Static)
-            .FirstOrDefault(m => m.Name == "SendPlayerHurt");
-
     private readonly HashSet<string> _capabilities;
 
     public EngineVersionAdapter(
         string boulderVersion,
         string tileStorageProvider,
-        bool hasLegacyBridge,
         bool hasMonoModHooking = true)
     {
         int release = DetectTerrariaRelease();
-        string terrariaVersion = DetectTerrariaVersion(release);
+        const string terrariaVersion = "1.4.6.1";
         string otapiVersion = typeof(Terraria.Program).Assembly.GetName().Version?.ToString() ?? "unknown";
 
         VersionInfo = new EngineVersionInfo(
@@ -54,46 +35,18 @@ public sealed class EngineVersionAdapter : IEngineVersionAdapter, IEngineCapabil
 
         _capabilities = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
         {
+            EngineCapability.Terraria1461,
             EngineCapability.DirectEngineAccess,
-            EngineCapability.CollectiblePluginAlc
+            EngineCapability.CollectiblePluginAlc,
+            EngineCapability.GnsTransport,
+            EngineCapability.Packet163ServerInfo,
+            EngineCapability.Packet165CustomServerAck,
+            EngineCapability.RemoteClientIsActiveProperty
         };
-
-        if (release >= 329 || terrariaVersion.StartsWith("1.4.6", StringComparison.Ordinal))
-        {
-            _capabilities.Add(EngineCapability.Terraria1461);
-        }
-        else
-        {
-            _capabilities.Add(EngineCapability.Terraria1458);
-        }
 
         if (string.Equals(tileStorageProvider, "compact", StringComparison.OrdinalIgnoreCase))
         {
             _capabilities.Add(EngineCapability.CompactTileStorage);
-        }
-
-        if (UseGnsField is not null)
-        {
-            _capabilities.Add(EngineCapability.GnsTransport);
-        }
-
-        if (typeof(MessageID).GetField("ServerInfo", BindingFlags.Public | BindingFlags.Static) is not null)
-        {
-            _capabilities.Add(EngineCapability.Packet163ServerInfo);
-        }
-
-        if (typeof(MessageID).GetField("CustomServerAck", BindingFlags.Public | BindingFlags.Static) is not null)
-        {
-            _capabilities.Add(EngineCapability.Packet165CustomServerAck);
-        }
-
-        if (RemoteClientIsActiveProp is not null)
-        {
-            _capabilities.Add(EngineCapability.RemoteClientIsActiveProperty);
-        }
-        else if (RemoteClientIsActiveField is not null)
-        {
-            _capabilities.Add(EngineCapability.RemoteClientIsActiveField);
         }
 
         if (hasMonoModHooking)
@@ -101,18 +54,13 @@ public sealed class EngineVersionAdapter : IEngineVersionAdapter, IEngineCapabil
             _capabilities.Add(EngineCapability.MonoModRuntimeDetour);
             _capabilities.Add(EngineCapability.MonoModILHook);
         }
-
-        if (hasLegacyBridge)
-        {
-            _capabilities.Add(EngineCapability.LegacyTShockBridge);
-        }
     }
 
     public EngineVersionInfo VersionInfo { get; }
     public EngineVersionInfo Version => VersionInfo;
     public IReadOnlyCollection<string> SupportedCapabilities => _capabilities;
-    public bool IsGnsSupported => UseGnsField is not null;
-    public bool IsGnsEnabled => UseGnsField is not null && UseGnsField.GetValue(null) is true;
+    public bool IsGnsSupported => true;
+    public bool IsGnsEnabled => Netplay.UseGNS;
 
     public bool HasCapability(string capability) =>
         !string.IsNullOrWhiteSpace(capability) && _capabilities.Contains(capability);
@@ -178,33 +126,13 @@ public sealed class EngineVersionAdapter : IEngineVersionAdapter, IEngineCapabil
     public bool IsRemoteClientActive(RemoteClient client)
     {
         ArgumentNullException.ThrowIfNull(client);
-        if (RemoteClientIsActiveProp is not null)
-        {
-            return RemoteClientIsActiveProp.GetValue(client) is true;
-        }
-
-        if (RemoteClientIsActiveField is not null)
-        {
-            return RemoteClientIsActiveField.GetValue(client) is true;
-        }
-
-        return false;
+        return client.IsActive;
     }
 
     public ISocket? GetRemoteClientSocket(RemoteClient client)
     {
         ArgumentNullException.ThrowIfNull(client);
-        if (RemoteClientSocketProp is not null)
-        {
-            return RemoteClientSocketProp.GetValue(client) as ISocket;
-        }
-
-        if (RemoteClientSocketField is not null)
-        {
-            return RemoteClientSocketField.GetValue(client) as ISocket;
-        }
-
-        return null;
+        return client.Socket;
     }
 
     public int SpawnProjectile(
@@ -267,32 +195,23 @@ public sealed class EngineVersionAdapter : IEngineVersionAdapter, IEngineCapabil
         int remoteClient = -1,
         int ignoreClient = -1)
     {
-        if (SendPlayerHurtMethod is null)
-        {
-            return;
-        }
-
-        ParameterInfo[] ps = SendPlayerHurtMethod.GetParameters();
-        if (ps.Length == 10)
-        {
-            // Terraria 1.4.6.1 (OTAPI 3.3.15) adds extra bool parameter before remoteClient/ignoreClient
-            SendPlayerHurtMethod.Invoke(null, new object?[]
-            {
-                playerIndex, reason, damage, direction, critical, pvp, cooldownCounter, false, remoteClient, ignoreClient
-            });
-        }
-        else if (ps.Length == 9)
-        {
-            // Terraria 1.4.5.8 (OTAPI 3.3.14)
-            SendPlayerHurtMethod.Invoke(null, new object?[]
-            {
-                playerIndex, reason, damage, direction, critical, pvp, cooldownCounter, remoteClient, ignoreClient
-            });
-        }
+        NetMessage.SendPlayerHurt(
+            playerIndex,
+            reason,
+            damage,
+            direction,
+            critical,
+            pvp,
+            cooldownCounter,
+            false,
+            remoteClient,
+            ignoreClient);
     }
 
     private static int DetectTerrariaRelease()
     {
+        // Never read Terraria.Main statics here: that would run Main..cctor() before Boulder installs
+        // CompactTileStorage. The release number is read from field metadata only.
         try
         {
             FieldInfo? curRelease = typeof(Main).GetField("curRelease", BindingFlags.Public | BindingFlags.Static);
@@ -303,14 +222,7 @@ public sealed class EngineVersionAdapter : IEngineVersionAdapter, IEngineCapabil
         }
         catch { }
 
-        return typeof(MessageID).GetField("ServerInfo", BindingFlags.Public | BindingFlags.Static) is not null ? 329 : 326;
-    }
-
-    private static string DetectTerrariaVersion(int release)
-    {
-        // Never read Terraria.Main statics here: that would run Main..cctor() before Boulder installs
-        // CompactTileStorage. The release number is derived from metadata only.
-        return release >= 329 ? "1.4.6.1" : "1.4.5.8";
+        return 329;
     }
 
     private static bool TryParseVersion(string text, out System.Version? version) =>

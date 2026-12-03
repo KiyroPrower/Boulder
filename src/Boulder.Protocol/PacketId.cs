@@ -1,7 +1,7 @@
 namespace Boulder.Protocol;
 
 /// <summary>
-/// Terraria 1.4.5.x network message identifiers.
+/// Terraria 1.4.6.1 network message identifiers.
 /// </summary>
 public enum PacketId : byte
 {

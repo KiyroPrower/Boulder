@@ -1,4 +1,4 @@
-# Third-Party Dependencies & Legal License Audit (Boulder v0.5.0-rc2)
+# Third-Party Dependencies & Legal License Audit
 
 > **Disclaimer:** This document is a technical engineering inventory of Boulder's direct, transitive, and runtime-loaded dependencies as verified from NuGet package manifests (`.nuspec`) and bundled license files (`COPYING.txt`). **It is NOT legal advice.** Any public, commercial, or binary distribution of Boulder requires formal review by qualified open-source / intellectual-property legal counsel.
 
@@ -10,8 +10,8 @@ All versions and licenses below were verified directly from resolved `.nuspec` m
 
 | Package / Component | Version | Verified License | Scope in Boulder | Distribution Implication |
 | :--- | :--- | :--- | :--- | :--- |
-| **`OTAPI.Upcoming`** | `3.3.15` (`1.4.6.1`) / `3.3.14` (`1.4.5.8`) | **GPL-3.0** (`COPYING.txt` bundled) + patches Re-Logic TerrariaServer | Direct reference in `Boulder.Engine.Otapi` (transitively linked into `Boulder.Server`) | **Strong copyleft (GPL-3.0).** Also embeds/modifies Terraria server code (see Section 3). |
-| **Boulder `CompactTileStorage`** | `0.5.0-rc2` | **Boulder First-Party Clean-Room Code** | `src/Boulder.Engine.Otapi/TileStorage/` | **100% original implementation.** Zero GPL-3.0 code copied from TShock/TSAPI `TileProvider`, `HeapTile`, or `ConstileationProvider`. Note: because it compiles into `Boulder.Engine.Otapi` and implements `Terraria.ITile` / `ModFramework.ICollection<ITile>` in the same process as `OTAPI.dll`, binary distribution alongside `OTAPI.dll` remains subject to GPL-3.0 analysis in Section 2. |
+| **`OTAPI.Upcoming`** | `3.3.15` (`Terraria 1.4.6.1`) | **GPL-3.0** (`COPYING.txt` bundled) + patches Re-Logic TerrariaServer | Direct reference in `Boulder.Engine.Otapi` (transitively linked into `Boulder.Server`) | **Strong copyleft (GPL-3.0).** Also embeds/modifies Terraria server code (see Section 3). |
+| **Boulder `CompactTileStorage`** | First-Party | **Boulder First-Party Clean-Room Code** | `src/Boulder.Engine.Otapi/TileStorage/` | **100% original implementation.** Zero GPL-3.0 code copied from TShock/TSAPI `TileProvider`, `HeapTile`, or `ConstileationProvider`. Note: because it compiles into `Boulder.Engine.Otapi` and implements `Terraria.ITile` / `ModFramework.ICollection<ITile>` in the same process as `OTAPI.dll`, binary distribution alongside `OTAPI.dll` remains subject to GPL-3.0 analysis in Section 2. |
 | **`GNS_Wrapper.dll` (Steam Terraria `1.4.6.1`)** | *(NOT bundled)* | Proprietary / Valve GNS wrapper | **NOT referenced or redistributed by Boulder.** Probed dynamically at runtime; Boulder falls back cleanly to standard TCP when absent. | Zero redistribution liability. |
 | **`ModFramework`** | `1.1.15` | MIT (`LICENSE.txt` in upstream repo) | Transitive of `OTAPI.Upcoming` | Permissive; preserve copyright notice. |
 | **`MonoMod`** | `22.7.31.1` | MIT | Transitive of `OTAPI.Upcoming` | Permissive; preserve copyright notice. |
@@ -29,7 +29,6 @@ All versions and licenses below were verified directly from resolved `.nuspec` m
 | **`Microsoft.Extensions.Logging` (+ `.Abstractions`)** | `9.0.4` | MIT | `Boulder.Sdk`, `Boulder.Core`, `Boulder.Server` | Permissive; preserve copyright notice. |
 | **`Microsoft.Data.Sqlite`** | `9.0.4` | MIT | `Boulder.Storage` | Permissive; preserve copyright notice. |
 | **`SQLitePCLRaw.lib.e_sqlite3`** | `2.1.14` | Apache-2.0 (native SQLite: Public Domain) | `Boulder.Storage` | Permissive; preserve Apache-2.0 license. |
-| **`TShock` / `TSAPI`** *(optional external)* | `6.2.1` | **GPL-3.0-or-later** | **Not referenced at compile time.** Optionally loaded at runtime via reflection ONLY if administrator explicitly enables `Compat.EnableTShockPluginBridge` and supplies their own binaries. | Same-process runtime loading of GPL-3.0 plugins/TSAPI carries copyleft risk if distributed together; Boulder must NEVER bundle `TShockAPI.dll` or `TerrariaServer.dll` in its own releases. |
 | **`xunit` / `Microsoft.NET.Test.Sdk`** | `2.9.2` / `17.12.0` | Apache-2.0 / MIT | Test-only (`tests/Boulder.Tests`), never shipped in runtime output | Build/test only. |
 
 ---
@@ -52,7 +51,7 @@ Specifically:
 
 ## 3. Additional Proprietary IP Consideration (`OTAPI.dll` / Re-Logic Terraria)
 
-`OTAPI.Upcoming` is not merely a standalone GPL-3.0 library: its NuGet package distributes binary-patched assemblies derived from Re-Logic's proprietary `TerrariaServer.exe` (`Terraria 1.4.5.8`), along with embedded dependencies (`Ionic.Zip.CF.dll`, `ReLogic.dll`, etc.).
+`OTAPI.Upcoming` is not merely a standalone GPL-3.0 library: its NuGet package distributes binary-patched assemblies derived from Re-Logic's proprietary `TerrariaServer.exe` (`Terraria 1.4.6.1`), along with embedded dependencies (`Ionic.Zip.CF.dll`, `ReLogic.dll`, etc.).
 
 - **Consequence:** Distributing a pre-packaged release ZIP containing `OTAPI.dll` involves **both** GPL-3.0 obligations (for OTAPI's patches/modifications) **and** Re-Logic's proprietary copyright / Terraria EULA considerations.
 - Many Terraria server projects mitigate redistribution risk by shipping source or build scripts that fetch `OTAPI.Upcoming` during user build/install rather than redistributing `TerrariaServer` assets commercially, or by clarifying compliance with Re-Logic's modding policies.
@@ -67,7 +66,7 @@ If Boulder binaries linked with `Boulder.Engine.Otapi` and `OTAPI.Upcoming` are 
 2. **Corresponding Source:** Provide complete corresponding source code (including build scripts and interface definitions) for the distributed combined work under GPL-3.0 Section 6.
 3. **Preserve all license & notice files:** Ship `COPYING.txt` (GPL-3.0 full text for OTAPI), MIT copyright notices (`MonoMod*`, `ModFramework`, `Mono.Cecil`, `Newtonsoft.Json`, `Steamworks.NET`, `Microsoft.*`), and Apache-2.0 notices (`NuGet.*`, `SQLitePCLRaw.lib.e_sqlite3`).
 4. **No incompatible additional restrictions:** Do not apply proprietary license restrictions, anti-relinking terms, or DRM over the GPL-3.0 combined binary.
-5. **Do NOT bundle TShock/TSAPI:** Never include `TShockAPI.dll` or `TerrariaServer.dll` in Boulder distributions; keep `TShockCompatBridge` strictly opt-in using user-supplied files.
+5. **Do NOT bundle TShock/TSAPI:** Boulder is pure native with zero TShock/TSAPI plugin bridge; never include `TShockAPI.dll` or `TerrariaServer.dll` in Boulder distributions.
 
 ---
 

@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <BoulderUseEngineApi>true</BoulderUseEngineApi>
+    <Description>Increases game difficulty with custom Pre-Hardmode and Hardmode Boss AIs, armor/accessory and Lunar gear skills, monster lifesteal, and world events.</Description>
+  </PropertyGroup>
+</Project>
