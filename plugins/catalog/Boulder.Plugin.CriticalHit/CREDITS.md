@@ -8,7 +8,7 @@
 
 ## Boulder API 2.0 Fork Modifications
 - Ported from TShock / TerrariaApi.Server (`ServerApi.Hooks.NpcStrike`, `GeneralHooks.ReloadEvent`, `Newtonsoft.Json`) to **Boulder API 2.0** (`BoulderPluginBase`, `NpcHurtEvent`, and Layer 2 `IBoulderEngineAccess`).
-- Preserved the v1.3.0.0 weapon classification (`Melee`, `Explosive`, `Ranged`, `Magic`) using `ItemID.Sets.Explosives` and the attacker's held item (`Main.player[idx].HeldItem`).
+- Preserved the v1.3.0.0 weapon classification (`Melee`, `Explosive`, `Ranged`, `Magic`) using a null-safe check on `ItemID.Sets.Explosives` (which is uninitialized on OTAPI `3.3.15` dedicated servers) combined with explicit Terraria `1.4.6.1` explosive `ItemID.*` constants and null-safe inspection of the attacker's held item (`player.inventory[player.selectedItem]`).
 - Broadcasts colored floating combat text on the main game thread via `IBoulderEngineAccess.SendNetMessage` (`PacketId.CreateCombatTextExtended` / `MessageID.CombatTextString`).
 - Replaced `Newtonsoft.Json` config handling with `System.Text.Json` via `IPluginContext.LoadConfig<CriticalHitConfig>()` / `SaveConfig(...)`, preserving all `CriticalConfig.json` keys (`Enable`, `OnlyShowOnCrit`, `CritMessages`) and English default messages.
 - Added `/criticalhit reload` command (`criticalhit.admin`) for live configuration reloading and English command/log messages.

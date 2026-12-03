@@ -122,7 +122,9 @@ public sealed class CriticalHitPlugin : BoulderPluginBase
             return;
         }
 
-        Item? heldItem = (uint)player!.selectedItem < (uint)player.inventory.Length ? player.HeldItem : null;
+        Item? heldItem = player!.inventory is { } inventory && (uint)player.selectedItem < (uint)inventory.Length
+            ? inventory[player.selectedItem]
+            : null;
         WeaponType weaponType = ClassifyWeapon(heldItem);
         if (!TrySelectMessage(weaponType, out CompiledCritMessage message))
         {
@@ -142,13 +144,17 @@ public sealed class CriticalHitPlugin : BoulderPluginBase
         npc = null;
         player = null;
 
-        if ((uint)npcIndex >= (uint)engine.Npcs.Length || (uint)playerIndex >= (uint)engine.Players.Length)
+        NPC[]? npcs = engine.Npcs;
+        Player[]? players = engine.Players;
+        if (npcs is null || players is null ||
+            (uint)npcIndex >= (uint)npcs.Length ||
+            (uint)playerIndex >= (uint)players.Length)
         {
             return false;
         }
 
-        NPC? candidateNpc = engine.Npcs[npcIndex];
-        Player? candidatePlayer = engine.Players[playerIndex];
+        NPC? candidateNpc = npcs[npcIndex];
+        Player? candidatePlayer = players[playerIndex];
         if (candidateNpc is not { active: true } || candidatePlayer is not { active: true })
         {
             return false;
@@ -205,8 +211,10 @@ public sealed class CriticalHitPlugin : BoulderPluginBase
             return WeaponType.Melee;
         }
 
-        bool isExplosive = (item.type < ItemID.Sets.Explosives.Length && ItemID.Sets.Explosives[item.type]) ||
-            item.type is 168 or 3116 or 3548 or 2586;
+        // OTAPI 3.3.15 leaves ItemID.Sets.Explosives uninitialized (null) on dedicated servers.
+        bool[]? explosivesSet = ItemID.Sets.Explosives;
+        bool isExplosive = (explosivesSet is not null && (uint)item.type < (uint)explosivesSet.Length && explosivesSet[item.type]) ||
+            IsKnownExplosiveItem(item.type);
 
         if (isExplosive)
         {
@@ -225,4 +233,29 @@ public sealed class CriticalHitPlugin : BoulderPluginBase
 
         return WeaponType.Melee;
     }
+
+    private static bool IsKnownExplosiveItem(int itemType) => itemType is
+        ItemID.Bomb or
+        ItemID.Dynamite or
+        ItemID.Grenade or
+        ItemID.StickyBomb or
+        ItemID.Beenade or
+        ItemID.StickyGrenade or
+        ItemID.StickyDynamite or
+        ItemID.BouncyBomb or
+        ItemID.BouncyGrenade or
+        ItemID.BombFish or
+        ItemID.BouncyDynamite or
+        ItemID.PartyGirlGrenade or
+        ItemID.ScarabBomb or
+        ItemID.WetBomb or
+        ItemID.LavaBomb or
+        ItemID.HoneyBomb or
+        ItemID.DryBomb or
+        ItemID.DirtBomb or
+        ItemID.DirtStickyBomb or
+        ItemID.DeadCellsSwarmGrenade or
+        ItemID.FreezeBomb or
+        ItemID.SuperBomb or
+        ItemID.SuperStickyBomb;
 }
