@@ -283,6 +283,7 @@ public sealed class OtapiPlayerAdapter : IBoulderPlayer
             float px = tileX * 16f;
             float py = tileY * 16f;
             p.position = new Vector2(px, py);
+            RemoteClient.CheckSection(Index, p.position);
             NetMessage.SendData((int)PacketId.Teleport, -1, -1, null, 0, Index, px, py, 1);
         });
     }

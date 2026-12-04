@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using Boulder.Core.Configuration;
 using Boulder.Core.Plugins;
 using Boulder.Core.Profiler;
@@ -28,6 +29,7 @@ public sealed class BuiltInCommands
     private readonly PluginManager _plugins;
     private readonly TickProfiler _profiler;
     private readonly SscService _ssc;
+    private readonly ConcurrentDictionary<int, (int RequesterIndex, DateTimeOffset ExpiresUtc)> _tpaRequests = new();
 
     public BuiltInCommands(
         IBoulderServer server,
@@ -623,6 +625,127 @@ public sealed class BuiltInCommands
         string reason = ctx.Args.Count > 0 ? ctx.JoinArgs() : "Server shutting down.";
         ctx.ReplyWarning($"Initiating graceful shutdown: {reason}");
         _server.RequestShutdown(reason);
+    }
+
+    [Command("spawn", Permission = "boulder.tp.spawn", Description = "Teleports you to the world spawn point.", Usage = "/spawn", PlayerOnly = true)]
+    public void Spawn(CommandContext ctx)
+    {
+        IBoulderPlayer player = ctx.Player!;
+        WorldSummary world = _server.GetWorldSummary();
+        player.Teleport(world.SpawnX, world.SpawnY);
+        ctx.ReplySuccess($"Teleported to world spawn (<{world.SpawnX}, {world.SpawnY}>).");
+    }
+
+    [Command("tp", Permission = "boulder.tp.self", Description = "Teleports you to another player, or one player to another.", Usage = "/tp <player> [target]")]
+    public void TeleportCommand(CommandContext ctx)
+    {
+        if (ctx.Args.Count == 0 || ctx.Args.Count > 2)
+        {
+            ctx.ReplyError("Usage: /tp <player> [target]");
+            return;
+        }
+
+        if (ctx.Args.Count == 1)
+        {
+            if (ctx.Player is null)
+            {
+                ctx.ReplyError("Console usage: /tp <player> <target>");
+                return;
+            }
+
+            IBoulderPlayer? dest = _server.FindPlayerByName(ctx.Args[0]);
+            if (dest is null)
+            {
+                ctx.ReplyError($"Player '{ctx.Args[0]}' not found.");
+                return;
+            }
+
+            ctx.Player.Teleport(dest.TileX, dest.TileY);
+            ctx.ReplySuccess($"Teleported to '{dest.Name}'.");
+            return;
+        }
+
+        if (!ctx.Sender.HasPermission("boulder.tp.others"))
+        {
+            ctx.ReplyError("Missing permission 'boulder.tp.others' to teleport other players.");
+            return;
+        }
+
+        IBoulderPlayer? source = _server.FindPlayerByName(ctx.Args[0]);
+        IBoulderPlayer? target = _server.FindPlayerByName(ctx.Args[1]);
+        if (source is null || target is null)
+        {
+            ctx.ReplyError("One or both specified players were not found.");
+            return;
+        }
+
+        source.Teleport(target.TileX, target.TileY);
+        ctx.ReplySuccess($"Teleported '{source.Name}' to '{target.Name}'.");
+    }
+
+    [Command("tpa", Permission = "boulder.tp.tpa", Description = "Sends a teleport request to another player.", Usage = "/tpa <player>", PlayerOnly = true)]
+    public void TeleportAsk(CommandContext ctx)
+    {
+        IBoulderPlayer requester = ctx.Player!;
+        if (ctx.Args.Count != 1)
+        {
+            ctx.ReplyError("Usage: /tpa <player>");
+            return;
+        }
+
+        IBoulderPlayer? target = _server.FindPlayerByName(ctx.Args[0]);
+        if (target is null || !target.IsConnected)
+        {
+            ctx.ReplyError($"Player '{ctx.Args[0]}' not found.");
+            return;
+        }
+
+        if (target.Index == requester.Index)
+        {
+            ctx.ReplyError("You cannot send a teleport request to yourself.");
+            return;
+        }
+
+        _tpaRequests[target.Index] = (requester.Index, DateTimeOffset.UtcNow.AddSeconds(60));
+        ctx.ReplySuccess($"Teleport request sent to '{target.Name}' (expires in 60s).");
+        target.SendInfo($"'{requester.Name}' wants to teleport to you. Type /tpaccept to accept or /tpdeny to decline.");
+    }
+
+    [Command("tpaccept", Aliases = new[] { "tpyes" }, Permission = "boulder.tp.tpa", Description = "Accepts a pending /tpa request.", Usage = "/tpaccept", PlayerOnly = true)]
+    public void TeleportAccept(CommandContext ctx)
+    {
+        IBoulderPlayer target = ctx.Player!;
+        if (!_tpaRequests.TryRemove(target.Index, out var req) || req.ExpiresUtc < DateTimeOffset.UtcNow)
+        {
+            ctx.ReplyError("You have no pending teleport requests.");
+            return;
+        }
+
+        IBoulderPlayer? requester = _server.GetPlayer(req.RequesterIndex);
+        if (requester is null || !requester.IsConnected)
+        {
+            ctx.ReplyError("The requesting player is no longer online.");
+            return;
+        }
+
+        requester.Teleport(target.TileX, target.TileY);
+        requester.SendSuccess($"'{target.Name}' accepted your teleport request.");
+        ctx.ReplySuccess($"Accepted teleport request from '{requester.Name}'.");
+    }
+
+    [Command("tpdeny", Aliases = new[] { "tpno" }, Permission = "boulder.tp.tpa", Description = "Declines a pending /tpa request.", Usage = "/tpdeny", PlayerOnly = true)]
+    public void TeleportDeny(CommandContext ctx)
+    {
+        IBoulderPlayer target = ctx.Player!;
+        if (!_tpaRequests.TryRemove(target.Index, out var req) || req.ExpiresUtc < DateTimeOffset.UtcNow)
+        {
+            ctx.ReplyError("You have no pending teleport requests.");
+            return;
+        }
+
+        IBoulderPlayer? requester = _server.GetPlayer(req.RequesterIndex);
+        requester?.SendWarning($"'{target.Name}' declined your teleport request.");
+        ctx.ReplyInfo("Teleport request declined.");
     }
 
     private static bool TryParseDuration(string token, out TimeSpan? duration)
