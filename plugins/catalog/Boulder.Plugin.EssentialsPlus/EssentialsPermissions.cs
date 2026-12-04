@@ -28,6 +28,11 @@ public static class EssentialsPermissions
     public const string TpLeft = "essentials.tp.left";
     public const string TpRight = "essentials.tp.right";
     public const string TpUp = "essentials.tp.up";
+    public const string TpSpawn = "essentials.tp.spawn";
+    public const string TpSelf = "essentials.tp.self";
+    public const string TpOthers = "essentials.tp.others";
+    public const string TpAsk = "essentials.tp.tpa";
+    public const string TpOverride = "essentials.tp.override";
 
     private const int MaxNumericPermissionScan = 100;
 

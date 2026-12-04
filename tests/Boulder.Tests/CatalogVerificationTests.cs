@@ -271,7 +271,8 @@ public sealed partial class CatalogVerificationTests
         string[] expected =
         [
             "efind", "delhome", "sethome", "myhome", "tpallow", "ruler", "eback", "b",
-            "down", "left", "right", "up", "freezetime", "kickall", "=", "more", "stack",
+            "down", "left", "right", "up", "spawn", "tp", "tpa", "tpaccept", "tpyes", "tpdeny", "tpno",
+            "freezetime", "kickall", "=", "more", "stack",
             "mute", "pvpget", "send", "sudo", "timecmd", "cancel", "essentialsplus", "eplus"
         ];
         foreach (string cmd in expected)

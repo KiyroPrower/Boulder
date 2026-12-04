@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using Boulder.Engine.Api;
 using Boulder.Plugin.EssentialsPlus.Storage;
 using Boulder.Sdk;
@@ -9,6 +10,7 @@ namespace Boulder.Plugin.EssentialsPlus.Commands;
 internal sealed class NavigationCommands
 {
     private readonly EssentialsPlusPlugin _plugin;
+    private readonly ConcurrentDictionary<int, (int RequesterIndex, DateTimeOffset ExpiresUtc)> _tpaRequests = new();
 
     internal NavigationCommands(EssentialsPlusPlugin plugin) => _plugin = plugin;
 
@@ -303,6 +305,194 @@ internal sealed class NavigationCommands
         Usage = "/up [levels]",
         PlayerOnly = true)]
     public Task UpAsync(CommandContext ctx) => ExecuteDirectionalTeleportAsync(ctx, UpSpec);
+
+    [Command(
+        "spawn",
+        Permission = EssentialsPermissions.TpSpawn,
+        Description = "Teleports you to the world spawn point.",
+        Usage = "/spawn",
+        PlayerOnly = true)]
+    public void Spawn(CommandContext ctx)
+    {
+        IPluginContext? context = _plugin.Context;
+        IBoulderPlayer? player = ctx.Player;
+        if (context is null || player is null)
+        {
+            return;
+        }
+
+        WorldSummary world = context.Server.GetWorldSummary();
+        _plugin.RecordBackPosition(player);
+        _plugin.TeleportPlayer(player, world.SpawnX * 16f, world.SpawnY * 16f);
+        ctx.ReplySuccess($"Teleported to world spawn (<{world.SpawnX}, {world.SpawnY}>).");
+    }
+
+    [Command(
+        "tp",
+        Permission = EssentialsPermissions.TpSelf,
+        Description = "Teleports you to another player, or one player to another.",
+        Usage = "/tp <player> [target]")]
+    public void Teleport(CommandContext ctx)
+    {
+        IPluginContext? context = _plugin.Context;
+        if (context is null || ctx.Args.Count == 0 || ctx.Args.Count > 2)
+        {
+            ctx.ReplyError("Usage: /tp <player> [target]");
+            return;
+        }
+
+        if (ctx.Args.Count == 1)
+        {
+            if (ctx.Player is not { } player)
+            {
+                ctx.ReplyError("Console usage: /tp <player> <target>");
+                return;
+            }
+
+            IBoulderPlayer? dest = context.Server.FindPlayerByName(ctx.Args[0]);
+            if (dest is null || !dest.IsConnected)
+            {
+                ctx.ReplyError($"Player '{ctx.Args[0]}' not found.");
+                return;
+            }
+
+            if (!_plugin.TpAllows.IsTpAllowed(dest) && !player.HasPermission(EssentialsPermissions.TpOverride))
+            {
+                ctx.ReplyError($"'{dest.Name}' has teleportation disabled (/tpallow).");
+                return;
+            }
+
+            _plugin.RecordBackPosition(player);
+            _plugin.TeleportPlayer(player, dest.PositionX, dest.PositionY);
+            ctx.ReplySuccess($"Teleported to '{dest.Name}'.");
+            return;
+        }
+
+        if (!ctx.Sender.HasPermission(EssentialsPermissions.TpOthers))
+        {
+            ctx.ReplyError($"Missing permission '{EssentialsPermissions.TpOthers}' to teleport other players.");
+            return;
+        }
+
+        IBoulderPlayer? source = context.Server.FindPlayerByName(ctx.Args[0]);
+        IBoulderPlayer? target = context.Server.FindPlayerByName(ctx.Args[1]);
+        if (source is null || !source.IsConnected || target is null || !target.IsConnected)
+        {
+            ctx.ReplyError("One or both specified players were not found.");
+            return;
+        }
+
+        _plugin.RecordBackPosition(source);
+        _plugin.TeleportPlayer(source, target.PositionX, target.PositionY);
+        ctx.ReplySuccess($"Teleported '{source.Name}' to '{target.Name}'.");
+    }
+
+    [Command(
+        "tpa",
+        Permission = EssentialsPermissions.TpAsk,
+        Description = "Sends a teleport request to another player.",
+        Usage = "/tpa <player>",
+        PlayerOnly = true)]
+    public void TeleportAsk(CommandContext ctx)
+    {
+        IPluginContext? context = _plugin.Context;
+        IBoulderPlayer? requester = ctx.Player;
+        if (context is null || requester is null)
+        {
+            return;
+        }
+
+        if (ctx.Args.Count != 1)
+        {
+            ctx.ReplyError("Usage: /tpa <player>");
+            return;
+        }
+
+        IBoulderPlayer? target = context.Server.FindPlayerByName(ctx.Args[0]);
+        if (target is null || !target.IsConnected)
+        {
+            ctx.ReplyError($"Player '{ctx.Args[0]}' not found.");
+            return;
+        }
+
+        if (target.Index == requester.Index)
+        {
+            ctx.ReplyError("You cannot send a teleport request to yourself.");
+            return;
+        }
+
+        if (!_plugin.TpAllows.IsTpAllowed(target) && !requester.HasPermission(EssentialsPermissions.TpOverride))
+        {
+            ctx.ReplyError($"'{target.Name}' has teleportation disabled (/tpallow).");
+            return;
+        }
+
+        _tpaRequests[target.Index] = (requester.Index, DateTimeOffset.UtcNow.AddSeconds(60));
+        ctx.ReplySuccess($"Teleport request sent to '{target.Name}' (expires in 60s).");
+        target.SendInfo($"'{requester.Name}' wants to teleport to you. Type /tpaccept to accept or /tpdeny to decline.");
+    }
+
+    [Command(
+        "tpaccept",
+        Aliases = ["tpyes"],
+        Permission = EssentialsPermissions.TpAsk,
+        Description = "Accepts a pending /tpa request.",
+        Usage = "/tpaccept",
+        PlayerOnly = true)]
+    public void TeleportAccept(CommandContext ctx)
+    {
+        IPluginContext? context = _plugin.Context;
+        IBoulderPlayer? target = ctx.Player;
+        if (context is null || target is null)
+        {
+            return;
+        }
+
+        if (!_tpaRequests.TryRemove(target.Index, out var req) || req.ExpiresUtc < DateTimeOffset.UtcNow)
+        {
+            ctx.ReplyError("You have no pending teleport requests.");
+            return;
+        }
+
+        IBoulderPlayer? requester = context.Server.GetPlayer(req.RequesterIndex);
+        if (requester is null || !requester.IsConnected)
+        {
+            ctx.ReplyError("The requesting player is no longer online.");
+            return;
+        }
+
+        _plugin.RecordBackPosition(requester);
+        _plugin.TeleportPlayer(requester, target.PositionX, target.PositionY);
+        requester.SendSuccess($"'{target.Name}' accepted your teleport request.");
+        ctx.ReplySuccess($"Accepted teleport request from '{requester.Name}'.");
+    }
+
+    [Command(
+        "tpdeny",
+        Aliases = ["tpno"],
+        Permission = EssentialsPermissions.TpAsk,
+        Description = "Declines a pending /tpa request.",
+        Usage = "/tpdeny",
+        PlayerOnly = true)]
+    public void TeleportDeny(CommandContext ctx)
+    {
+        IPluginContext? context = _plugin.Context;
+        IBoulderPlayer? target = ctx.Player;
+        if (context is null || target is null)
+        {
+            return;
+        }
+
+        if (!_tpaRequests.TryRemove(target.Index, out var req) || req.ExpiresUtc < DateTimeOffset.UtcNow)
+        {
+            ctx.ReplyError("You have no pending teleport requests.");
+            return;
+        }
+
+        IBoulderPlayer? requester = context.Server.GetPlayer(req.RequesterIndex);
+        requester?.SendWarning($"'{target.Name}' declined your teleport request.");
+        ctx.ReplyInfo("Teleport request declined.");
+    }
 
     private async Task ExecuteDirectionalTeleportAsync(CommandContext ctx, DirectionScanSpec spec)
     {

@@ -193,7 +193,7 @@ public sealed class BoulderDatabase : IAsyncDisposable
             await SeedGroupIfMissingAsync(conn, tx, "guest", null, "[Guest]", "200,200,200",
                 "[\"boulder.help\",\"boulder.status\",\"boulder.who\",\"boulder.account.register\",\"boulder.account.login\",\"boulder.chat\"]", ct);
             await SeedGroupIfMissingAsync(conn, tx, "member", "guest", "[Member]", "135,215,255",
-                "[\"boulder.build\",\"boulder.pvp\",\"boulder.region.info\",\"boulder.tps\",\"boulder.tp.spawn\",\"boulder.tp.tpa\"]", ct);
+                "[\"boulder.build\",\"boulder.pvp\",\"boulder.region.info\",\"boulder.tps\"]", ct);
             await SeedGroupIfMissingAsync(conn, tx, "moderator", "member", "[Mod]", "110,240,150",
                 "[\"boulder.mod.*\",\"boulder.region.manage\",\"boulder.kick\",\"boulder.ban\"]", ct);
             await SeedGroupIfMissingAsync(conn, tx, "admin", "moderator", "[Admin]", "255,190,90",
