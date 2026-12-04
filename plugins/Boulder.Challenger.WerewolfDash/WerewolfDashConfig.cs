@@ -72,6 +72,15 @@ public sealed class WerewolfDashConfig
     /// <summary>Show vanilla floating CombatText telegraph ("GRRR!" / "STAGGERED!") when engine access is active.</summary>
     public bool ShowCombatTextTelegraph { get; set; } = true;
 
+    /// <summary>Emit shadow afterimage bursts, streak particles, and launch smoke while dashing.</summary>
+    public bool EnableAfterimageTrail { get; set; } = true;
+
+    /// <summary>Interval in ticks between dash afterimage trail emissions during Dashing (default: 2 ticks).</summary>
+    public int AfterimageTrailIntervalTicks { get; set; } = 2;
+
+    /// <summary>Spawn short-lived, zero-damage BlowupSmoke (ProjectileID 594) trail puffs alongside particles.</summary>
+    public bool EnableAfterimageSmokeProjectiles { get; set; } = true;
+
     /// <summary>Require unobstructed tile line-of-sight before initiating a dash.</summary>
     public bool RequireLineOfSight { get; set; } = true;
 }

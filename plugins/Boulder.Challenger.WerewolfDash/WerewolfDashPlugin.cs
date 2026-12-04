@@ -27,6 +27,7 @@ public sealed class WerewolfDashPlugin : BoulderPluginBase, INpcAiProvider, ICom
     private long _totalDashesStarted;
     private long _totalCounterStaggers;
     private long _totalDashDebuffsApplied;
+    private long _totalAfterimageTrailsEmitted;
 
     public override PluginMetadata Metadata { get; } = new(
         "boulder.challenger.werewolfdash",
@@ -111,7 +112,7 @@ public sealed class WerewolfDashPlugin : BoulderPluginBase, INpcAiProvider, ICom
         if (nativeNpc is not null)
         {
             collidedX = nativeNpc.collideX;
-            lunarActive = (!Main.dayTime && Main.moonPhase == 0) || Main.bloodMoon;
+            lunarActive = IsLunarFrenzyActive();
 
             if (hasTarget && _config.RequireLineOfSight &&
                 targetIndex is >= 0 and < 255 &&
@@ -191,6 +192,25 @@ public sealed class WerewolfDashPlugin : BoulderPluginBase, INpcAiProvider, ICom
         {
             Interlocked.Increment(ref _totalDashesStarted);
         }
+
+        if (transition.EmitAfterimage)
+        {
+            float trailCenterX = nativeNpc is not null ? nativeNpc.Center.X : npc.X + 9f;
+            float trailCenterY = nativeNpc is not null ? nativeNpc.Center.Y : npc.Y + 20f;
+            if (WerewolfDashTrailEffects.EmitDashTrail(
+                    _context,
+                    _engine,
+                    _config,
+                    state,
+                    in transition,
+                    trailCenterX,
+                    trailCenterY,
+                    vx,
+                    vy))
+            {
+                Interlocked.Increment(ref _totalAfterimageTrailsEmitted);
+            }
+        }
     }
 
     public void EvaluateDamage(CombatDamageContext context)
@@ -248,7 +268,8 @@ public sealed class WerewolfDashPlugin : BoulderPluginBase, INpcAiProvider, ICom
             dashing,
             Volatile.Read(ref _totalDashesStarted),
             Volatile.Read(ref _totalCounterStaggers),
-            Volatile.Read(ref _totalDashDebuffsApplied));
+            Volatile.Read(ref _totalDashDebuffsApplied),
+            Volatile.Read(ref _totalAfterimageTrailsEmitted));
     }
 
     // ---- Commands ----
@@ -262,11 +283,11 @@ public sealed class WerewolfDashPlugin : BoulderPluginBase, INpcAiProvider, ICom
             case "status":
             {
                 WerewolfDashStats s = GetStats();
-                bool lunar = _engine is not null && ((!Main.dayTime && Main.moonPhase == 0) || Main.bloodMoon);
+                bool lunar = IsLunarFrenzyActive();
                 ctx.ReplyInfo(
                     $"[Challenger WerewolfDash] Enabled={s.Enabled} | Tracked={s.ActiveTrackedWerewolves} " +
                     $"(Windup={s.CurrentlyWindingUp}, Dashing={s.CurrentlyDashing}) | " +
-                    $"Dashes={s.TotalDashesStarted} | Staggers={s.TotalCounterStaggers} | Debuffs={s.TotalDashDebuffsApplied} | " +
+                    $"Dashes={s.TotalDashesStarted} | Staggers={s.TotalCounterStaggers} | Debuffs={s.TotalDashDebuffsApplied} | Trails={s.TotalAfterimageTrailsEmitted} | " +
                     $"LunarFrenzy={lunar} | Speed={_config.DashSpeed:0.0}/{_config.FrenzyDashSpeed:0.0}");
                 return;
             }
@@ -435,6 +456,23 @@ public sealed class WerewolfDashPlugin : BoulderPluginBase, INpcAiProvider, ICom
         }
 
         return targetIndex >= 0;
+    }
+
+    private bool IsLunarFrenzyActive()
+    {
+        if (_engine is null)
+        {
+            return false;
+        }
+
+        try
+        {
+            return (!Main.dayTime && Main.moonPhase == 0) || Main.bloodMoon;
+        }
+        catch (TypeInitializationException)
+        {
+            return false;
+        }
     }
 
     private NPC? TryGetNativeNpc(int npcIndex)

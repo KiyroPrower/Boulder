@@ -17,7 +17,8 @@ public sealed record WerewolfDashStats(
     int CurrentlyDashing,
     long TotalDashesStarted,
     long TotalCounterStaggers,
-    long TotalDashDebuffsApplied);
+    long TotalDashDebuffsApplied,
+    long TotalAfterimageTrailsEmitted = 0);
 
 /// <summary>Cross-plugin service contract exposed in Boulder's <c>IServiceRegistry</c>.</summary>
 public interface IWerewolfDashService
@@ -34,6 +35,10 @@ public sealed class WerewolfNpcState
     public int Generation { get; init; }
     public WerewolfDashPhase Phase { get; set; } = WerewolfDashPhase.Cooldown;
     public int PhaseTicksRemaining { get; set; }
+    public int DashElapsedTicks { get; set; }
+    public bool HasPreviousTrailPosition { get; set; }
+    public float LastTrailX { get; set; }
+    public float LastTrailY { get; set; }
     public int TargetPlayerIndex { get; set; } = -1;
     public int Facing { get; set; } = 1;
     public float LockedDashVx { get; set; }
@@ -50,7 +55,8 @@ public readonly record struct WerewolfStepTransition(
     bool LaunchedDash,
     bool EndedDash,
     bool IsFrenzy,
-    int Facing);
+    int Facing,
+    bool EmitAfterimage = false);
 
 /// <summary>
 /// Pure, deterministic state machine for the Werewolf Dash attack.
@@ -91,6 +97,8 @@ public static class WerewolfDashStateMachine
             {
                 state.Phase = WerewolfDashPhase.Cooldown;
                 state.PhaseTicksRemaining = Math.Max(15, config.InitialSpawnCooldownTicks);
+                state.DashElapsedTicks = 0;
+                state.HasPreviousTrailPosition = false;
             }
 
             return new WerewolfStepTransition(prev, state.Phase, false, false, false, false, state.Facing);
@@ -102,6 +110,8 @@ public static class WerewolfDashStateMachine
         switch (state.Phase)
         {
             case WerewolfDashPhase.Cooldown:
+                state.DashElapsedTicks = 0;
+                state.HasPreviousTrailPosition = false;
                 if (state.PhaseTicksRemaining > 0)
                 {
                     state.PhaseTicksRemaining--;
@@ -127,6 +137,8 @@ public static class WerewolfDashStateMachine
                 // Enter Windup telegraph
                 state.Phase = WerewolfDashPhase.Windup;
                 state.PhaseTicksRemaining = Math.Max(6, isFrenzy ? config.FrenzyWindupTicks : config.WindupTicks);
+                state.DashElapsedTicks = 0;
+                state.HasPreviousTrailPosition = false;
                 state.TargetPlayerIndex = targetPlayerIndex;
                 state.Facing = dx >= 0f ? 1 : -1;
                 state.IsFrenzyDash = isFrenzy;
@@ -165,10 +177,13 @@ public static class WerewolfDashStateMachine
                 {
                     state.Phase = WerewolfDashPhase.Dashing;
                     state.PhaseTicksRemaining = Math.Max(4, config.DashDurationTicks);
+                    state.DashElapsedTicks = 0;
+                    state.HasPreviousTrailPosition = false;
                     state.DebuffedPlayersThisDash?.Clear();
                     velocityX = state.LockedDashVx;
                     velocityY = state.LockedDashVy;
-                    return new WerewolfStepTransition(prev, state.Phase, StartedWindup: false, LaunchedDash: true, EndedDash: false, state.IsFrenzyDash, state.Facing);
+                    return new WerewolfStepTransition(
+                        prev, state.Phase, false, true, false, state.IsFrenzyDash, state.Facing, config.EnableAfterimageTrail);
                 }
 
                 return new WerewolfStepTransition(prev, state.Phase, false, false, false, state.IsFrenzyDash, state.Facing);
@@ -176,22 +191,11 @@ public static class WerewolfDashStateMachine
             case WerewolfDashPhase.Dashing:
                 skipVanillaAi = true;
                 applyMutations = true;
-
-                state.PhaseTicksRemaining--;
-                if (collidedHorizontally || state.PhaseTicksRemaining <= 0)
-                {
-                    state.Phase = WerewolfDashPhase.Recovery;
-                    state.PhaseTicksRemaining = Math.Max(4, config.RecoveryTicks);
-                    velocityX *= 0.45f;
-                    return new WerewolfStepTransition(prev, state.Phase, StartedWindup: false, LaunchedDash: false, EndedDash: true, state.IsFrenzyDash, state.Facing);
-                }
-
-                // Sustain lunge horizontal speed with light gravity arc
-                velocityX = state.LockedDashVx;
-                velocityY = MathF.Min(velocityY + 0.25f, 10f);
-                return new WerewolfStepTransition(prev, state.Phase, false, false, false, state.IsFrenzyDash, state.Facing);
+                return StepDashing(state, config, collidedHorizontally, ref velocityX, ref velocityY);
 
             case WerewolfDashPhase.Recovery:
+                state.DashElapsedTicks = 0;
+                state.HasPreviousTrailPosition = false;
                 skipVanillaAi = true;
                 applyMutations = true;
                 velocityX *= 0.80f;
@@ -224,6 +228,34 @@ public static class WerewolfDashStateMachine
         state.Phase = WerewolfDashPhase.Cooldown;
         state.PhaseTicksRemaining = Math.Max(45, config.CooldownTicks);
         return true;
+    }
+
+    private static WerewolfStepTransition StepDashing(
+        WerewolfNpcState state,
+        WerewolfDashConfig config,
+        bool collidedHorizontally,
+        ref float velocityX,
+        ref float velocityY)
+    {
+        state.PhaseTicksRemaining--;
+        if (collidedHorizontally || state.PhaseTicksRemaining <= 0)
+        {
+            state.Phase = WerewolfDashPhase.Recovery;
+            state.PhaseTicksRemaining = Math.Max(4, config.RecoveryTicks);
+            state.DashElapsedTicks = 0;
+            velocityX *= 0.45f;
+            return new WerewolfStepTransition(
+                WerewolfDashPhase.Dashing, state.Phase, false, false, true, state.IsFrenzyDash, state.Facing, config.EnableAfterimageTrail);
+        }
+
+        // Sustain lunge horizontal speed with light gravity arc
+        state.DashElapsedTicks++;
+        int interval = Math.Max(1, config.AfterimageTrailIntervalTicks);
+        bool emitAfterimage = config.EnableAfterimageTrail && state.DashElapsedTicks % interval == 0;
+        velocityX = state.LockedDashVx;
+        velocityY = MathF.Min(velocityY + 0.25f, 10f);
+        return new WerewolfStepTransition(
+            WerewolfDashPhase.Dashing, state.Phase, false, false, false, state.IsFrenzyDash, state.Facing, emitAfterimage);
     }
 
     private static void ComputeDashVector(float dx, float dy, float speed, float lift, out float vx, out float vy)
