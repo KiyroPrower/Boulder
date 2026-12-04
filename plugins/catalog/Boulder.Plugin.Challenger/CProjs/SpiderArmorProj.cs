@@ -20,7 +20,7 @@ public sealed class SpiderArmorProj : CProjectile
         for (int i = 0; i < 15; i++)
         {
             Vector2 dir = Vector2.UnitY.RotatedBy((Math.PI * 2.0 / 15.0 * i) + (Math.PI / 15.0));
-            int slot = Runtime.SpawnCustomProjectile(Proj.GetProjectileSource_FromThis(), Proj.Center, dir * 4f, 265, 40, 5f, Proj.owner);
+            int slot = Runtime.SpawnCustomProjectile(Proj.GetProjectileSource_FromThis(), Proj.Center, dir * 4f, 265, 40, 5f, OwnerPlayerIndex);
             Runtime.SyncProjectile(slot);
         }
 

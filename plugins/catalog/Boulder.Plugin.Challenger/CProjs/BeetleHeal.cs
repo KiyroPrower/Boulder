@@ -15,9 +15,9 @@ public sealed class BeetleHeal : CProjectile
 
     public override void ProjectileAi()
     {
-        Player? ownerPlayer = (uint)Proj.owner < (uint)Main.player.Length ? Main.player[Proj.owner] : null;
+        Player? ownerPlayer = (uint)OwnerPlayerIndex < (uint)Main.player.Length ? Main.player[OwnerPlayerIndex] : null;
         Player? weakest = Runtime.NearWeakestPlayer(Proj.Center, 640000f, ownerPlayer);
-        if (weakest is not null && Proj.owner != weakest.whoAmI)
+        if (weakest is not null && OwnerPlayerIndex != weakest.whoAmI)
         {
             Proj.Center += (weakest.Center - Proj.Center).SafeNormalize(Vector2.Zero) * 10f;
         }
@@ -41,7 +41,7 @@ public sealed class BeetleHeal : CProjectile
             int healAmount = (int)Ai[0] - Runtime.Config.OtherPlayerHealAmount;
             foreach (IBoulderPlayer ally in Runtime.Server.OnlinePlayers)
             {
-                if (!ally.IsConnected || ally.Index == Proj.owner || (uint)ally.Index >= (uint)Main.player.Length)
+                if (!ally.IsConnected || ally.Index == OwnerPlayerIndex || (uint)ally.Index >= (uint)Main.player.Length)
                 {
                     continue;
                 }

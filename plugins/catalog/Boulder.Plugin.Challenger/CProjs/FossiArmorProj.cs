@@ -13,7 +13,7 @@ public sealed class FossiArmorProj : CProjectile
     public override void ProjectileAi()
     {
         ChallengerConfig cfg = Runtime.Config;
-        Player owner = Main.player[Proj.owner];
+        Player owner = Main.player[OwnerPlayerIndex];
         Proj.Center = owner.Center + new Vector2(0f, -48f);
         Update();
 
@@ -30,7 +30,7 @@ public sealed class FossiArmorProj : CProjectile
                     cfg.FossilArmorProjId,
                     cfg.FossilArmorDamage,
                     cfg.FossilArmorKnockback,
-                    Proj.owner);
+                    OwnerPlayerIndex);
                 Runtime.SyncProjectile(slot);
             }
         }

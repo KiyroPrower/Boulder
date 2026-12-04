@@ -25,6 +25,7 @@ public sealed class ChallengerRuntime
 
     private readonly Lock _hurtSync = new();
     private readonly PendingHurt[] _pendingHurts = new PendingHurt[Main.maxPlayers + 1];
+    private readonly int[] _projectilePlayerOwners = new int[Main.maxProjectiles + 1];
 
     public IPluginContext Context { get; }
     public IBoulderServer Server => Context.Server;
@@ -50,7 +51,11 @@ public sealed class ChallengerRuntime
         Config = config;
         PluginVersion = pluginVersion;
         Array.Fill(_pendingHurts, EmptyPendingHurt);
+        Array.Fill(_projectilePlayerOwners, 255);
     }
+
+    public int GetProjectileOwnerPlayerIndex(int slot, int fallback = 255) =>
+        (uint)slot < (uint)_projectilePlayerOwners.Length ? _projectilePlayerOwners[slot] : fallback;
 
     public void SaveConfig()
     {
@@ -200,14 +205,30 @@ public sealed class ChallengerRuntime
         float ai1 = 0f,
         float ai2 = 0f)
     {
+        int logicalPlayerOwner = owner is >= 0 and < 255 ? owner : 255;
         if (owner == -1)
         {
             owner = Main.myPlayer;
+        }
+        else if (logicalPlayerOwner < 255 && (Main.netMode == 2 || Engine is not null))
+        {
+            // Terraria 1.4.6.1 clients reject Packet 27 (SyncProjectile) when key.Spawner == Main.myPlayer,
+            // and servers only run Projectile.Damage() for owner == Main.myPlayer (255).
+            owner = 255;
         }
 
         int slot = FindProjectileSlot();
         Projectile proj = Main.projectile[slot];
         proj.SetDefaults(type);
+        if (logicalPlayerOwner < 255 && damage > 0 && proj.hostile && !proj.friendly)
+        {
+            proj.friendly = true;
+            proj.hostile = false;
+        }
+        if ((uint)slot < (uint)_projectilePlayerOwners.Length)
+        {
+            _projectilePlayerOwners[slot] = logicalPlayerOwner;
+        }
         proj.position.X = x - (proj.width * 0.5f);
         proj.position.Y = y - (proj.height * 0.5f);
         proj.owner = owner;
@@ -416,6 +437,7 @@ public sealed class ChallengerRuntime
         }
 
         SyncPlayerHp(player.whoAmI);
+        SendNetMessage((int)PacketId.PlayerHealOther, number: player.whoAmI, number2: amount);
     }
 
     public void HealPlayerMana(Player? player, int amount, bool visible = true)

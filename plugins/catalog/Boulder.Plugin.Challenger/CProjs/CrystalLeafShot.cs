@@ -23,7 +23,7 @@ public sealed class CrystalLeafShot : CProjectile
             return;
         }
 
-        SpawnExtraShots(Runtime, Proj.owner, Proj.velocity);
+        SpawnExtraShots(Runtime, OwnerPlayerIndex, Proj.velocity);
     }
 
     public static void SpawnExtraShots(ChallengerRuntime runtime, int owner, Vector2 velocity)

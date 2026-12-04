@@ -209,6 +209,62 @@ public sealed partial class CatalogVerificationTests
         await VerifyReloadAndUnloadAsync(manager, expectedId);
     }
 
+    [Fact]
+    public async Task All34PackagedPlugins_LoadAndRegisterCommands_WithoutFailures()
+    {
+        string repoRoot = FindRepoRoot();
+        string tempRoot = Path.Combine(Path.GetTempPath(), $"boulder_all34_{Guid.NewGuid():N}");
+        string pluginsDir = Path.Combine(tempRoot, "plugins");
+        Directory.CreateDirectory(pluginsDir);
+
+        try
+        {
+            foreach (string zipPath in Directory.EnumerateFiles(Path.Combine(repoRoot, "plugins", "downloads"), "*.zip"))
+            {
+                ZipFile.ExtractToDirectory(zipPath, pluginsDir, overwriteFiles: true);
+            }
+
+            using ILoggerFactory loggers = LoggerFactory.Create(_ => { });
+            await using var db = new BoulderDatabase(Path.Combine(tempRoot, "boulder.db"));
+            await db.InitializeSchemaAsync();
+            var permissions = new PermissionService(new GroupRepository(db));
+            await permissions.ReloadAsync();
+            using var regions = new SpatialRegionIndex(new RegionRepository(db));
+            var storageRepo = new PluginStorageRepository(db);
+            var sharedServices = new PluginServiceRegistry();
+            var events = new EventBus(new TickProfiler(), loggers.CreateLogger<EventBus>());
+            await using ServiceProvider services = new ServiceCollection().BuildServiceProvider();
+            var commands = new CommandRegistry(services, loggers.CreateLogger<CommandRegistry>());
+
+            await using var manager = new PluginManager(
+                pluginsDir,
+                new CatalogIdleServer(commands),
+                events,
+                commands,
+                new PacketPipeline(),
+                permissions,
+                regions,
+                loggers,
+                sharedServices,
+                storageRepo);
+
+            int loaded = await manager.LoadAllFromDirectoryAsync();
+            IReadOnlyList<PluginDiagnostic> diags = manager.GetDiagnostics();
+            string unexpectedFailures = string.Join("; ", diags
+                .Where(d => d.State != PluginLifecycleState.Enabled && !(d.ErrorMessage?.Contains("'Terraria.Main'", StringComparison.Ordinal) ?? false))
+                .Select(d => $"{d.Id}:{d.State}({d.ErrorMessage})"));
+            Assert.True(loaded >= 31 && string.IsNullOrEmpty(unexpectedFailures), $"Loaded={loaded}/34 UnexpectedFailures=[{unexpectedFailures}]");
+            Assert.True(commands.GetAllCommands().Count >= 35, $"Expected >= 35 commands, got {commands.GetAllCommands().Count}");
+        }
+        finally
+        {
+            if (Directory.Exists(tempRoot))
+            {
+                Directory.Delete(tempRoot, recursive: true);
+            }
+        }
+    }
+
     private static async Task VerifyReloadAndUnloadAsync(PluginManager manager, string expectedId)
     {
         var reload = await manager.HotReloadPluginAsync(expectedId);

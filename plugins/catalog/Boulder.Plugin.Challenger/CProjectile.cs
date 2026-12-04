@@ -10,6 +10,7 @@ public class CProjectile
     private readonly int _index;
     private readonly int _owner;
 
+    public int OwnerPlayerIndex { get; }
     public float[] Ai { get; }
     public int Label { get; set; }
     private bool _isActive;
@@ -20,8 +21,8 @@ public class CProjectile
             && Proj.type == _type
             && Proj.whoAmI == _index
             && Proj.owner == _owner
-            && (uint)_owner < (uint)Main.player.Length
-            && Main.player[_owner] is { active: true }
+            && (uint)OwnerPlayerIndex < (uint)Main.player.Length
+            && Main.player[OwnerPlayerIndex] is { active: true }
             && Proj.active
             && _isActive;
         set => _isActive = value;
@@ -42,6 +43,7 @@ public class CProjectile
             _type = 0;
             _index = 0;
             _owner = 0;
+            OwnerPlayerIndex = 0;
             Label = 0;
             _isActive = false;
         }
@@ -51,6 +53,7 @@ public class CProjectile
             _type = proj.type;
             _index = proj.whoAmI;
             _owner = proj.owner;
+            OwnerPlayerIndex = runtime.GetProjectileOwnerPlayerIndex(proj.whoAmI, proj.owner);
             Label = label;
             _isActive = proj.active;
         }

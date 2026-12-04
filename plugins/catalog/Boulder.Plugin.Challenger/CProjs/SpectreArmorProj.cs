@@ -18,7 +18,7 @@ internal sealed class SpectreArmorProj : CProjectile
         }
 
         ChallengerConfig cfg = Runtime.Config;
-        Player owner = Main.player[Proj.owner];
+        Player owner = Main.player[OwnerPlayerIndex];
         Vector2 offset = (Proj.Center - owner.Center).SafeNormalize(Vector2.UnitY * 100f);
         offset = offset.RotatedBy(1.03) * 100f;
         Proj.Center = owner.Center + offset;
@@ -38,7 +38,7 @@ internal sealed class SpectreArmorProj : CProjectile
                 cfg.SpectreArmorAttackProjId,
                 damage,
                 cfg.SpectreArmorAttackKnockback,
-                Proj.owner);
+                OwnerPlayerIndex);
             Main.projectile[slot].timeLeft = 480;
             Runtime.SyncProjectile(slot);
         }

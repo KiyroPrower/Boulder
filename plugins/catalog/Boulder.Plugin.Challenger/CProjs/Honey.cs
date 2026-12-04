@@ -53,7 +53,7 @@ public sealed class Honey : CProjectile
                 continue;
             }
 
-            int heal = player.whoAmI != Proj.owner ? Main.rand.Next(8, 16) : Main.rand.Next(5, 12);
+            int heal = player.whoAmI != OwnerPlayerIndex ? Main.rand.Next(8, 16) : Main.rand.Next(5, 12);
             if (Runtime.Config.EnableConsumptionMode)
             {
                 Runtime.HealPlayer(player, heal, visible: false);
@@ -88,7 +88,7 @@ public sealed class Honey : CProjectile
             cfg.HivePackSecondaryProjId,
             cfg.HivePackSecondaryProjDamage,
             cfg.HivePackSecondaryProjKnockback,
-            Proj.owner);
+            OwnerPlayerIndex);
         Main.projectile[slot].usesLocalNPCImmunity = true;
         Runtime.SyncProjectile(slot);
         Kill();
