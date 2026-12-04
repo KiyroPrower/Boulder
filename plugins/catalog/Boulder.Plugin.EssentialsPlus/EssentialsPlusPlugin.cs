@@ -113,7 +113,7 @@ public sealed class EssentialsPlusPlugin : BoulderPluginBase
 
     internal string GetWorldKey()
     {
-        if (Main.worldID != 0)
+        if (Engine?.GameInstance is not null && Main.worldID != 0)
         {
             return Main.worldID.ToString(CultureInfo.InvariantCulture);
         }
@@ -195,6 +195,7 @@ public sealed class EssentialsPlusPlugin : BoulderPluginBase
             float clampedY = Math.Clamp(worldY, 0f, maxY);
 
             native.position = new Vector2(clampedX, clampedY);
+            RemoteClient.CheckSection(player.Index, native.position);
             engine.SendNetMessage((int)PacketId.Teleport, -1, -1, null, 0, player.Index, clampedX, clampedY, 1);
         });
     }

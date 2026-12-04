@@ -253,8 +253,9 @@ public sealed partial class CatalogVerificationTests
             string unexpectedFailures = string.Join("; ", diags
                 .Where(d => d.State != PluginLifecycleState.Enabled && !(d.ErrorMessage?.Contains("'Terraria.Main'", StringComparison.Ordinal) ?? false))
                 .Select(d => $"{d.Id}:{d.State}({d.ErrorMessage})"));
-            Assert.True(loaded >= 31 && string.IsNullOrEmpty(unexpectedFailures), $"Loaded={loaded}/34 UnexpectedFailures=[{unexpectedFailures}]");
-            Assert.True(commands.GetAllCommands().Count >= 35, $"Expected >= 35 commands, got {commands.GetAllCommands().Count}");
+            Assert.True(loaded >= 32 && string.IsNullOrEmpty(unexpectedFailures), $"Loaded={loaded}/34 UnexpectedFailures=[{unexpectedFailures}]");
+            AssertEssentialsCommandsRegistered(commands);
+            Assert.True(commands.GetAllCommands().Count >= 55, $"Expected >= 55 commands, got {commands.GetAllCommands().Count}");
         }
         finally
         {
@@ -262,6 +263,20 @@ public sealed partial class CatalogVerificationTests
             {
                 Directory.Delete(tempRoot, recursive: true);
             }
+        }
+    }
+
+    private static void AssertEssentialsCommandsRegistered(CommandRegistry commands)
+    {
+        string[] expected =
+        [
+            "efind", "delhome", "sethome", "myhome", "tpallow", "ruler", "eback", "b",
+            "down", "left", "right", "up", "freezetime", "kickall", "=", "more", "stack",
+            "mute", "pvpget", "send", "sudo", "timecmd", "cancel", "essentialsplus", "eplus"
+        ];
+        foreach (string cmd in expected)
+        {
+            Assert.True(commands.HasCommand(cmd), $"Missing EssentialsPlus command '/{cmd}'");
         }
     }
 

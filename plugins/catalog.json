@@ -73,7 +73,7 @@
                         "sourcePath":  "plugins/official/Boulder.WelcomePlugin",
                         "downloadPath":  "plugins/downloads/Boulder.WelcomePlugin-v1.0.0.zip",
                         "zipName":  "Boulder.WelcomePlugin-v1.0.0.zip",
-                        "sha256":  "09df04fa44c060deb7f3b42d782848402c11b8397ddf0e5ad53249d3f0c6f683",
+                        "sha256":  "7dcad4f61373860aea961ac76d176fa8b0be1846a2543a6c67e38ca25dd181f4",
                         "sizeBytes":  6508
                     },
                     {
@@ -138,8 +138,8 @@
                         "sourcePath":  "plugins/Boulder.HappinessRemoval",
                         "downloadPath":  "plugins/downloads/Boulder.HappinessRemoval-v1.0.0.zip",
                         "zipName":  "Boulder.HappinessRemoval-v1.0.0.zip",
-                        "sha256":  "f8df98ebae6c935275d672c1385ad0061b0c6769cc69f04d517cc3edb4e247c2",
-                        "sizeBytes":  7234
+                        "sha256":  "cdb22d0ffc491f1aee32edea6e867610d55419e13d7c0d82d34a07230214786b",
+                        "sizeBytes":  7227
                     },
                     {
                         "id":  "boulder.challenger.werewolfdash",
@@ -205,8 +205,8 @@
                         "sourcePath":  "plugins/Boulder.Challenger.WerewolfDash",
                         "downloadPath":  "plugins/downloads/Boulder.Challenger.WerewolfDash-v1.0.0.zip",
                         "zipName":  "Boulder.Challenger.WerewolfDash-v1.0.0.zip",
-                        "sha256":  "1816ade9743900218cedf48af2e778b59ffa0c08d87123d02078e8b0e7ab5450",
-                        "sizeBytes":  18461
+                        "sha256":  "868f7356d30daf24b12a4c664494c3d599a5d79e5991e41882ea143da0ac7ca7",
+                        "sizeBytes":  18460
                     },
                     {
                         "id":  "boulder.catalog.additionalpylons",
@@ -273,8 +273,8 @@
                         "sourcePath":  "plugins/catalog/Boulder.Plugin.AdditionalPylons",
                         "downloadPath":  "plugins/downloads/Boulder.Plugin.AdditionalPylons-v1.2.1-boulder.1.zip",
                         "zipName":  "Boulder.Plugin.AdditionalPylons-v1.2.1-boulder.1.zip",
-                        "sha256":  "4f3bc31ee42a8fea7675ec20af2d57fd7ab7a1599b403d9b808f4d6f9cd3710e",
-                        "sizeBytes":  13447
+                        "sha256":  "056b25f2b76879e80fc99eb86037589bcd9a7a8478310d59e07a37625823d245",
+                        "sizeBytes":  13445
                     },
                     {
                         "id":  "boulder.catalog.autoteam",
@@ -338,8 +338,8 @@
                         "sourcePath":  "plugins/catalog/Boulder.Plugin.AutoTeam",
                         "downloadPath":  "plugins/downloads/Boulder.Plugin.AutoTeam-v2.4.9.1-boulder.1.zip",
                         "zipName":  "Boulder.Plugin.AutoTeam-v2.4.9.1-boulder.1.zip",
-                        "sha256":  "88c99aaf553b2881191f21158fc4f5fcc71216893822c16b137baf4f35d30722",
-                        "sizeBytes":  6545
+                        "sha256":  "136db220b7294779132191486eae2839f1434dcb394161bed021e4e29c821193",
+                        "sizeBytes":  6542
                     },
                     {
                         "id":  "boulder.catalog.back",
@@ -402,8 +402,8 @@
                         "sourcePath":  "plugins/catalog/Boulder.Plugin.Back",
                         "downloadPath":  "plugins/downloads/Boulder.Plugin.Back-v1.0.0.11-boulder.1.zip",
                         "zipName":  "Boulder.Plugin.Back-v1.0.0.11-boulder.1.zip",
-                        "sha256":  "31b725b29d5208de20b55011ec7da1479ab3ed2ea9968002c89c3347fe8451a5",
-                        "sizeBytes":  6202
+                        "sha256":  "32a0d5d8aeb0a1c1a64bb6caa17607181484cbc2cb483f39e00dffdb1770674a",
+                        "sizeBytes":  6203
                     },
                     {
                         "id":  "boulder.catalog.bannpc",
@@ -467,8 +467,8 @@
                         "sourcePath":  "plugins/catalog/Boulder.Plugin.BanNpc",
                         "downloadPath":  "plugins/downloads/Boulder.Plugin.BanNpc-v1.0.0.8-boulder.1.zip",
                         "zipName":  "Boulder.Plugin.BanNpc-v1.0.0.8-boulder.1.zip",
-                        "sha256":  "bbad46369ee2f3f4313b7ebb8f77b3b8aca4d907ca69a760eb82ab564c527563",
-                        "sizeBytes":  10639
+                        "sha256":  "966079199ee5a66cc195e8650364f7f426a9cad10ea3885e7a2f2f8ff0b843d0",
+                        "sizeBytes":  10636
                     },
                     {
                         "id":  "boulder.catalog.bedset",
@@ -531,8 +531,8 @@
                         "sourcePath":  "plugins/catalog/Boulder.Plugin.BedSet",
                         "downloadPath":  "plugins/downloads/Boulder.Plugin.BedSet-v1.0.0.8-boulder.1.zip",
                         "zipName":  "Boulder.Plugin.BedSet-v1.0.0.8-boulder.1.zip",
-                        "sha256":  "edd90d11ba92a464b396b53fe6c23eb017ec9ebdfea637c2ffa93f86713b9512",
-                        "sizeBytes":  8234
+                        "sha256":  "e9f083cd16c7ed770c8be046fc0c41f866b226fe2ff9953f51c3394f9b992956",
+                        "sizeBytes":  8231
                     },
                     {
                         "id":  "boulder.catalog.bottlerefund",
@@ -596,8 +596,8 @@
                         "sourcePath":  "plugins/catalog/Boulder.Plugin.BottleRefund",
                         "downloadPath":  "plugins/downloads/Boulder.Plugin.BottleRefund-v1.0.0-boulder.1.zip",
                         "zipName":  "Boulder.Plugin.BottleRefund-v1.0.0-boulder.1.zip",
-                        "sha256":  "51cfd2d9fec8871d38e7f4927cb4822126dbc2d6c7f629a2858e4ade88650468",
-                        "sizeBytes":  13971
+                        "sha256":  "1912f66166232c2c88fd9fa1de9914419f6574c1cba3d311d6171650dac564e0",
+                        "sizeBytes":  13974
                     },
                     {
                         "id":  "boulder.catalog.bridgebuilder",
@@ -663,7 +663,7 @@
                         "sourcePath":  "plugins/catalog/Boulder.Plugin.BridgeBuilder",
                         "downloadPath":  "plugins/downloads/Boulder.Plugin.BridgeBuilder-v1.1.4.1-boulder.1.zip",
                         "zipName":  "Boulder.Plugin.BridgeBuilder-v1.1.4.1-boulder.1.zip",
-                        "sha256":  "3cc5cdb68823341c0d0ddce58ac1d5a57e060ab82fb479e9b1fa400caa6080db",
+                        "sha256":  "a2764e9f2ec0b38d0651fb8018d6995624036e13560a92e6fb8e1021b14a1ca7",
                         "sizeBytes":  10244
                     },
                     {
@@ -787,7 +787,7 @@
                         "sourcePath":  "plugins/catalog/Boulder.Plugin.Challenger",
                         "downloadPath":  "plugins/downloads/Boulder.Plugin.Challenger-v1.3.0.0-boulder.1.zip",
                         "zipName":  "Boulder.Plugin.Challenger-v1.3.0.0-boulder.1.zip",
-                        "sha256":  "944ea2b827dff40904046ee69e6b861f1b52a25bf74da9979a01eb27303c62a8",
+                        "sha256":  "65c8127b4d6474f9d78c973c5a0b01d481a3172fb8e57e0ee7af7c66576ffa0d",
                         "sizeBytes":  73471
                     },
                     {
@@ -853,8 +853,8 @@
                         "sourcePath":  "plugins/catalog/Boulder.Plugin.CriticalHit",
                         "downloadPath":  "plugins/downloads/Boulder.Plugin.CriticalHit-v1.3.0.0-boulder.1.zip",
                         "zipName":  "Boulder.Plugin.CriticalHit-v1.3.0.0-boulder.1.zip",
-                        "sha256":  "66b2bd5c977c3347ef9023bb869535035699e592775876b68d76c3e8de10d460",
-                        "sizeBytes":  9602
+                        "sha256":  "58590f1439957ef9e8182b9ab26f1fa8d81d61ec2dbe633dc798dfa15d7abadd",
+                        "sizeBytes":  9597
                     },
                     {
                         "id":  "boulder.catalog.dailymerchant",
@@ -917,8 +917,8 @@
                         "sourcePath":  "plugins/catalog/Boulder.Plugin.DailyMerchant",
                         "downloadPath":  "plugins/downloads/Boulder.Plugin.DailyMerchant-v1.1.0-boulder.1.zip",
                         "zipName":  "Boulder.Plugin.DailyMerchant-v1.1.0-boulder.1.zip",
-                        "sha256":  "42b75943a34d661be29b1be80171eae68504fcaa61bfe5921e104d0fe2bed8be",
-                        "sizeBytes":  9310
+                        "sha256":  "5de456b4b7eaa7a010d1cd0da174a34a090660fe66b039edc98f5686b02a0fdd",
+                        "sizeBytes":  9304
                     },
                     {
                         "id":  "boulder.catalog.dwtp",
@@ -981,8 +981,8 @@
                         "sourcePath":  "plugins/catalog/Boulder.Plugin.DwTP",
                         "downloadPath":  "plugins/downloads/Boulder.Plugin.DwTP-v1.0.3.1-boulder.1.zip",
                         "zipName":  "Boulder.Plugin.DwTP-v1.0.3.1-boulder.1.zip",
-                        "sha256":  "f8ab95b4c86a55e4dcc22eda5922c4476f3be0e3404560ad5cb6040b4b9dd2ef",
-                        "sizeBytes":  10051
+                        "sha256":  "b6d31c6372968b16d5e731f546b0cc9c8c4a398aa2c1327ad9798d68adbc076d",
+                        "sizeBytes":  10052
                     },
                     {
                         "id":  "boulder.catalog.enemyprefixes",
@@ -1047,8 +1047,8 @@
                         "sourcePath":  "plugins/catalog/Boulder.Plugin.EnemyPrefixes",
                         "downloadPath":  "plugins/downloads/Boulder.Plugin.EnemyPrefixes-v1.0.1-boulder.1.zip",
                         "zipName":  "Boulder.Plugin.EnemyPrefixes-v1.0.1-boulder.1.zip",
-                        "sha256":  "105a4004f069cdbf13b3898982403e241b4543132a037b42bdefd468d943ef5b",
-                        "sizeBytes":  21158
+                        "sha256":  "8283da90f0741fe478ab80f3e09315a702ed475b07df43b90582c9ecdd9dfc48",
+                        "sizeBytes":  21159
                     },
                     {
                         "id":  "boulder.catalog.essentialsplus",
@@ -1334,8 +1334,8 @@
                         "sourcePath":  "plugins/catalog/Boulder.Plugin.EssentialsPlus",
                         "downloadPath":  "plugins/downloads/Boulder.Plugin.EssentialsPlus-v1.1.0.1-boulder.1.zip",
                         "zipName":  "Boulder.Plugin.EssentialsPlus-v1.1.0.1-boulder.1.zip",
-                        "sha256":  "d72fd8a7801521238fe302cb738459500decc34812cf83b224a43c0f31aec754",
-                        "sizeBytes":  46656
+                        "sha256":  "3b8499f2905f33bc098d67abdb2cb560f6695e3bfd92536b5f4b31af85d73621",
+                        "sizeBytes":  46706
                     },
                     {
                         "id":  "boulder.catalog.fullhealthrespawn",
@@ -1390,8 +1390,8 @@
                         "sourcePath":  "plugins/catalog/Boulder.Plugin.FullHealthRespawn",
                         "downloadPath":  "plugins/downloads/Boulder.Plugin.FullHealthRespawn-v1.2.1-boulder.1.zip",
                         "zipName":  "Boulder.Plugin.FullHealthRespawn-v1.2.1-boulder.1.zip",
-                        "sha256":  "0a3c11f0bed271d95dfa22a1e2f6010435edfd30e6f3ea763c268507d4fc022d",
-                        "sizeBytes":  5328
+                        "sha256":  "d56c1aed02a13344827b86ff17647a395eaf0e0d76b457507c7d71e477bc481f",
+                        "sizeBytes":  5319
                     },
                     {
                         "id":  "boulder.catalog.ghostview",
@@ -1454,8 +1454,8 @@
                         "sourcePath":  "plugins/catalog/Boulder.Plugin.GhostView",
                         "downloadPath":  "plugins/downloads/Boulder.Plugin.GhostView-v1.0.0.1-boulder.1.zip",
                         "zipName":  "Boulder.Plugin.GhostView-v1.0.0.1-boulder.1.zip",
-                        "sha256":  "b05e71d0d480f97e35fa5dfa50b1abe38d174c8d9edfbb5deb01df7c6dc41f4c",
-                        "sizeBytes":  9860
+                        "sha256":  "c4589b771de9d79d0c68daab0dced82189bef9d5d600de28cfeb8224eaed1099",
+                        "sizeBytes":  9859
                     },
                     {
                         "id":  "boulder.catalog.helpplus",
@@ -1529,8 +1529,8 @@
                         "sourcePath":  "plugins/catalog/Boulder.Plugin.HelpPlus",
                         "downloadPath":  "plugins/downloads/Boulder.Plugin.HelpPlus-v2026.9.28.0-boulder.1.zip",
                         "zipName":  "Boulder.Plugin.HelpPlus-v2026.9.28.0-boulder.1.zip",
-                        "sha256":  "a4cd3862602254c0cfde6686432f59e49949729c7a8f2a9054d0409c3be6d17f",
-                        "sizeBytes":  12705
+                        "sha256":  "52d4a20b38abe184823412d9fbdf645362dff83c4253d4507fea0405bbed6c1e",
+                        "sizeBytes":  12708
                     },
                     {
                         "id":  "boulder.catalog.herbbloom",
@@ -1593,8 +1593,8 @@
                         "sourcePath":  "plugins/catalog/Boulder.Plugin.HerbBloom",
                         "downloadPath":  "plugins/downloads/Boulder.Plugin.HerbBloom-v1.0.0-boulder.1.zip",
                         "zipName":  "Boulder.Plugin.HerbBloom-v1.0.0-boulder.1.zip",
-                        "sha256":  "179708683d6c83960c396f1085d1d8e1cedf32dce1c2abffe1e9f32416d013e4",
-                        "sizeBytes":  10417
+                        "sha256":  "243971376bce85bcb8d2f566b3b6b182c8c09d6c9c483bf333e5d9c548320cd1",
+                        "sizeBytes":  10416
                     },
                     {
                         "id":  "boulder.catalog.interlopersmadness",
@@ -1670,8 +1670,8 @@
                         "sourcePath":  "plugins/catalog/Boulder.Plugin.InterlopersMadness",
                         "downloadPath":  "plugins/downloads/Boulder.Plugin.InterlopersMadness-v1.2.1-boulder.1.zip",
                         "zipName":  "Boulder.Plugin.InterlopersMadness-v1.2.1-boulder.1.zip",
-                        "sha256":  "c66e1a5a638f6d38204e9c24dfa4a27d1d5c420a516c1c843545aa9642249343",
-                        "sizeBytes":  40104
+                        "sha256":  "447dc71789946ac30124ba998a314155d283224dc0b3d48b6c6a21b60764706c",
+                        "sizeBytes":  40103
                     },
                     {
                         "id":  "boulder.catalog.itemdecoration",
@@ -1737,8 +1737,8 @@
                         "sourcePath":  "plugins/catalog/Boulder.Plugin.ItemDecoration",
                         "downloadPath":  "plugins/downloads/Boulder.Plugin.ItemDecoration-v3.0.2.1-boulder.1.zip",
                         "zipName":  "Boulder.Plugin.ItemDecoration-v3.0.2.1-boulder.1.zip",
-                        "sha256":  "9a275d49525abf950657792af4332e79e5b568bc2a3b3096e60f4d2e486abf70",
-                        "sizeBytes":  9987
+                        "sha256":  "58dc57e4be9d7f239797381f525a020ae7a9a114d4caea6b64ca41fac7eb3555",
+                        "sizeBytes":  9985
                     },
                     {
                         "id":  "boulder.catalog.listplugins",
@@ -1802,8 +1802,8 @@
                         "sourcePath":  "plugins/catalog/Boulder.Plugin.ListPlugins",
                         "downloadPath":  "plugins/downloads/Boulder.Plugin.ListPlugins-v1.0.9.1-boulder.1.zip",
                         "zipName":  "Boulder.Plugin.ListPlugins-v1.0.9.1-boulder.1.zip",
-                        "sha256":  "2617b66bbfb0084d55ae3e77508aa6c3bcc2acf160a5fd1b9435b85307058bf0",
-                        "sizeBytes":  5429
+                        "sha256":  "e4dbaa433b3aed9cf7646286008abe75e6dcd754cf6e0203c71432a065077f01",
+                        "sizeBytes":  5428
                     },
                     {
                         "id":  "boulder.catalog.maptp",
@@ -1859,8 +1859,8 @@
                         "sourcePath":  "plugins/catalog/Boulder.Plugin.MapTp",
                         "downloadPath":  "plugins/downloads/Boulder.Plugin.MapTp-v1.0.5.1-boulder.1.zip",
                         "zipName":  "Boulder.Plugin.MapTp-v1.0.5.1-boulder.1.zip",
-                        "sha256":  "135b155f31d400b8c89717eb4ee25038f8fe103291eda319d52e6066cdb67358",
-                        "sizeBytes":  5817
+                        "sha256":  "7b1aa44972dd72d5f20337408b6cdb7d3d63b1413882e4ce41822fabef6af429",
+                        "sizeBytes":  5810
                     },
                     {
                         "id":  "boulder.catalog.permabuff",
@@ -1946,8 +1946,8 @@
                         "sourcePath":  "plugins/catalog/Boulder.Plugin.PermaBuff",
                         "downloadPath":  "plugins/downloads/Boulder.Plugin.PermaBuff-v1.0.8.1-boulder.1.zip",
                         "zipName":  "Boulder.Plugin.PermaBuff-v1.0.8.1-boulder.1.zip",
-                        "sha256":  "11768718ca1c5562aee8e72b5b971b53030351c5767c4a0304c50f5a9abcf526",
-                        "sizeBytes":  14396
+                        "sha256":  "cac0262a94efdcfc9970ead9224f74f5eb0fb5e9bbcb132760ca9b8d9f29ba2c",
+                        "sizeBytes":  14400
                     },
                     {
                         "id":  "boulder.catalog.playerspeed",
@@ -2015,8 +2015,8 @@
                         "sourcePath":  "plugins/catalog/Boulder.Plugin.PlayerSpeed",
                         "downloadPath":  "plugins/downloads/Boulder.Plugin.PlayerSpeed-v1.2.6.1-boulder.1.zip",
                         "zipName":  "Boulder.Plugin.PlayerSpeed-v1.2.6.1-boulder.1.zip",
-                        "sha256":  "577a6cddb12b1a19df8619469864f1e8e787e54497b1fa9ca65f4534192c6c29",
-                        "sizeBytes":  22707
+                        "sha256":  "3a8c07f5660550fdebd0c038d216e7edc80f2b5bcd537390a29b81a4677aa7cd",
+                        "sizeBytes":  22706
                     },
                     {
                         "id":  "boulder.catalog.randomfishingloot",
@@ -2081,8 +2081,8 @@
                         "sourcePath":  "plugins/catalog/Boulder.Plugin.RandomFishingLoot",
                         "downloadPath":  "plugins/downloads/Boulder.Plugin.RandomFishingLoot-v2.5.0.1-boulder.1.zip",
                         "zipName":  "Boulder.Plugin.RandomFishingLoot-v2.5.0.1-boulder.1.zip",
-                        "sha256":  "793b68aed9cd449237a2756e77fd7fe5bb778a6ce34174ca07889e413f10e3de",
-                        "sizeBytes":  33843
+                        "sha256":  "207c2b5bb2559150c961d425a9ea4d120308b1c35e8212a34d45ae37a7a51a1d",
+                        "sizeBytes":  33842
                     },
                     {
                         "id":  "boulder.catalog.recipesbrowser",
@@ -2148,8 +2148,8 @@
                         "sourcePath":  "plugins/catalog/Boulder.Plugin.RecipesBrowser",
                         "downloadPath":  "plugins/downloads/Boulder.Plugin.RecipesBrowser-v1.1.3.1-boulder.1.zip",
                         "zipName":  "Boulder.Plugin.RecipesBrowser-v1.1.3.1-boulder.1.zip",
-                        "sha256":  "fc673cf15611e7bb113f3e767d3fc55c4b0e90d29a943aed2582f3a1144de444",
-                        "sizeBytes":  12424
+                        "sha256":  "cbc7b9cba6d9eb9c9837ddc3c6cd11b77cb0075144585ffcb68082b354437a26",
+                        "sizeBytes":  12420
                     },
                     {
                         "id":  "boulder.catalog.refishtask",
@@ -2212,8 +2212,8 @@
                         "sourcePath":  "plugins/catalog/Boulder.Plugin.ReFishTask",
                         "downloadPath":  "plugins/downloads/Boulder.Plugin.ReFishTask-v1.4.5.1-boulder.1.zip",
                         "zipName":  "Boulder.Plugin.ReFishTask-v1.4.5.1-boulder.1.zip",
-                        "sha256":  "5fa6582dcda1325ac99afe2ee7e85d41ada86caa24cf9a5843120b6b8ce0246f",
-                        "sizeBytes":  6950
+                        "sha256":  "3ac84633c1322024d0fcbeec5bad6ca45c3071b570d848fbad0355864cd7109f",
+                        "sizeBytes":  6944
                     },
                     {
                         "id":  "boulder.catalog.sandstorm",
@@ -2277,8 +2277,8 @@
                         "sourcePath":  "plugins/catalog/Boulder.Plugin.Sandstorm",
                         "downloadPath":  "plugins/downloads/Boulder.Plugin.Sandstorm-v1.0.5.1-boulder.1.zip",
                         "zipName":  "Boulder.Plugin.Sandstorm-v1.0.5.1-boulder.1.zip",
-                        "sha256":  "4e4f7f1a356719741ecc787182ff04364c523d43e90dad45c92226adaaba1b15",
-                        "sizeBytes":  7515
+                        "sha256":  "79624552c70931159951b787c478eea0a357dd9d8e84426cb8604a7deec6f612",
+                        "sizeBytes":  7518
                     },
                     {
                         "id":  "boulder.catalog.showarmors",
@@ -2342,8 +2342,8 @@
                         "sourcePath":  "plugins/catalog/Boulder.Plugin.ShowArmors",
                         "downloadPath":  "plugins/downloads/Boulder.Plugin.ShowArmors-v1.0.6.1-boulder.1.zip",
                         "zipName":  "Boulder.Plugin.ShowArmors-v1.0.6.1-boulder.1.zip",
-                        "sha256":  "ffeffdca0b74abeeaa7aa532f1c50c3bd97d5ba3c5f60d39014128f5bc0fb6dd",
-                        "sizeBytes":  7742
+                        "sha256":  "e55cf4c859c2be8ecd81e1de9f6aa8857e4e3ffbd66e37cdfdb5d4bda18703aa",
+                        "sizeBytes":  7737
                     },
                     {
                         "id":  "boulder.catalog.smartqol",
@@ -2412,8 +2412,8 @@
                         "sourcePath":  "plugins/catalog/Boulder.Plugin.SmartQoL",
                         "downloadPath":  "plugins/downloads/Boulder.Plugin.SmartQoL-v2.2.0-boulder.1.zip",
                         "zipName":  "Boulder.Plugin.SmartQoL-v2.2.0-boulder.1.zip",
-                        "sha256":  "f63d233e4fbe4a4100d04b89c9c24a264fb5da497e9220fe1a4e167f0e82e13a",
-                        "sizeBytes":  62775
+                        "sha256":  "096a2dd6693200087f87fb16b25622ae4ab29b1f3218e563de13aab4a78044ae",
+                        "sizeBytes":  62783
                     },
                     {
                         "id":  "boulder.catalog.townnpchomes",
@@ -2476,8 +2476,8 @@
                         "sourcePath":  "plugins/catalog/Boulder.Plugin.TownNPCHomes",
                         "downloadPath":  "plugins/downloads/Boulder.Plugin.TownNPCHomes-v1.2.0.0-boulder.1.zip",
                         "zipName":  "Boulder.Plugin.TownNPCHomes-v1.2.0.0-boulder.1.zip",
-                        "sha256":  "3a542ced55d42c86b9d86a314fcfdd3afaddbbae13287f60a37e6b9521ba2ced",
-                        "sizeBytes":  7397
+                        "sha256":  "4037a2e24175d9abab7ba0adf60ece8eea382f45c1b7321df4a2314e9108668d",
+                        "sizeBytes":  7393
                     },
                     {
                         "id":  "boulder.catalog.veinminer",
@@ -2546,8 +2546,8 @@
                         "sourcePath":  "plugins/catalog/Boulder.Plugin.VeinMiner",
                         "downloadPath":  "plugins/downloads/Boulder.Plugin.VeinMiner-v1.6.1.2-boulder.1.zip",
                         "zipName":  "Boulder.Plugin.VeinMiner-v1.6.1.2-boulder.1.zip",
-                        "sha256":  "9e7117159e687a467160bb1931c56c7ad764c7591fd5feaa7b96cc043be1a03d",
-                        "sizeBytes":  15633
+                        "sha256":  "997d9ff1f11e37c0be166404080e9343c6a5f06f14c926e958ad378cfc99b6a8",
+                        "sizeBytes":  15631
                     }
                 ]
 }
