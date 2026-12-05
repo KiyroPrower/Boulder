@@ -1,9 +1,9 @@
-﻿<#
+<#
 .SYNOPSIS
     Packages all 34 Boulder API 2.0 plugins and generates catalog.json, CATALOG.md, and SHA256SUMS.txt.
 
 .DESCRIPTION
-    Discovers all 31 plugins under plugins/catalog/Boulder.Plugin.* plus the 3 first-party plugins
+    Discovers all 31 plugins under plugins/catalog/* plus the 3 first-party plugins
     (plugins/official/Boulder.WelcomePlugin, plugins/Boulder.HappinessRemoval,
     plugins/Boulder.Challenger.WerewolfDash), extracts verified metadata from plugin.json, CREDITS.md,
     .csproj, and .cs [Command(...)] attributes, builds if requested, packages clean 3-file archives
@@ -73,42 +73,42 @@ function Get-PluginCategory {
         'Boulder.HappinessRemoval'           = 'First-Party Official & Optional'
         'Boulder.Challenger.WerewolfDash'    = 'First-Party Official & Optional'
 
-        'Boulder.Plugin.Challenger'          = 'Bosses & Difficulty'
-        'Boulder.Plugin.EnemyPrefixes'       = 'Bosses & Difficulty'
-        'Boulder.Plugin.InterlopersMadness'  = 'Bosses & Difficulty'
+        'Challenger'          = 'Bosses & Difficulty'
+        'EnemyPrefixes'       = 'Bosses & Difficulty'
+        'InterlopersMadness'  = 'Bosses & Difficulty'
 
-        'Boulder.Plugin.BottleRefund'        = 'Gameplay & Combat'
-        'Boulder.Plugin.CriticalHit'         = 'Gameplay & Combat'
-        'Boulder.Plugin.FullHealthRespawn'   = 'Gameplay & Combat'
-        'Boulder.Plugin.PermaBuff'           = 'Gameplay & Combat'
-        'Boulder.Plugin.PlayerSpeed'         = 'Gameplay & Combat'
-        'Boulder.Plugin.RandomFishingLoot'   = 'Gameplay & Combat'
-        'Boulder.Plugin.ReFishTask'          = 'Gameplay & Combat'
+        'BottleRefund'        = 'Gameplay & Combat'
+        'CriticalHit'         = 'Gameplay & Combat'
+        'FullHealthRespawn'   = 'Gameplay & Combat'
+        'PermaBuff'           = 'Gameplay & Combat'
+        'PlayerSpeed'         = 'Gameplay & Combat'
+        'RandomFishingLoot'   = 'Gameplay & Combat'
+        'ReFishTask'          = 'Gameplay & Combat'
 
-        'Boulder.Plugin.AutoTeam'            = 'Quality of Life'
-        'Boulder.Plugin.GhostView'           = 'Quality of Life'
-        'Boulder.Plugin.HerbBloom'           = 'Quality of Life'
-        'Boulder.Plugin.RecipesBrowser'      = 'Quality of Life'
-        'Boulder.Plugin.SmartQoL'            = 'Quality of Life'
-        'Boulder.Plugin.VeinMiner'           = 'Quality of Life'
+        'AutoTeam'            = 'Quality of Life'
+        'GhostView'           = 'Quality of Life'
+        'HerbBloom'           = 'Quality of Life'
+        'RecipesBrowser'      = 'Quality of Life'
+        'SmartQoL'            = 'Quality of Life'
+        'VeinMiner'           = 'Quality of Life'
 
-        'Boulder.Plugin.AdditionalPylons'    = 'World & Building'
-        'Boulder.Plugin.BanNpc'              = 'World & Building'
-        'Boulder.Plugin.BridgeBuilder'       = 'World & Building'
-        'Boulder.Plugin.DailyMerchant'       = 'World & Building'
-        'Boulder.Plugin.Sandstorm'           = 'World & Building'
-        'Boulder.Plugin.TownNPCHomes'        = 'World & Building'
+        'AdditionalPylons'    = 'World & Building'
+        'BanNpc'              = 'World & Building'
+        'BridgeBuilder'       = 'World & Building'
+        'DailyMerchant'       = 'World & Building'
+        'Sandstorm'           = 'World & Building'
+        'TownNPCHomes'        = 'World & Building'
 
-        'Boulder.Plugin.Back'                = 'Teleportation & Homes'
-        'Boulder.Plugin.BedSet'              = 'Teleportation & Homes'
-        'Boulder.Plugin.DwTP'                = 'Teleportation & Homes'
-        'Boulder.Plugin.MapTp'               = 'Teleportation & Homes'
+        'Back'                = 'Teleportation & Homes'
+        'BedSet'              = 'Teleportation & Homes'
+        'DwTP'                = 'Teleportation & Homes'
+        'MapTp'               = 'Teleportation & Homes'
 
-        'Boulder.Plugin.EssentialsPlus'      = 'Admin, Social & Utilities'
-        'Boulder.Plugin.HelpPlus'            = 'Admin, Social & Utilities'
-        'Boulder.Plugin.ItemDecoration'      = 'Admin, Social & Utilities'
-        'Boulder.Plugin.ListPlugins'         = 'Admin, Social & Utilities'
-        'Boulder.Plugin.ShowArmors'          = 'Admin, Social & Utilities'
+        'EssentialsPlus'      = 'Admin, Social & Utilities'
+        'HelpPlus'            = 'Admin, Social & Utilities'
+        'ItemDecoration'      = 'Admin, Social & Utilities'
+        'ListPlugins'         = 'Admin, Social & Utilities'
+        'ShowArmors'          = 'Admin, Social & Utilities'
     }
     if (-not $map.ContainsKey($ProjectName)) {
         return 'Community & Custom'

@@ -1,0 +1,18 @@
+{
+  "id": "boulder.catalog.itemdecoration",
+  "name": "ItemDecoration",
+  "version": "3.0.2.1-boulder.1",
+  "description": "Displays floating held-item particles above players' heads, rarity-colored combat text on item switch, and item prefixes in chat.",
+  "author": "FrankV22, Soofa, ShaoSiMing (少司命); Boulder port by Boulder Contributors",
+  "entryAssembly": "ItemDecoration.dll",
+  "entryType": "ItemDecoration.ItemDecorationPlugin",
+  "apiVersion": "2.0",
+  "dependencies": [],
+  "permissions": [
+    "itemdecoration.admin"
+  ],
+  "loadOrder": 100,
+  "supportedTerrariaVersions": [
+    "1.4.6.1"
+  ]
+}

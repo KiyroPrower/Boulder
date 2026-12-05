@@ -1,0 +1,15 @@
+{
+  "id": "boulder.catalog.back",
+  "name": "Back",
+  "version": "1.0.0.11-boulder.1",
+  "description": "Allows players to teleport back to their last death location with a configurable cooldown.",
+  "author": "Megghy, XiEn (熙恩)",
+  "entryAssembly": "Back.dll",
+  "entryType": "Back.BackPlugin",
+  "apiVersion": "2.0",
+  "dependencies": [],
+  "permissions": [
+    "back"
+  ],
+  "loadOrder": 100
+}

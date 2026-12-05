@@ -1,0 +1,16 @@
+{
+  "id": "boulder.catalog.fullhealthrespawn",
+  "name": "FullHealthRespawn",
+  "version": "1.2.1-boulder.1",
+  "description": "Automatically restores players to their full maximum health on join and respawn.",
+  "author": "NotNow (不是现在)",
+  "entryAssembly": "FullHealthRespawn.dll",
+  "entryType": "FullHealthRespawn.FullHealthRespawnPlugin",
+  "apiVersion": "2.0",
+  "dependencies": [],
+  "permissions": [],
+  "loadOrder": 100,
+  "supportedTerrariaVersions": [
+    "1.4.6.1"
+  ]
+}

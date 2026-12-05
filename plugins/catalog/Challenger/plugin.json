@@ -1,0 +1,22 @@
+{
+  "id": "boulder.catalog.challenger",
+  "name": "Challenger",
+  "version": "1.3.0.0-boulder.1",
+  "description": "Increases game difficulty with custom Pre-Hardmode & Hardmode Boss AIs, armor/accessory & Lunar gear skills, monster lifesteal, and Hardmode world events.",
+  "author": "zZhi (z枳), XingYeShenHua (星夜神花), YuXue (羽学); Boulder port by Boulder Contributors",
+  "entryAssembly": "Challenger.dll",
+  "entryType": "Challenger.ChallengerPlugin",
+  "apiVersion": "2.0",
+  "dependencies": [],
+  "permissions": [
+    "challenger.enable",
+    "challenger.status",
+    "challenger.tip",
+    "challenger.fun",
+    "challenger.admin"
+  ],
+  "loadOrder": 100,
+  "supportedTerrariaVersions": [
+    "1.4.6.1"
+  ]
+}

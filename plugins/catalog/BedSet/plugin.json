@@ -1,0 +1,15 @@
+{
+  "id": "boulder.catalog.bedset",
+  "name": "BedSet",
+  "version": "1.0.0.8-boulder.1",
+  "description": "Sets and persists custom per-player respawn points via /shome.",
+  "author": "cmgy",
+  "entryAssembly": "BedSet.dll",
+  "entryType": "BedSet.BedSetPlugin",
+  "apiVersion": "2.0",
+  "dependencies": [],
+  "permissions": [
+    "bed.spawn.set"
+  ],
+  "loadOrder": 100
+}

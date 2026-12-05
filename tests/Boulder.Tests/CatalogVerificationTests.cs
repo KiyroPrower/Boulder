@@ -124,11 +124,11 @@ public sealed partial class CatalogVerificationTests
     }
 
     [Theory]
-    [InlineData("Boulder.Plugin.BedSet", "boulder.catalog.bedset")]
-    [InlineData("Boulder.Plugin.Back", "boulder.catalog.back")]
-    [InlineData("Boulder.Plugin.AutoTeam", "boulder.catalog.autoteam")]
-    [InlineData("Boulder.Plugin.ListPlugins", "boulder.catalog.listplugins")]
-    [InlineData("Boulder.Plugin.HelpPlus", "boulder.catalog.helpplus")]
+    [InlineData("BedSet", "boulder.catalog.bedset")]
+    [InlineData("Back", "boulder.catalog.back")]
+    [InlineData("AutoTeam", "boulder.catalog.autoteam")]
+    [InlineData("ListPlugins", "boulder.catalog.listplugins")]
+    [InlineData("HelpPlus", "boulder.catalog.helpplus")]
     public async Task PureSdkCatalogPlugins_LoadHotReloadAndUnloadCleanly(string project, string expectedId)
     {
         string repoRoot = FindRepoRoot();
@@ -384,12 +384,14 @@ public sealed partial class CatalogVerificationTests
             .OrderBy(n => n, StringComparer.Ordinal)
             .ToArray();
 
-        string[] expectedNames =
-        [
+        string[] expectedNames = new[]
+        {
             $"{entry.ProjectName}/{entry.ProjectName}.dll",
             $"{entry.ProjectName}/CREDITS.md",
             $"{entry.ProjectName}/plugin.json"
-        ];
+        }
+        .OrderBy(n => n, StringComparer.Ordinal)
+        .ToArray();
 
         Assert.Equal(expectedNames, actualNames);
 

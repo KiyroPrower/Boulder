@@ -1,0 +1,22 @@
+{
+  "id": "boulder.catalog.permabuff",
+  "name": "PermaBuff",
+  "version": "1.0.8.1-boulder.1",
+  "description": "Grants and persists permanent player buffs that automatically refresh on a configurable interval.",
+  "author": "ShaoSiMing (少司命); Boulder port by Boulder Contributors",
+  "entryAssembly": "PermaBuff.dll",
+  "entryType": "PermaBuff.PermaBuffPlugin",
+  "apiVersion": "2.0",
+  "dependencies": [],
+  "permissions": [
+    "permabuff.use",
+    "permabuff.admin",
+    "gpermabuff.use",
+    "clearbuffs.use",
+    "clearbuffs.admin"
+  ],
+  "loadOrder": 100,
+  "supportedTerrariaVersions": [
+    "1.4.6.1"
+  ]
+}

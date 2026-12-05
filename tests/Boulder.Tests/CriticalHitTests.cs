@@ -176,18 +176,18 @@ public sealed class CriticalHitTests
         string? directory = AppContext.BaseDirectory;
         while (directory is not null)
         {
-            string binDir = Path.Combine(directory, "plugins", "catalog", "Boulder.Plugin.CriticalHit", "bin");
+            string binDir = Path.Combine(directory, "plugins", "catalog", "CriticalHit", "bin");
             if (Directory.Exists(binDir))
             {
-                string dllPath = Directory.EnumerateFiles(binDir, "Boulder.Plugin.CriticalHit.dll", SearchOption.AllDirectories)
+                string dllPath = Directory.EnumerateFiles(binDir, "CriticalHit.dll", SearchOption.AllDirectories)
                     .OrderByDescending(File.GetLastWriteTimeUtc)
                     .First();
-                string manifestPath = Path.Combine(directory, "plugins", "catalog", "Boulder.Plugin.CriticalHit", "plugin.json");
+                string manifestPath = Path.Combine(directory, "plugins", "catalog", "CriticalHit", "plugin.json");
 
                 string pluginsDir = Path.Combine(tempRoot, "plugins");
-                string pluginDir = Path.Combine(pluginsDir, "Boulder.Plugin.CriticalHit");
+                string pluginDir = Path.Combine(pluginsDir, "CriticalHit");
                 Directory.CreateDirectory(pluginDir);
-                File.Copy(dllPath, Path.Combine(pluginDir, "Boulder.Plugin.CriticalHit.dll"), overwrite: true);
+                File.Copy(dllPath, Path.Combine(pluginDir, "CriticalHit.dll"), overwrite: true);
                 File.Copy(manifestPath, Path.Combine(pluginDir, "plugin.json"), overwrite: true);
                 return pluginsDir;
             }
@@ -195,7 +195,7 @@ public sealed class CriticalHitTests
             directory = Directory.GetParent(directory)?.FullName;
         }
 
-        throw new DirectoryNotFoundException("Could not locate Boulder.Plugin.CriticalHit build outputs.");
+        throw new DirectoryNotFoundException("Could not locate CriticalHit build outputs.");
     }
 
     private sealed class StubPlayer : IBoulderPlayer

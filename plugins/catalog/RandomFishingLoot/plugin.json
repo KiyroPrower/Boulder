@@ -1,0 +1,21 @@
+{
+  "id": "boulder.catalog.randomfishingloot",
+  "name": "RandomFishingLoot",
+  "version": "2.5.0.1-boulder.1",
+  "description": "Replaces caught fishing loot based on boss progression stages or random NPC rolls.",
+  "author": "Yuchun (愚蠢); Boulder port by Boulder Contributors",
+  "entryAssembly": "RandomFishingLoot.dll",
+  "entryType": "RandomFishingLoot.RandomFishingLootPlugin",
+  "apiVersion": "2.0",
+  "dependencies": [],
+  "permissions": [
+    "fishrand.admin"
+  ],
+  "loadOrder": 100,
+  "supportedTerrariaVersions": [
+    "1.4.6.1"
+  ],
+  "requiredCapabilities": [
+    "hooking.monomod-detour"
+  ]
+}

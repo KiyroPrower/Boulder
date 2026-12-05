@@ -1,0 +1,18 @@
+{
+  "id": "boulder.catalog.sandstorm",
+  "name": "Sandstorm",
+  "version": "1.0.5.1-boulder.1",
+  "description": "Toggles Terraria sandstorms and configures wind speed targets and broadcasts via /sandstorm (/sd).",
+  "author": "onusai, YuXue (羽学); Boulder port by Boulder Contributors",
+  "entryAssembly": "Sandstorm.dll",
+  "entryType": "Sandstorm.SandstormPlugin",
+  "apiVersion": "2.0",
+  "dependencies": [],
+  "permissions": [
+    "sandstorm.admin"
+  ],
+  "loadOrder": 100,
+  "supportedTerrariaVersions": [
+    "1.4.6.1"
+  ]
+}

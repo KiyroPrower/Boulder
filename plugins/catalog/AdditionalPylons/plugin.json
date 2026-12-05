@@ -1,0 +1,22 @@
+{
+  "id": "boulder.catalog.additionalpylons",
+  "name": "AdditionalPylons",
+  "version": "1.2.1-boulder.1",
+  "description": "Customize the placement limit for each pylon type, with options to bypass town NPC and biome requirements.",
+  "author": "Stealownz, GanDiXiEn (肝帝熙恩); Boulder port by Boulder Contributors",
+  "entryAssembly": "AdditionalPylons.dll",
+  "entryType": "AdditionalPylons.AdditionalPylonsPlugin",
+  "apiVersion": "2.0",
+  "dependencies": [],
+  "permissions": [
+    "additionalpylons.bypass",
+    "additionalpylons.admin"
+  ],
+  "loadOrder": 100,
+  "supportedTerrariaVersions": [
+    "1.4.6.1"
+  ],
+  "requiredCapabilities": [
+    "hooking.monomod-detour"
+  ]
+}

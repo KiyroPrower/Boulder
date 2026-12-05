@@ -1,0 +1,19 @@
+{
+  "id": "boulder.catalog.enemyprefixes",
+  "name": "EnemyPrefixes",
+  "version": "1.0.1-boulder.1",
+  "description": "Ordinary monsters can spawn with a prefix: stronger, faster, with biome or type effects.",
+  "author": "Casa; Boulder port by Boulder Contributors",
+  "entryAssembly": "EnemyPrefixes.dll",
+  "entryType": "EnemyPrefixes.EnemyPrefixesPlugin",
+  "apiVersion": "2.0",
+  "dependencies": [],
+  "permissions": [
+    "enemyprefixes.admin",
+    "enemyprefixes.reload"
+  ],
+  "loadOrder": 100,
+  "supportedTerrariaVersions": [
+    "1.4.6.1"
+  ]
+}

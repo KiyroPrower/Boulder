@@ -1,4 +1,4 @@
-﻿
+
 Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 17
 VisualStudioVersion = 17.0.31903.59
@@ -69,67 +69,67 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Boulder.Challenger.Werewolf
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "catalog", "catalog", "{992D28A8-5FBC-AF47-E969-3F7F37A1B8B2}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Boulder.Plugin.AdditionalPylons", "plugins\catalog\Boulder.Plugin.AdditionalPylons\Boulder.Plugin.AdditionalPylons.csproj", "{A0E919F0-E70F-420E-9D7D-316ADD4C03D8}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AdditionalPylons", "plugins\catalog\AdditionalPylons\AdditionalPylons.csproj", "{A0E919F0-E70F-420E-9D7D-316ADD4C03D8}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Boulder.Plugin.AutoTeam", "plugins\catalog\Boulder.Plugin.AutoTeam\Boulder.Plugin.AutoTeam.csproj", "{E98A2550-5284-4061-8BC4-CD6FFF8476E1}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AutoTeam", "plugins\catalog\AutoTeam\AutoTeam.csproj", "{E98A2550-5284-4061-8BC4-CD6FFF8476E1}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Boulder.Plugin.Back", "plugins\catalog\Boulder.Plugin.Back\Boulder.Plugin.Back.csproj", "{C341F1B9-D9D1-49FD-828E-DE23991FEEE3}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Back", "plugins\catalog\Back\Back.csproj", "{C341F1B9-D9D1-49FD-828E-DE23991FEEE3}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Boulder.Plugin.BanNpc", "plugins\catalog\Boulder.Plugin.BanNpc\Boulder.Plugin.BanNpc.csproj", "{E319F21F-DC43-49AE-97F0-6F96062257A1}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "BanNpc", "plugins\catalog\BanNpc\BanNpc.csproj", "{E319F21F-DC43-49AE-97F0-6F96062257A1}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Boulder.Plugin.BedSet", "plugins\catalog\Boulder.Plugin.BedSet\Boulder.Plugin.BedSet.csproj", "{5922C938-A0E0-4724-B3ED-220F3EF7830D}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "BedSet", "plugins\catalog\BedSet\BedSet.csproj", "{5922C938-A0E0-4724-B3ED-220F3EF7830D}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Boulder.Plugin.BottleRefund", "plugins\catalog\Boulder.Plugin.BottleRefund\Boulder.Plugin.BottleRefund.csproj", "{9C8D7CA0-28E6-4869-9C2D-659AD15A1F1B}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "BottleRefund", "plugins\catalog\BottleRefund\BottleRefund.csproj", "{9C8D7CA0-28E6-4869-9C2D-659AD15A1F1B}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Boulder.Plugin.BridgeBuilder", "plugins\catalog\Boulder.Plugin.BridgeBuilder\Boulder.Plugin.BridgeBuilder.csproj", "{0E143826-AAAC-4CD5-BF59-1D47E1B9439A}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "BridgeBuilder", "plugins\catalog\BridgeBuilder\BridgeBuilder.csproj", "{0E143826-AAAC-4CD5-BF59-1D47E1B9439A}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Boulder.Plugin.Challenger", "plugins\catalog\Boulder.Plugin.Challenger\Boulder.Plugin.Challenger.csproj", "{6086009D-2028-4C23-8EEB-FE9F090E8D42}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Challenger", "plugins\catalog\Challenger\Challenger.csproj", "{6086009D-2028-4C23-8EEB-FE9F090E8D42}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Boulder.Plugin.CriticalHit", "plugins\catalog\Boulder.Plugin.CriticalHit\Boulder.Plugin.CriticalHit.csproj", "{E795B74C-2E0E-40B4-8357-C4DF048EA0DA}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CriticalHit", "plugins\catalog\CriticalHit\CriticalHit.csproj", "{E795B74C-2E0E-40B4-8357-C4DF048EA0DA}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Boulder.Plugin.DailyMerchant", "plugins\catalog\Boulder.Plugin.DailyMerchant\Boulder.Plugin.DailyMerchant.csproj", "{6D9D355E-012E-4673-AEB0-800F2F688715}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DailyMerchant", "plugins\catalog\DailyMerchant\DailyMerchant.csproj", "{6D9D355E-012E-4673-AEB0-800F2F688715}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Boulder.Plugin.DwTP", "plugins\catalog\Boulder.Plugin.DwTP\Boulder.Plugin.DwTP.csproj", "{9EEAAD3A-6514-4C90-A503-9E93D39D142F}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DwTP", "plugins\catalog\DwTP\DwTP.csproj", "{9EEAAD3A-6514-4C90-A503-9E93D39D142F}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Boulder.Plugin.EnemyPrefixes", "plugins\catalog\Boulder.Plugin.EnemyPrefixes\Boulder.Plugin.EnemyPrefixes.csproj", "{1944DAAC-5EC9-4025-9CF0-772111CBCF30}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "EnemyPrefixes", "plugins\catalog\EnemyPrefixes\EnemyPrefixes.csproj", "{1944DAAC-5EC9-4025-9CF0-772111CBCF30}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Boulder.Plugin.EssentialsPlus", "plugins\catalog\Boulder.Plugin.EssentialsPlus\Boulder.Plugin.EssentialsPlus.csproj", "{64A480CB-AC9D-42CB-9C00-4A4C92DDD5C3}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "EssentialsPlus", "plugins\catalog\EssentialsPlus\EssentialsPlus.csproj", "{64A480CB-AC9D-42CB-9C00-4A4C92DDD5C3}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Boulder.Plugin.FullHealthRespawn", "plugins\catalog\Boulder.Plugin.FullHealthRespawn\Boulder.Plugin.FullHealthRespawn.csproj", "{BB0A3BFF-6113-494A-B8A2-DD2CA7509801}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "FullHealthRespawn", "plugins\catalog\FullHealthRespawn\FullHealthRespawn.csproj", "{BB0A3BFF-6113-494A-B8A2-DD2CA7509801}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Boulder.Plugin.GhostView", "plugins\catalog\Boulder.Plugin.GhostView\Boulder.Plugin.GhostView.csproj", "{18C17C43-6CE0-4723-A10B-B1B87762EC62}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "GhostView", "plugins\catalog\GhostView\GhostView.csproj", "{18C17C43-6CE0-4723-A10B-B1B87762EC62}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Boulder.Plugin.HelpPlus", "plugins\catalog\Boulder.Plugin.HelpPlus\Boulder.Plugin.HelpPlus.csproj", "{E74E88B7-D92A-4307-96BF-CF3238B8D26D}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "HelpPlus", "plugins\catalog\HelpPlus\HelpPlus.csproj", "{E74E88B7-D92A-4307-96BF-CF3238B8D26D}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Boulder.Plugin.HerbBloom", "plugins\catalog\Boulder.Plugin.HerbBloom\Boulder.Plugin.HerbBloom.csproj", "{44871B62-EC6F-486B-B976-D8AD9CA87A20}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "HerbBloom", "plugins\catalog\HerbBloom\HerbBloom.csproj", "{44871B62-EC6F-486B-B976-D8AD9CA87A20}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Boulder.Plugin.InterlopersMadness", "plugins\catalog\Boulder.Plugin.InterlopersMadness\Boulder.Plugin.InterlopersMadness.csproj", "{95083A1D-8A2E-495C-85E0-8E5FC5C09166}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "InterlopersMadness", "plugins\catalog\InterlopersMadness\InterlopersMadness.csproj", "{95083A1D-8A2E-495C-85E0-8E5FC5C09166}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Boulder.Plugin.ItemDecoration", "plugins\catalog\Boulder.Plugin.ItemDecoration\Boulder.Plugin.ItemDecoration.csproj", "{5E5923AD-36DF-4309-9F25-813682BBCA01}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ItemDecoration", "plugins\catalog\ItemDecoration\ItemDecoration.csproj", "{5E5923AD-36DF-4309-9F25-813682BBCA01}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Boulder.Plugin.ListPlugins", "plugins\catalog\Boulder.Plugin.ListPlugins\Boulder.Plugin.ListPlugins.csproj", "{51220D61-31EC-40BC-9498-A2B27C2E0E37}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ListPlugins", "plugins\catalog\ListPlugins\ListPlugins.csproj", "{51220D61-31EC-40BC-9498-A2B27C2E0E37}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Boulder.Plugin.MapTp", "plugins\catalog\Boulder.Plugin.MapTp\Boulder.Plugin.MapTp.csproj", "{5E39BB0F-6164-4C3D-B71A-2485DF3CD23C}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MapTp", "plugins\catalog\MapTp\MapTp.csproj", "{5E39BB0F-6164-4C3D-B71A-2485DF3CD23C}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Boulder.Plugin.PermaBuff", "plugins\catalog\Boulder.Plugin.PermaBuff\Boulder.Plugin.PermaBuff.csproj", "{23FF22F7-185B-49FE-9D71-6E3B8267DDE0}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PermaBuff", "plugins\catalog\PermaBuff\PermaBuff.csproj", "{23FF22F7-185B-49FE-9D71-6E3B8267DDE0}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Boulder.Plugin.PlayerSpeed", "plugins\catalog\Boulder.Plugin.PlayerSpeed\Boulder.Plugin.PlayerSpeed.csproj", "{D0A082C1-E907-4D64-9830-B29FEBBFFE83}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PlayerSpeed", "plugins\catalog\PlayerSpeed\PlayerSpeed.csproj", "{D0A082C1-E907-4D64-9830-B29FEBBFFE83}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Boulder.Plugin.RandomFishingLoot", "plugins\catalog\Boulder.Plugin.RandomFishingLoot\Boulder.Plugin.RandomFishingLoot.csproj", "{153493C4-F4E2-4D50-87C5-359F13F747F7}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "RandomFishingLoot", "plugins\catalog\RandomFishingLoot\RandomFishingLoot.csproj", "{153493C4-F4E2-4D50-87C5-359F13F747F7}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Boulder.Plugin.RecipesBrowser", "plugins\catalog\Boulder.Plugin.RecipesBrowser\Boulder.Plugin.RecipesBrowser.csproj", "{CA44CC84-6624-46E3-BD2A-2338FBD272AC}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "RecipesBrowser", "plugins\catalog\RecipesBrowser\RecipesBrowser.csproj", "{CA44CC84-6624-46E3-BD2A-2338FBD272AC}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Boulder.Plugin.ReFishTask", "plugins\catalog\Boulder.Plugin.ReFishTask\Boulder.Plugin.ReFishTask.csproj", "{8936A348-60F6-4E92-B103-D7E0F79C4D4E}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ReFishTask", "plugins\catalog\ReFishTask\ReFishTask.csproj", "{8936A348-60F6-4E92-B103-D7E0F79C4D4E}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Boulder.Plugin.Sandstorm", "plugins\catalog\Boulder.Plugin.Sandstorm\Boulder.Plugin.Sandstorm.csproj", "{39E720F3-DBB0-4856-9D04-88DB4FD50919}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Sandstorm", "plugins\catalog\Sandstorm\Sandstorm.csproj", "{39E720F3-DBB0-4856-9D04-88DB4FD50919}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Boulder.Plugin.ShowArmors", "plugins\catalog\Boulder.Plugin.ShowArmors\Boulder.Plugin.ShowArmors.csproj", "{5DC34CE1-8E7A-4DD3-ABA5-0AAF764B783C}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ShowArmors", "plugins\catalog\ShowArmors\ShowArmors.csproj", "{5DC34CE1-8E7A-4DD3-ABA5-0AAF764B783C}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Boulder.Plugin.SmartQoL", "plugins\catalog\Boulder.Plugin.SmartQoL\Boulder.Plugin.SmartQoL.csproj", "{B57B4640-5F7E-4073-B299-E786480B74BC}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SmartQoL", "plugins\catalog\SmartQoL\SmartQoL.csproj", "{B57B4640-5F7E-4073-B299-E786480B74BC}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Boulder.Plugin.TownNPCHomes", "plugins\catalog\Boulder.Plugin.TownNPCHomes\Boulder.Plugin.TownNPCHomes.csproj", "{E1458A5E-6099-4FFB-A0AE-AC6A1866A641}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TownNPCHomes", "plugins\catalog\TownNPCHomes\TownNPCHomes.csproj", "{E1458A5E-6099-4FFB-A0AE-AC6A1866A641}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Boulder.Plugin.VeinMiner", "plugins\catalog\Boulder.Plugin.VeinMiner\Boulder.Plugin.VeinMiner.csproj", "{7A05B31D-4660-4EFE-87FD-100B5123F8B0}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "VeinMiner", "plugins\catalog\VeinMiner\VeinMiner.csproj", "{7A05B31D-4660-4EFE-87FD-100B5123F8B0}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
