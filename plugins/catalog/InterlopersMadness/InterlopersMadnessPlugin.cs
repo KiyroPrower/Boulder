@@ -26,7 +26,7 @@ public sealed class InterlopersMadnessPlugin : BoulderPluginBase
         "boulder.catalog.interlopersmadness",
         "InterlopersMadness",
         new Version(1, 2, 1),
-        "Casa",
+        "Boulder Team",
         "Biomes, cactus, ice and chlorophyte punish the players, some enemies get auras and new abilities, and a boss fight tracker reports who did what.");
 
     public override ValueTask OnEnableAsync(IPluginContext context, CancellationToken cancellationToken = default)

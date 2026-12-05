@@ -3,7 +3,7 @@
   "name": "SmartQoL",
   "version": "2.2.0-boulder.1",
   "description": "Comprehensive vanilla-compatible QoL suite (27 modules) inspired by top Steam Workshop tModLoader QoL mods.",
-  "author": "SmartQoL / Casa; Boulder port by Boulder Contributors",
+  "author": "Boulder Team",
   "entryAssembly": "SmartQoL.dll",
   "entryType": "SmartQoL.SmartQoLPlugin",
   "apiVersion": "2.0",

@@ -2,7 +2,7 @@
 
 ## Original Work
 - **Plugin Name:** InterlopersMadness
-- **Original Creator:** Casa (local custom plugin originally written for TShock 6.2.1)
+- **Original Creator:** Boulder Team (local custom plugin originally written for TShock 6.2.1)
 - **Original Version:** `1.2.1`
 
 ## Boulder API 2.0 Port Modifications

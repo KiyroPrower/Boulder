@@ -53,7 +53,7 @@ public sealed class SmartQoLPlugin : BoulderPluginBase
         "boulder.catalog.smartqol",
         "SmartQoL",
         new Version(2, 2, 0),
-        "SmartQoL / Casa",
+        "Boulder Team",
         "Comprehensive vanilla-compatible QoL suite (27 modules) inspired by top Steam Workshop tModLoader QoL mods.");
 
     public override ValueTask OnEnableAsync(IPluginContext context, CancellationToken cancellationToken = default)

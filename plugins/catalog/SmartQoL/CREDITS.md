@@ -1,7 +1,7 @@
 # Credits & Attribution — SmartQoL
 
 ## Original Work
-- **Original Author**: SmartQoL / Casa (local custom plugin originally authored for TShock 6.2.1 / Terraria 1.4.5.x)
+- **Original Author**: Boulder Team (local custom plugin originally authored for TShock 6.2.1 / Terraria 1.4.5.x)
 - **Original Version**: `2.2.0` (27 modular server-side QoL modules and 22 `/qol` subcommands)
 - **Design Inspirations Cited by Original Author**:
   - **LuiAFK** — 30-stack Infinite Potion Buffs, Portable Arena Buffs, Portable Nurse Heal
