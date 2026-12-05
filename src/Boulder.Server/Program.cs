@@ -39,7 +39,7 @@ public static class Program
     [MethodImpl(MethodImplOptions.NoInlining)]
     private static async Task<int> RunMainAsync(string[] args)
     {
-        try { Console.Title = "Boulder v0.6.0-alpha.1 — Next-Gen Terraria Server (.NET 10 LTS)"; } catch { }
+        ConsoleBanner.ConfigureDefaults();
 
         string configPath = GetArgValue(args, "--config") ?? Path.Combine(AppContext.BaseDirectory, "boulder.json");
 

@@ -19,8 +19,24 @@ public static class ConsoleBanner
         "\x1b[0;34m█▄▄▄▄▄▄▄▄▄▄█\x1b[0;37m  \x1b[0;34m▀▄▄▄▄▄▄▄▄▀\x1b[0;37m  \x1b[0;34m█▄▄▄▄▄▄▄▄▄▄█\x1b[0;37m \x1b[0;34m█▄▄▄▄▄▄▄▄▄▄█\x1b[0;37m \x1b[0;34m█▄▄▄▄▄▄▄▄▄▄█\x1b[0;37m \x1b[0;34m█▄▄▄▄▄▄▄▄▄▄█\x1b[0;37m \x1b[0;34m█▄▄▄▄█\x1b[0;37m \x1b[0;34m█▄▄▄█\x1b[0m"
     ];
 
+    public static void ConfigureDefaults()
+    {
+        var utf8 = new UTF8Encoding(encoderShouldEmitUTF8Identifier: false);
+        System.Console.OutputEncoding = utf8;
+        if (!System.Console.IsInputRedirected)
+        {
+            System.Console.InputEncoding = utf8;
+        }
+
+        if (OperatingSystem.IsWindows())
+        {
+            NativeConsole.ConfigureUtf8AndSelection();
+        }
+    }
+
     public static void Print(ILogger logger, BoulderConfig config, bool headless, Assembly entryAssembly)
     {
+        ConfigureDefaults();
         string version = GetDisplayVersion(entryAssembly);
         string mode = headless
             ? "Headless Control Plane"
@@ -38,7 +54,10 @@ public static class ConsoleBanner
             return;
         }
 
-        EnableAnsiConsole(config, version);
+        if (OperatingSystem.IsWindows())
+        {
+            System.Console.Title = $"Boulder v{version} — {config.Server.Name} (:{config.Server.Port})";
+        }
 
         System.Console.WriteLine();
         foreach (string line in LogoLines)
@@ -56,18 +75,6 @@ public static class ConsoleBanner
         System.Console.WriteLine("  ╰──────────────────────────────────────────────────────────────────────────────╯");
         System.Console.ResetColor();
         System.Console.WriteLine();
-    }
-
-    private static void EnableAnsiConsole(BoulderConfig config, string version)
-    {
-        System.Console.OutputEncoding = Encoding.UTF8;
-        if (!OperatingSystem.IsWindows())
-        {
-            return;
-        }
-
-        System.Console.Title = $"Boulder v{version} — {config.Server.Name} (:{config.Server.Port})";
-        NativeConsole.EnableVirtualTerminal();
     }
 
     private static void WriteRow(string label, string value, ConsoleColor valueColor)
@@ -100,8 +107,21 @@ public static class ConsoleBanner
 
 internal static class NativeConsole
 {
+    private const uint Utf8CodePage = 65001;
+    private const int StdInputHandle = -10;
     private const int StdOutputHandle = -11;
     private const uint EnableVirtualTerminalProcessing = 0x0004;
+    private const uint EnableMouseInput = 0x0010;
+    private const uint EnableQuickEditMode = 0x0040;
+    private const uint EnableExtendedFlags = 0x0080;
+
+    [DllImport("kernel32.dll", SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool SetConsoleCP(uint wCodePageId);
+
+    [DllImport("kernel32.dll", SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool SetConsoleOutputCP(uint wCodePageId);
 
     [DllImport("kernel32.dll", SetLastError = true)]
     private static extern IntPtr GetStdHandle(int nStdHandle);
@@ -114,12 +134,22 @@ internal static class NativeConsole
     [return: MarshalAs(UnmanagedType.Bool)]
     private static extern bool SetConsoleMode(IntPtr hConsoleHandle, uint dwMode);
 
-    public static void EnableVirtualTerminal()
+    public static void ConfigureUtf8AndSelection()
     {
-        IntPtr handle = GetStdHandle(StdOutputHandle);
-        if (handle != IntPtr.Zero && GetConsoleMode(handle, out uint mode))
+        SetConsoleCP(Utf8CodePage);
+        SetConsoleOutputCP(Utf8CodePage);
+
+        IntPtr outHandle = GetStdHandle(StdOutputHandle);
+        if (outHandle != IntPtr.Zero && GetConsoleMode(outHandle, out uint outMode))
         {
-            SetConsoleMode(handle, mode | EnableVirtualTerminalProcessing);
+            SetConsoleMode(outHandle, outMode | EnableVirtualTerminalProcessing);
+        }
+
+        IntPtr inHandle = GetStdHandle(StdInputHandle);
+        if (inHandle != IntPtr.Zero && GetConsoleMode(inHandle, out uint inMode))
+        {
+            uint updated = (inMode & ~EnableMouseInput) | EnableQuickEditMode | EnableExtendedFlags;
+            SetConsoleMode(inHandle, updated);
         }
     }
 }
