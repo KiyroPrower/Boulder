@@ -26,20 +26,20 @@ public sealed class FastGrowthHandler
     public void Tick(long currentTick)
     {
         QoLSettings config = _getConfig();
-        if (!config.EnableFastSaplingGrowth || _engine.Tiles.Width <= 0)
+        if (!config.World.EnableFastSaplingGrowth || _engine.Tiles.Width <= 0)
         {
             return;
         }
 
-        int intervalTicks = Math.Max(120, config.FastGrowthIntervalSeconds * 60);
+        int intervalTicks = Math.Max(120, config.World.FastGrowthIntervalSeconds * 60);
         if (currentTick % intervalTicks != 0)
         {
             return;
         }
 
         IReadOnlyList<IBoulderPlayer> players = _context.Server.OnlinePlayers;
-        int radius = config.FastGrowthRadiusTiles;
-        int chancePercent = config.FastGrowthChancePercent;
+        int radius = config.World.FastGrowthRadiusTiles;
+        int chancePercent = config.World.FastGrowthChancePercent;
         int grownThisCycle = 0;
 
         for (int i = 0; i < players.Count && grownThisCycle < MaxTreesGrownPerCycle; i++)

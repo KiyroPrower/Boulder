@@ -70,7 +70,7 @@ public sealed class ChecklistHandler
 
     public void SendBossChecklist(ICommandSender sender, string? filter)
     {
-        if (!_getConfig().EnableChecklists)
+        if (!_getConfig().Tools.EnableChecklists)
         {
             sender.SendInfo("[SmartQoL] Boss Checklist is disabled on this server.");
             return;
@@ -132,7 +132,7 @@ public sealed class ChecklistHandler
 
     public void SendTownNpcCensus(ICommandSender sender)
     {
-        if (!_getConfig().EnableChecklists)
+        if (!_getConfig().Tools.EnableChecklists)
         {
             sender.SendInfo("[SmartQoL] Town NPC Census is disabled on this server.");
             return;

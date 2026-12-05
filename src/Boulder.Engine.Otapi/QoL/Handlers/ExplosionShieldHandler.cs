@@ -109,20 +109,20 @@ public sealed class ExplosionShieldHandler
         }
 
         QoLSettings config = _getConfig();
-        if (!config.EnableExplosionShield)
+        if (!config.World.EnableExplosionShield)
         {
             orig(self, compareSpot, radius, minI, maxI, minJ, maxJ, wallSplode, explodeHardmodeOres);
             return;
         }
 
-        if (config.BlockHostileTileExplosions && self.hostile)
+        if (config.World.BlockHostileTileExplosions && self.hostile)
         {
             return;
         }
 
-        if (config.ProtectTownsFromPlayerBombs &&
+        if (config.World.ProtectTownsFromPlayerBombs &&
             !self.hostile &&
-            SmartQoLHelpers.IsNearTownNpcHome(_engine.Npcs, compareSpot / 16f, config.ExplosionTownProtectRadiusTiles))
+            SmartQoLHelpers.IsNearTownNpcHome(_engine.Npcs, compareSpot / 16f, config.World.ExplosionTownProtectRadiusTiles))
         {
             IBoulderPlayer? owner = _context.Server.GetPlayer(self.owner);
             if (owner is { IsConnected: true })

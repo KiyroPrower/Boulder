@@ -69,7 +69,7 @@ public sealed class RadarWorldHandler
     public void SendRareRadar(ICommandSender sender, IBoulderPlayer? player)
     {
         QoLSettings config = _getConfig();
-        if (!config.EnableRadarAndWorldInfo)
+        if (!config.Tools.EnableRadarAndWorldInfo)
         {
             sender.SendInfo("[SmartQoL] Rare Creature Radar is disabled on this server.");
             return;
@@ -90,7 +90,7 @@ public sealed class RadarWorldHandler
         }
 
         found.Sort((a, b) => a.DistTiles.CompareTo(b.DistTiles));
-        int showCount = Math.Min(found.Count, config.RadarMaxResults);
+        int showCount = Math.Min(found.Count, config.Tools.RadarMaxResults);
 
         sender.SendMessage($"=== Rare Creature Radar ({found.Count} active, showing nearest {showCount}) ===", new RgbaColor(255, 215, 90));
         for (int i = 0; i < showCount; i++)
@@ -110,7 +110,7 @@ public sealed class RadarWorldHandler
 
     public void SendWorldInfo(ICommandSender sender)
     {
-        if (!_getConfig().EnableRadarAndWorldInfo)
+        if (!_getConfig().Tools.EnableRadarAndWorldInfo)
         {
             sender.SendInfo("[SmartQoL] World Info is disabled on this server.");
             return;

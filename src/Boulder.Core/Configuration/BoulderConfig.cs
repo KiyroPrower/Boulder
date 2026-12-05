@@ -196,7 +196,9 @@ public sealed class BoulderConfig
         return doc.RootElement.TryGetProperty(nameof(Gameplay), out _) &&
                doc.RootElement.TryGetProperty(nameof(Help), out _) &&
                doc.RootElement.TryGetProperty(nameof(Essentials), out _) &&
-               doc.RootElement.TryGetProperty(nameof(QoL), out _);
+               doc.RootElement.TryGetProperty(nameof(QoL), out JsonElement qolEl) &&
+               qolEl.ValueKind == JsonValueKind.Object &&
+               qolEl.TryGetProperty(nameof(QoLSettings.Combat), out _);
     }
 
     public static bool TryLoad(string filePath, out BoulderConfig? config, out string? error)

@@ -38,12 +38,12 @@ public sealed class LootMagnetHandler
         }
 
         QoLSettings config = _getConfig();
-        if (!config.EnableLootMagnet)
+        if (!config.LootAndBuffs.EnableLootMagnet)
         {
             return;
         }
 
-        long graceUntil = currentTick + (config.ThrowGraceSeconds * 60L);
+        long graceUntil = currentTick + (config.LootAndBuffs.ThrowGraceSeconds * 60L);
 
         // Give the throwing player a brief grace window so Shimmering or trading items never yanks them back
         if (evt.Player.IsConnected && evt.Player.Index >= 0 && evt.Player.Index < Main.maxPlayers)
@@ -64,7 +64,7 @@ public sealed class LootMagnetHandler
     public void Tick(long currentTick)
     {
         QoLSettings config = _getConfig();
-        if (!config.EnableLootMagnet || currentTick % config.MagnetUpdateIntervalTicks != 0)
+        if (!config.LootAndBuffs.EnableLootMagnet || currentTick % config.LootAndBuffs.MagnetUpdateIntervalTicks != 0)
         {
             return;
         }
@@ -76,9 +76,9 @@ public sealed class LootMagnetHandler
             return;
         }
 
-        float maxDistPx = config.MagnetRadiusTiles * 16f;
+        float maxDistPx = config.LootAndBuffs.MagnetRadiusTiles * 16f;
         float maxDistSq = maxDistPx * maxDistPx;
-        float pullSpeed = config.MagnetPullSpeed;
+        float pullSpeed = config.LootAndBuffs.MagnetPullSpeed;
         int maxItems = Math.Min(items.Length, Main.maxItems);
 
         for (int i = 0; i < maxItems; i++)

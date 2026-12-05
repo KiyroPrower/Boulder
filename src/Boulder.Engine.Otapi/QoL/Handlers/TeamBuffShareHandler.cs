@@ -42,7 +42,7 @@ public sealed class TeamBuffShareHandler
     public void Tick(long currentTick)
     {
         QoLSettings config = _getConfig();
-        if (!config.EnableTeamBuffShare || currentTick % 120 != 0)
+        if (!config.LootAndBuffs.EnableTeamBuffShare || currentTick % 120 != 0)
         {
             return;
         }
@@ -59,7 +59,7 @@ public sealed class TeamBuffShareHandler
             return;
         }
 
-        float maxDistPx = config.TeamShareRadiusTiles * 16f;
+        float maxDistPx = config.LootAndBuffs.TeamShareRadiusTiles * 16f;
         float maxDistSq = maxDistPx * maxDistPx;
 
         for (int a = 0; a < players.Count; a++)
@@ -133,7 +133,7 @@ public sealed class TeamBuffShareHandler
             return false;
         }
 
-        if (config.TeamShareBlacklist is { Length: > 0 } && Array.IndexOf(config.TeamShareBlacklist, buffId) >= 0)
+        if (config.LootAndBuffs.TeamShareBlacklist is { Length: > 0 } && Array.IndexOf(config.LootAndBuffs.TeamShareBlacklist, buffId) >= 0)
         {
             return false;
         }
@@ -144,7 +144,7 @@ public sealed class TeamBuffShareHandler
             return true;
         }
 
-        return config.TeamShareIncludeStations && StationBuffIds.Contains(buffId);
+        return config.LootAndBuffs.TeamShareIncludeStations && StationBuffIds.Contains(buffId);
     }
 
     private void EnsureConsumableBuffLookup()

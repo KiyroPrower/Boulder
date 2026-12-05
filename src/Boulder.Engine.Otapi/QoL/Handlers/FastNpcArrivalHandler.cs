@@ -18,12 +18,12 @@ public sealed class FastNpcArrivalHandler
     public void Tick(long currentTick)
     {
         QoLSettings config = _getConfig();
-        if (!config.EnableFastTownNpcArrival)
+        if (!config.NpcsAndSpawns.EnableFastTownNpcArrival)
         {
             return;
         }
 
-        long intervalTicks = config.FastNpcCheckIntervalSeconds * 60L;
+        long intervalTicks = config.NpcsAndSpawns.FastNpcCheckIntervalSeconds * 60L;
         if (intervalTicks <= 0 || currentTick % intervalTicks != 0)
         {
             return;
@@ -41,7 +41,7 @@ public sealed class FastNpcArrivalHandler
             return;
         }
 
-        if (!config.AllowNightTownNpcSpawn)
+        if (!config.NpcsAndSpawns.AllowNightTownNpcSpawn)
         {
             return;
         }

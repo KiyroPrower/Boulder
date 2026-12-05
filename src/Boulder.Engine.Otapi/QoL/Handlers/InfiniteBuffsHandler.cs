@@ -31,13 +31,13 @@ public sealed class InfiniteBuffsHandler
     public void Tick(long currentTick)
     {
         QoLSettings config = _getConfig();
-        if (!config.EnableInfinitePotionBuffs || currentTick % 120 != 0)
+        if (!config.LootAndBuffs.EnableInfinitePotionBuffs || currentTick % 120 != 0)
         {
             return;
         }
 
         IReadOnlyList<IBoulderPlayer> players = _context.Server.OnlinePlayers;
-        int threshold = config.InfiniteBuffStackThreshold;
+        int threshold = config.LootAndBuffs.InfiniteBuffStackThreshold;
 
         for (int p = 0; p < players.Count; p++)
         {
@@ -67,7 +67,7 @@ public sealed class InfiniteBuffsHandler
         _buffScratch.Clear();
 
         AccumulateItems(tPlayer.inventory, config);
-        if (config.InfiniteBuffsCheckBanks)
+        if (config.LootAndBuffs.InfiniteBuffsCheckBanks)
         {
             AccumulateItems(tPlayer.bank?.item, config);
             AccumulateItems(tPlayer.bank2?.item, config);
@@ -123,6 +123,6 @@ public sealed class InfiniteBuffsHandler
             return false;
         }
 
-        return config.InfiniteBuffsBlacklist is not { Length: > 0 } || Array.IndexOf(config.InfiniteBuffsBlacklist, buffId) < 0;
+        return config.LootAndBuffs.InfiniteBuffsBlacklist is not { Length: > 0 } || Array.IndexOf(config.LootAndBuffs.InfiniteBuffsBlacklist, buffId) < 0;
     }
 }

@@ -23,7 +23,7 @@ public sealed class ChestFinderHandler
     public void FindItemInChests(ICommandSender sender, IBoulderPlayer? player, string query)
     {
         QoLSettings config = _getConfig();
-        if (!config.EnableChestFinder)
+        if (!config.Tools.EnableChestFinder)
         {
             sender.SendInfo("[SmartQoL] Where's My Items (/qol find) is disabled on this server.");
             return;
@@ -58,7 +58,7 @@ public sealed class ChestFinderHandler
         }
 
         matches.Sort((a, b) => a.DistTiles.CompareTo(b.DistTiles));
-        ReportMatches(sender, player, displayQuery, originTile, matches, config.ChestFinderMaxResults);
+        ReportMatches(sender, player, displayQuery, originTile, matches, config.Tools.ChestFinderMaxResults);
     }
 
     private static List<ChestMatch> ScanChests(Chest[] chests, HashSet<int> matchingItemIds, Vector2 originTile)

@@ -27,7 +27,7 @@ public sealed class SpawnRateHandler
         _getConfig = getConfig;
         _vanillaDefaultSpawnRate = NPC.defaultSpawnRate > 0 ? NPC.defaultSpawnRate : 600;
         _vanillaDefaultMaxSpawns = NPC.defaultMaxSpawns > 0 ? NPC.defaultMaxSpawns : 5;
-        _currentMode = getConfig().DefaultSpawnRateMode;
+        _currentMode = getConfig().NpcsAndSpawns.DefaultSpawnRateMode;
     }
 
     public SpawnRateMode CurrentMode => _currentMode;
@@ -56,12 +56,12 @@ public sealed class SpawnRateHandler
     public void Tick(long currentTick)
     {
         QoLSettings config = _getConfig();
-        if (!config.EnableSpawnRateControl || currentTick % 60 != 0)
+        if (!config.NpcsAndSpawns.EnableSpawnRateControl || currentTick % 60 != 0)
         {
             return;
         }
 
-        bool bossActive = config.PauseBoostedSpawnsDuringBoss &&
+        bool bossActive = config.NpcsAndSpawns.PauseBoostedSpawnsDuringBoss &&
                           _currentMode is SpawnRateMode.Battle or SpawnRateMode.Zerg &&
                           SmartQoLHelpers.IsAnyBossActive(_engine.Npcs);
 
@@ -85,7 +85,7 @@ public sealed class SpawnRateHandler
 
     private void ApplyCurrentValues()
     {
-        if (!_getConfig().EnableSpawnRateControl || _pausedForBoss)
+        if (!_getConfig().NpcsAndSpawns.EnableSpawnRateControl || _pausedForBoss)
         {
             NPC.defaultSpawnRate = _vanillaDefaultSpawnRate;
             NPC.defaultMaxSpawns = _vanillaDefaultMaxSpawns;

@@ -16,12 +16,17 @@ public sealed class WorldTweaksHandler
     private delegate void DetourSeasonCheck(OrigSeasonCheck orig);
 
     private readonly Func<QoLSettings> _getConfig;
+    private readonly Func<BoulderConfig.GameplaySettings> _getGameplay;
     private readonly ILogger _logger;
     private readonly List<IMethodHookHandle> _hookHandles = new();
 
-    public WorldTweaksHandler(Func<QoLSettings> getConfig, ILogger logger)
+    public WorldTweaksHandler(
+        Func<QoLSettings> getConfig,
+        Func<BoulderConfig.GameplaySettings> getGameplay,
+        ILogger logger)
     {
         _getConfig = getConfig;
+        _getGameplay = getGameplay;
         _logger = logger;
     }
 
@@ -82,12 +87,12 @@ public sealed class WorldTweaksHandler
     public void ApplySeasonalOverrides()
     {
         QoLSettings config = _getConfig();
-        if (config.ForceHalloween)
+        if (config.World.ForceHalloween)
         {
             Main.halloween = true;
         }
 
-        if (config.ForceChristmas)
+        if (config.World.ForceChristmas)
         {
             Main.xMas = true;
         }
@@ -101,12 +106,12 @@ public sealed class WorldTweaksHandler
         }
 
         QoLSettings config = _getConfig();
-        if (config.ForceHalloween && !Main.halloween)
+        if (config.World.ForceHalloween && !Main.halloween)
         {
             Main.halloween = true;
         }
 
-        if (config.ForceChristmas && !Main.xMas)
+        if (config.World.ForceChristmas && !Main.xMas)
         {
             Main.xMas = true;
         }
@@ -116,7 +121,7 @@ public sealed class WorldTweaksHandler
             return;
         }
 
-        float mult = config.FallenStarMultiplier;
+        float mult = config.World.FallenStarMultiplier;
         if (mult > 1.0f && Star.starfallBoost < mult)
         {
             Star.starfallBoost = mult;
@@ -154,7 +159,7 @@ public sealed class WorldTweaksHandler
 
     private bool OnDropMeteor(OrigDropMeteor orig, bool spawnUnderGround)
     {
-        if (_getConfig().DisableMeteorDrops)
+        if (_getGameplay().DisableMeteorDrops)
         {
             return false;
         }
@@ -164,7 +169,7 @@ public sealed class WorldTweaksHandler
 
     private bool OnMeteor(OrigMeteor orig, int i, int j, bool ignorePlayers)
     {
-        if (_getConfig().DisableMeteorDrops)
+        if (_getGameplay().DisableMeteorDrops)
         {
             return false;
         }
@@ -174,7 +179,7 @@ public sealed class WorldTweaksHandler
 
     private void OnCheckHalloween(OrigSeasonCheck orig)
     {
-        if (_getConfig().ForceHalloween)
+        if (_getConfig().World.ForceHalloween)
         {
             Main.halloween = true;
             return;
@@ -185,7 +190,7 @@ public sealed class WorldTweaksHandler
 
     private void OnCheckXMas(OrigSeasonCheck orig)
     {
-        if (_getConfig().ForceChristmas)
+        if (_getConfig().World.ForceChristmas)
         {
             Main.xMas = true;
             return;

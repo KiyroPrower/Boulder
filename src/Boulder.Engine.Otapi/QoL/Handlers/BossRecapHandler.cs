@@ -29,7 +29,7 @@ public sealed class BossRecapHandler
     public void OnNpcHurt(NpcHurtEvent evt)
     {
         QoLSettings config = _getConfig();
-        if (!config.EnableBossRecap || evt.Attacker is null)
+        if (!config.Combat.EnableBossRecap || evt.Attacker is null)
         {
             return;
         }
@@ -65,7 +65,7 @@ public sealed class BossRecapHandler
             return;
         }
 
-        if (!config.EnableBossRecap || tracker.DamageByPlayer.Count == 0)
+        if (!config.Combat.EnableBossRecap || tracker.DamageByPlayer.Count == 0)
         {
             return;
         }
@@ -82,7 +82,7 @@ public sealed class BossRecapHandler
             return;
         }
 
-        string summary = FormatRecapMessage(tracker, seconds, totalDamage, config.BossRecapTopPlayers);
+        string summary = FormatRecapMessage(tracker, seconds, totalDamage, config.Combat.BossRecapTopPlayers);
         _context.Server.Broadcast(summary, new RgbaColor(255, 215, 90));
     }
 

@@ -36,7 +36,7 @@ public sealed class SmartSleepHandler
     public void Tick(long currentTick)
     {
         QoLSettings config = _getConfig();
-        if (!config.EnableSmartSleep)
+        if (!config.World.EnableSmartSleep)
         {
             _isAccelerating = false;
             return;
@@ -44,7 +44,7 @@ public sealed class SmartSleepHandler
 
         if (currentTick % 30 == 0)
         {
-            _bossActiveCached = config.PauseSleepDuringBossFight && SmartQoLHelpers.IsAnyBossActive(_engine.Npcs);
+            _bossActiveCached = config.World.PauseSleepDuringBossFight && SmartQoLHelpers.IsAnyBossActive(_engine.Npcs);
         }
 
         if (currentTick % 10 == 0)
@@ -84,14 +84,14 @@ public sealed class SmartSleepHandler
 
         string targetPeriod = Main.dayTime ? "dusk" : "dawn";
         _context.Server.Broadcast(
-            $"[SmartQoL] Smart Sleep active ({_sleepingCount}/{_onlineCount} sleeping) — accelerating time ({config.SleepSpeedMultiplier}x) toward {targetPeriod}...",
+            $"[SmartQoL] Smart Sleep active ({_sleepingCount}/{_onlineCount} sleeping) — accelerating time ({config.World.SleepSpeedMultiplier}x) toward {targetPeriod}...",
             new RgbaColor(145, 200, 255));
     }
 
     private void AdvanceAcceleratedTime(QoLSettings config, long currentTick)
     {
         double maxTime = (Main.dayTime ? Main.dayLength : Main.nightLength) - 10.0;
-        double extraStep = config.SleepSpeedMultiplier - 1;
+        double extraStep = config.World.SleepSpeedMultiplier - 1;
         if (Main.time + extraStep < maxTime)
         {
             Main.time += extraStep;
@@ -133,6 +133,6 @@ public sealed class SmartSleepHandler
 
         _onlineCount = online;
         _sleepingCount = sleeping;
-        _requiredCount = online == 0 ? 1 : Math.Max(1, (int)Math.Ceiling(online * config.SleepRequiredPercentage));
+        _requiredCount = online == 0 ? 1 : Math.Max(1, (int)Math.Ceiling(online * config.World.SleepRequiredPercentage));
     }
 }

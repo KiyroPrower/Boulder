@@ -38,7 +38,7 @@ public sealed class AutoReplantHandler
         }
 
         QoLSettings config = _getConfig();
-        if (!config.EnableAutoReplant || player.Index < 0 || player.Index >= Main.maxPlayers)
+        if (!config.World.EnableAutoReplant || player.Index < 0 || player.Index >= Main.maxPlayers)
         {
             return;
         }
@@ -57,7 +57,7 @@ public sealed class AutoReplantHandler
             return;
         }
 
-        if (!TryGetSaplingForTree(evt.ExistingTileType, config.AutoReplantGemtrees, out int saplingTile, out int style))
+        if (!TryGetSaplingForTree(evt.ExistingTileType, config.World.AutoReplantGemtrees, out int saplingTile, out int style))
         {
             return;
         }

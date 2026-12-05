@@ -17,17 +17,17 @@ public sealed class BiomeSpreadHandler
     private delegate void DetourSpreadGrass(OrigSpreadGrass orig, int i, int j, int dirt, int grass, bool repeat, TileColorCache color);
 
     private readonly IBoulderEngineAccess _engine;
-    private readonly Func<QoLSettings> _getConfig;
+    private readonly Func<BoulderConfig> _getRootConfig;
     private readonly ILogger _logger;
     private readonly List<IMethodHookHandle> _hookHandles = new();
 
     public BiomeSpreadHandler(
         IBoulderEngineAccess engine,
-        Func<QoLSettings> getConfig,
+        Func<BoulderConfig> getRootConfig,
         ILogger logger)
     {
         _engine = engine;
-        _getConfig = getConfig;
+        _getRootConfig = getRootConfig;
         _logger = logger;
     }
 
@@ -91,8 +91,8 @@ public sealed class BiomeSpreadHandler
 
     private void OnHardUpdateWorld(OrigHardUpdateWorld orig, int i, int j)
     {
-        QoLSettings config = _getConfig();
-        if (config.EnableBiomeSpreadControl && ShouldBlockSpread(i, j, config))
+        BoulderConfig root = _getRootConfig();
+        if (ShouldBlockSpread(i, j, root))
         {
             return;
         }
@@ -102,8 +102,8 @@ public sealed class BiomeSpreadHandler
 
     private void OnSpreadGrass(OrigSpreadGrass orig, int i, int j, int dirt, int grass, bool repeat, TileColorCache color)
     {
-        QoLSettings config = _getConfig();
-        if (config.EnableBiomeSpreadControl && IsEvilOrHallowGrass(grass) && ShouldBlockSpread(i, j, config))
+        BoulderConfig root = _getRootConfig();
+        if (IsEvilOrHallowGrass(grass) && ShouldBlockSpread(i, j, root))
         {
             return;
         }
@@ -111,9 +111,10 @@ public sealed class BiomeSpreadHandler
         orig(i, j, dirt, grass, repeat, color);
     }
 
-    private bool ShouldBlockSpread(int tileX, int tileY, QoLSettings config) =>
-        config.BlockAllBiomeSpread ||
-        SmartQoLHelpers.IsNearTownNpcHome(_engine.Npcs, new Vector2(tileX, tileY), config.ProtectTownsRadiusTiles);
+    private bool ShouldBlockSpread(int tileX, int tileY, BoulderConfig root) =>
+        root.Gameplay.DisableEvilBiomeSpread ||
+        (root.QoL.World.ProtectTownsFromBiomeSpread &&
+         SmartQoLHelpers.IsNearTownNpcHome(_engine.Npcs, new Vector2(tileX, tileY), root.QoL.World.ProtectTownsRadiusTiles));
 
     private static bool IsEvilOrHallowGrass(int grassTileType)
     {

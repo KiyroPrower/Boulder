@@ -142,13 +142,13 @@ public sealed class BoulderQoLService : IDisposable
         _keepBuffs = new KeepBuffsHandler(_context, _engine, () => _config, GetOrCreatePlayerState);
         _infiniteBuffs = new InfiniteBuffsHandler(_context, _engine, () => _config, GetOrCreatePlayerState);
         _chestFinder = new ChestFinderHandler(_engine, () => _config);
-        _biomeSpread = new BiomeSpreadHandler(_engine, () => _config, _context.Logger);
+        _biomeSpread = new BiomeSpreadHandler(_engine, () => _rootConfig, _context.Logger);
         _checklist = new ChecklistHandler(_engine, () => _config);
         _npcProtection = new NpcProtectionHandler(_engine, () => _config, _context.Logger);
         _teamBuffShare = new TeamBuffShareHandler(_context, _engine, () => _config, GetOrCreatePlayerState);
         _autoDoors = new AutoDoorHandler(_context, _engine, () => _config, GetOrCreatePlayerState);
         _bossEvents = new BossEventHandler(_context, _engine, () => _config);
-        _worldTweaks = new WorldTweaksHandler(() => _config, _context.Logger);
+        _worldTweaks = new WorldTweaksHandler(() => _config, () => _rootConfig.Gameplay, _context.Logger);
         _autoReplant = new AutoReplantHandler(_context, _engine, () => _config, GetOrCreatePlayerState);
         _arenaBuffs = new ArenaBuffsHandler(_context, _engine, () => _config, GetOrCreatePlayerState);
         _spawnRate = new SpawnRateHandler(_context, _engine, () => _config);
@@ -225,16 +225,16 @@ public sealed class BoulderQoLService : IDisposable
     }
 
     private PlayerQoLState CreateDefaultPlayerState() => new(
-        _config.DefaultMagnetMode,
-        _config.DefaultBlockTombstones,
-        _config.DefaultStationAuraEnabled,
-        _config.DefaultKeepBuffsOnDeath,
-        _config.DefaultInfiniteBuffsEnabled,
-        _config.DefaultTeamBuffShareEnabled,
-        _config.DefaultAutoDoorsEnabled,
-        _config.DefaultAutoReplantEnabled,
-        _config.DefaultArenaBuffsEnabled,
-        _config.DefaultCritterProtectionEnabled);
+        _config.LootAndBuffs.DefaultMagnetMode,
+        _config.World.DefaultBlockTombstones,
+        _config.LootAndBuffs.DefaultStationAuraEnabled,
+        _config.LootAndBuffs.DefaultKeepBuffsOnDeath,
+        _config.LootAndBuffs.DefaultInfiniteBuffsEnabled,
+        _config.LootAndBuffs.DefaultTeamBuffShareEnabled,
+        _config.World.DefaultAutoDoorsEnabled,
+        _config.World.DefaultAutoReplantEnabled,
+        _config.LootAndBuffs.DefaultArenaBuffsEnabled,
+        _config.NpcsAndSpawns.DefaultCritterProtectionEnabled);
 
     private PlayerQoLState? GetOrCreatePlayerState(int playerIndex)
     {
@@ -328,7 +328,7 @@ public sealed class BoulderQoLService : IDisposable
             _rootConfig.QoL = reloaded.QoL;
             _config = reloaded.QoL;
 
-            if (!_config.EnableSpawnRateControl)
+            if (!_config.NpcsAndSpawns.EnableSpawnRateControl)
             {
                 _spawnRate?.RestoreVanillaDefaults();
             }

@@ -65,14 +65,14 @@ public sealed class NpcProtectionHandler
     private void OnNpcCheckDead(OrigNpcCheckDead orig, NPC self)
     {
         QoLSettings config = _getConfig();
-        if (!config.EnableImmortalTownNpcs || self is not { active: true, townNPC: true } || self.life > 0)
+        if (!config.NpcsAndSpawns.EnableImmortalTownNpcs || self is not { active: true, townNPC: true } || self.life > 0)
         {
             orig(self);
             return;
         }
 
         // Preserve vanilla Wall of Flesh & Skeletron voodoo doll sacrifices so progression is never softlocked
-        if (config.AllowVoodooSacrifice && IsVoodooSacrifice(self))
+        if (config.NpcsAndSpawns.AllowVoodooSacrifice && IsVoodooSacrifice(self))
         {
             orig(self);
             return;

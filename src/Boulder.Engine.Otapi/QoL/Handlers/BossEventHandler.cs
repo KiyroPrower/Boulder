@@ -47,7 +47,7 @@ public sealed class BossEventHandler
     public void OnNpcSpawn(NpcSpawnEvent evt)
     {
         QoLSettings config = _getConfig();
-        if (!config.EnableBossSummonRefund || evt.NpcIndex < 0 || evt.NpcIndex >= Main.maxNPCs)
+        if (!config.Combat.EnableBossSummonRefund || evt.NpcIndex < 0 || evt.NpcIndex >= Main.maxNPCs)
         {
             return;
         }
@@ -115,7 +115,7 @@ public sealed class BossEventHandler
             escaped ??= new List<int>();
             escaped.Add(idx);
 
-            if (config.EnableBossSummonRefund)
+            if (config.Combat.EnableBossSummonRefund)
             {
                 RefundSummon(info.SummonerIndex, info.SummonerName, info.ItemId);
             }
@@ -132,7 +132,7 @@ public sealed class BossEventHandler
 
     public void CancelActiveEvents(ICommandSender caller)
     {
-        if (!_getConfig().EnableCancelEventCommand)
+        if (!_getConfig().Combat.EnableCancelEventCommand)
         {
             caller.SendInfo("[SmartQoL] /qol cancelevent is disabled in configuration.");
             return;

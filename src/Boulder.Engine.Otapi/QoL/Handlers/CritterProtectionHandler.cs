@@ -33,7 +33,7 @@ public sealed class CritterProtectionHandler
         }
 
         QoLSettings config = _getConfig();
-        if (!config.EnableCritterProtection)
+        if (!config.NpcsAndSpawns.EnableCritterProtection)
         {
             return;
         }
@@ -73,7 +73,7 @@ public sealed class CritterProtectionHandler
     {
         if (npcType == NPCID.EmpressButterfly)
         {
-            return config.ProtectPrismaticLacewing;
+            return config.NpcsAndSpawns.ProtectPrismaticLacewing;
         }
 
         return npcType >= 0 &&

@@ -31,7 +31,7 @@ public sealed class StructureLocatorHandler
     public void LocateTarget(ICommandSender sender, IBoulderPlayer? player, string targetArg, long currentTick)
     {
         QoLSettings config = _getConfig();
-        if (!config.EnableStructureLocator)
+        if (!config.Tools.EnableStructureLocator)
         {
             sender.SendInfo("[SmartQoL] Structure & Resource Locator is disabled on this server.");
             return;
@@ -80,7 +80,7 @@ public sealed class StructureLocatorHandler
             return true;
         }
 
-        long cooldownTicks = (long)config.StructureLocatorCooldownSeconds * 60L;
+        long cooldownTicks = (long)config.Tools.StructureLocatorCooldownSeconds * 60L;
         if (cooldownTicks > 0 && state.LastLocateTick > 0)
         {
             long elapsed = currentTick - state.LastLocateTick;

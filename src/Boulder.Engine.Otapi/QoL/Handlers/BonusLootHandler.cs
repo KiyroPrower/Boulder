@@ -43,7 +43,7 @@ public sealed class BonusLootHandler
         }
 
         QoLSettings config = _getConfig();
-        if (!config.EnableBonusMobLoot)
+        if (!config.Combat.EnableBonusMobLoot)
         {
             return;
         }
@@ -60,7 +60,7 @@ public sealed class BonusLootHandler
             return;
         }
 
-        float chance = npc!.boss ? config.BonusBossLootChance : config.BonusMobLootChance;
+        float chance = npc!.boss ? config.Combat.BonusBossLootChance : config.Combat.BonusMobLootChance;
         if (chance <= 0f || Random.Shared.NextDouble() >= chance)
         {
             return;

@@ -27,7 +27,7 @@ public sealed class TombstoneHandler
         }
 
         QoLSettings config = _getConfig();
-        if (!config.EnableAntiTombstone)
+        if (!config.World.EnableAntiTombstone)
         {
             return;
         }

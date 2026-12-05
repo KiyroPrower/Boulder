@@ -45,7 +45,7 @@ public sealed class ArenaBuffsHandler
     public void Tick(long currentTick)
     {
         QoLSettings config = _getConfig();
-        if (!config.EnablePortableArenaBuffs || currentTick % 120 != 0)
+        if (!config.LootAndBuffs.EnablePortableArenaBuffs || currentTick % 120 != 0)
         {
             return;
         }
@@ -65,7 +65,7 @@ public sealed class ArenaBuffsHandler
                 continue;
             }
 
-            int mask = ScanPlayerArenaItems(tPlayer, config.PortableArenaCheckBanks);
+            int mask = ScanPlayerArenaItems(tPlayer, config.LootAndBuffs.PortableArenaCheckBanks);
             if (mask == 0)
             {
                 continue;

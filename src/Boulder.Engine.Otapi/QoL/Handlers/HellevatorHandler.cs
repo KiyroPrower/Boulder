@@ -42,7 +42,7 @@ public sealed class HellevatorHandler
     public void StartHellevator(ICommandSender sender, IBoulderPlayer? player, int? requestedWidth)
     {
         QoLSettings config = _getConfig();
-        if (!config.EnableHellevatorBuilder)
+        if (!config.Tools.EnableHellevatorBuilder)
         {
             sender.SendInfo("[SmartQoL] Instant Hellevator Builder is disabled on this server.");
             return;
@@ -63,7 +63,7 @@ public sealed class HellevatorHandler
             }
         }
 
-        int width = Math.Clamp(requestedWidth ?? config.HellevatorDefaultWidth, 2, 5);
+        int width = Math.Clamp(requestedWidth ?? config.Tools.HellevatorDefaultWidth, 2, 5);
         int centerX = (int)(tPlayer.Center.X / 16f);
         int leftX = centerX - (width / 2);
         int rightX = leftX + width - 1;
@@ -93,8 +93,8 @@ public sealed class HellevatorHandler
             StartY = startY,
             EndY = endY,
             CurrentY = startY,
-            PlaceRope = config.HellevatorPlaceRope,
-            PlaceTorches = config.HellevatorPlaceTorches
+            PlaceRope = config.Tools.HellevatorPlaceRope,
+            PlaceTorches = config.Tools.HellevatorPlaceTorches
         });
 
         player.SendSuccess(

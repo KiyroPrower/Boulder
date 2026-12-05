@@ -27,7 +27,7 @@ public sealed class PortableNurseHandler
     public void TryHealPlayer(ICommandSender sender, IBoulderPlayer? player, long currentTick)
     {
         QoLSettings config = _getConfig();
-        if (!config.EnablePortableNurse)
+        if (!config.Combat.EnablePortableNurse)
         {
             sender.SendInfo("[SmartQoL] Portable Nurse Heal is disabled on this server.");
             return;
@@ -79,13 +79,13 @@ public sealed class PortableNurseHandler
             return false;
         }
 
-        if (config.RequireNurseAlive && !NPC.AnyNPCs(NPCID.Nurse))
+        if (config.Combat.RequireNurseAlive && !NPC.AnyNPCs(NPCID.Nurse))
         {
             player.SendError("[SmartQoL] The Nurse must be moved into your world to use /qol heal.");
             return false;
         }
 
-        if (!config.AllowNurseHealDuringBoss && SmartQoLHelpers.IsAnyBossActive(_engine.Npcs))
+        if (!config.Combat.AllowNurseHealDuringBoss && SmartQoLHelpers.IsAnyBossActive(_engine.Npcs))
         {
             player.SendError("[SmartQoL] Portable Nurse Heal is disabled during active boss fights.");
             return false;
@@ -98,7 +98,7 @@ public sealed class PortableNurseHandler
             return false;
         }
 
-        long cooldownTicks = (long)config.PortableNurseCooldownSeconds * 60L;
+        long cooldownTicks = (long)config.Combat.PortableNurseCooldownSeconds * 60L;
         if (cooldownTicks > 0 && state.LastNurseHealTick > 0)
         {
             long elapsed = currentTick - state.LastNurseHealTick;

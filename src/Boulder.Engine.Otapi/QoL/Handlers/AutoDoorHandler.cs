@@ -31,7 +31,7 @@ public sealed class AutoDoorHandler
     public void Tick(long currentTick)
     {
         QoLSettings config = _getConfig();
-        if (!config.EnableAutoDoors || currentTick % 10 != 0 || _engine.Tiles.Width <= 0)
+        if (!config.World.EnableAutoDoors || currentTick % 10 != 0 || _engine.Tiles.Width <= 0)
         {
             return;
         }

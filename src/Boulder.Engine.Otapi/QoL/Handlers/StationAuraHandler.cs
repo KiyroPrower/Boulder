@@ -48,7 +48,7 @@ public sealed class StationAuraHandler
     public void Tick(long currentTick)
     {
         QoLSettings config = _getConfig();
-        if (!config.EnableStationAura || currentTick % config.StationScanIntervalTicks != 0)
+        if (!config.LootAndBuffs.EnableStationAura || currentTick % config.LootAndBuffs.StationScanIntervalTicks != 0)
         {
             return;
         }
@@ -59,8 +59,8 @@ public sealed class StationAuraHandler
             return;
         }
 
-        int radius = config.StationScanRadiusTiles;
-        int buffTicks = config.StationBuffDurationMinutes * 60 * 60;
+        int radius = config.LootAndBuffs.StationScanRadiusTiles;
+        int buffTicks = config.LootAndBuffs.StationBuffDurationMinutes * 60 * 60;
 
         for (int p = 0; p < players.Count; p++)
         {

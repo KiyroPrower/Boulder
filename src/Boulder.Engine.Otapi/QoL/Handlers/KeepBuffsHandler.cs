@@ -39,7 +39,7 @@ public sealed class KeepBuffsHandler
         }
 
         QoLSettings config = _getConfig();
-        if (!config.EnableKeepBuffsOnDeath || !SmartQoLHelpers.TryGetNativePlayer(evt.Player, _engine, out _, requireAlive: true))
+        if (!config.LootAndBuffs.EnableKeepBuffsOnDeath || !SmartQoLHelpers.TryGetNativePlayer(evt.Player, _engine, out _, requireAlive: true))
         {
             return;
         }
@@ -84,7 +84,7 @@ public sealed class KeepBuffsHandler
         }
 
         QoLSettings config = _getConfig();
-        if (!config.EnableKeepBuffsOnDeath || !SmartQoLHelpers.TryGetNativePlayer(evt.Player, _engine, out Player tPlayer))
+        if (!config.LootAndBuffs.EnableKeepBuffsOnDeath || !SmartQoLHelpers.TryGetNativePlayer(evt.Player, _engine, out Player tPlayer))
         {
             return;
         }
@@ -103,7 +103,7 @@ public sealed class KeepBuffsHandler
     public void OnPlayerRespawn(PlayerRespawnEvent evt, long currentTick)
     {
         QoLSettings config = _getConfig();
-        if (!config.EnableKeepBuffsOnDeath || !evt.Player.IsConnected)
+        if (!config.LootAndBuffs.EnableKeepBuffsOnDeath || !evt.Player.IsConnected)
         {
             return;
         }
@@ -120,7 +120,7 @@ public sealed class KeepBuffsHandler
     public void Tick(long currentTick)
     {
         QoLSettings config = _getConfig();
-        if (!config.EnableKeepBuffsOnDeath)
+        if (!config.LootAndBuffs.EnableKeepBuffsOnDeath)
         {
             return;
         }
@@ -185,7 +185,7 @@ public sealed class KeepBuffsHandler
     private void SaveRestorableBuffsForRespawn(PlayerQoLState state, QoLSettings config, long currentTick)
     {
         state.SavedDeathBuffs.Clear();
-        int minTicks = config.KeepBuffsMinRestoredSeconds * 60;
+        int minTicks = config.LootAndBuffs.KeepBuffsMinRestoredSeconds * 60;
 
         foreach (var kv in state.TrackedBuffExpiresAtTick)
         {
@@ -195,7 +195,7 @@ public sealed class KeepBuffsHandler
                 continue;
             }
 
-            long remainingLong = config.KeepBuffsFullDuration
+            long remainingLong = config.LootAndBuffs.KeepBuffsFullDuration
                 ? GetDefaultDurationTicks(buffId, config)
                 : kv.Value - currentTick;
 
@@ -308,7 +308,7 @@ public sealed class KeepBuffsHandler
             return duration;
         }
 
-        return config.KeepBuffsFallbackMinutes * 60 * 60;
+        return config.LootAndBuffs.KeepBuffsFallbackMinutes * 60 * 60;
     }
 
     private void EnsureBuffDurationLookup()
@@ -350,6 +350,6 @@ public sealed class KeepBuffsHandler
             return false;
         }
 
-        return config.KeepBuffsBlacklist is not { Length: > 0 } || Array.IndexOf(config.KeepBuffsBlacklist, buffId) < 0;
+        return config.LootAndBuffs.KeepBuffsBlacklist is not { Length: > 0 } || Array.IndexOf(config.LootAndBuffs.KeepBuffsBlacklist, buffId) < 0;
     }
 }

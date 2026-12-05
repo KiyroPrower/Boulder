@@ -147,21 +147,21 @@ public sealed class QoLCommands
         SpawnRateHandler? spawn = _getSpawnRate();
 
         ctx.ReplyInfo(
-            $"[SmartQoL v2.2] Core — BossRecap: {OnOff(cfg.EnableBossRecap)} | LootMagnet: {OnOff(cfg.EnableLootMagnet)} | " +
-            $"StationAura: {OnOff(cfg.EnableStationAura)} | AntiTombstone: {OnOff(cfg.EnableAntiTombstone)} | " +
-            $"SmartSleep: {OnOff(cfg.EnableSmartSleep)} ({cfg.SleepSpeedMultiplier}x) | KeepBuffs: {OnOff(cfg.EnableKeepBuffsOnDeath)}");
+            $"[SmartQoL v2.2] Core — BossRecap: {OnOff(cfg.Combat.EnableBossRecap)} | LootMagnet: {OnOff(cfg.LootAndBuffs.EnableLootMagnet)} | " +
+            $"StationAura: {OnOff(cfg.LootAndBuffs.EnableStationAura)} | AntiTombstone: {OnOff(cfg.World.EnableAntiTombstone)} | " +
+            $"SmartSleep: {OnOff(cfg.World.EnableSmartSleep)} ({cfg.World.SleepSpeedMultiplier}x) | KeepBuffs: {OnOff(cfg.LootAndBuffs.EnableKeepBuffsOnDeath)}");
 
         ctx.ReplyInfo(
-            $"[SmartQoL v2.2] World — InfBuffs({cfg.InfiniteBuffStackThreshold}+): {OnOff(cfg.EnableInfinitePotionBuffs)} | " +
-            $"NoEvilSpread: {OnOff(cfg.EnableBiomeSpreadControl)} | ImmortalNPCs: {OnOff(cfg.EnableImmortalTownNpcs)} | " +
-            $"FastNPCs: {OnOff(cfg.EnableFastTownNpcArrival)} | FastTrees: {OnOff(cfg.EnableFastSaplingGrowth)} | " +
-            $"BonusLoot: {OnOff(cfg.EnableBonusMobLoot)} ({cfg.BonusMobLootChance * 100f:0}%) | ExplosionShield: {OnOff(cfg.EnableExplosionShield)}");
+            $"[SmartQoL v2.2] World — InfBuffs({cfg.LootAndBuffs.InfiniteBuffStackThreshold}+): {OnOff(cfg.LootAndBuffs.EnableInfinitePotionBuffs)} | " +
+            $"NoEvilSpread: {OnOff(cfg.World.ProtectTownsFromBiomeSpread)} | ImmortalNPCs: {OnOff(cfg.NpcsAndSpawns.EnableImmortalTownNpcs)} | " +
+            $"FastNPCs: {OnOff(cfg.NpcsAndSpawns.EnableFastTownNpcArrival)} | FastTrees: {OnOff(cfg.World.EnableFastSaplingGrowth)} | " +
+            $"BonusLoot: {OnOff(cfg.Combat.EnableBonusMobLoot)} ({cfg.Combat.BonusMobLootChance * 100f:0}%) | ExplosionShield: {OnOff(cfg.World.EnableExplosionShield)}");
 
         ctx.ReplyInfo(
-            $"[SmartQoL v2.2] Utility — PortableNurse: {OnOff(cfg.EnablePortableNurse)} | Locator: {OnOff(cfg.EnableStructureLocator)} | " +
-            $"Hellevator: {OnOff(cfg.EnableHellevatorBuilder)} | SpawnMode: {(spawn?.CurrentMode.ToString() ?? "Normal")} | Stars: {cfg.FallenStarMultiplier:0.#}x");
+            $"[SmartQoL v2.2] Utility — PortableNurse: {OnOff(cfg.Combat.EnablePortableNurse)} | Locator: {OnOff(cfg.Tools.EnableStructureLocator)} | " +
+            $"Hellevator: {OnOff(cfg.Tools.EnableHellevatorBuilder)} | SpawnMode: {(spawn?.CurrentMode.ToString() ?? "Normal")} | Stars: {cfg.World.FallenStarMultiplier:0.#}x");
 
-        if (sleep is not null && cfg.EnableSmartSleep && sleep.OnlineCount > 0)
+        if (sleep is not null && cfg.World.EnableSmartSleep && sleep.OnlineCount > 0)
         {
             ctx.ReplyInfo(
                 $"[SmartQoL] Sleep Status: {sleep.SleepingCount}/{sleep.OnlineCount} sleeping (need {sleep.RequiredCount}, active: {(sleep.IsAccelerating ? "Yes" : "No")})");
@@ -264,7 +264,7 @@ public sealed class QoLCommands
 
     private void HandleMagnet(CommandContext ctx)
     {
-        if (!ValidatePersonalToggle(ctx, _getConfig().EnableLootMagnet, "Loot Magnet", out PlayerQoLState? state))
+        if (!ValidatePersonalToggle(ctx, _getConfig().LootAndBuffs.EnableLootMagnet, "Loot Magnet", out PlayerQoLState? state))
         {
             return;
         }
@@ -276,13 +276,13 @@ public sealed class QoLCommands
         }
 
         state.MagnetMode = nextMode;
-        ctx.ReplySuccess($"[SmartQoL] Loot Magnet set to: {nextMode} (throw grace: {_getConfig().ThrowGraceSeconds}s).");
+        ctx.ReplySuccess($"[SmartQoL] Loot Magnet set to: {nextMode} (throw grace: {_getConfig().LootAndBuffs.ThrowGraceSeconds}s).");
     }
 
     private void HandleGraves(CommandContext ctx) =>
         HandleBooleanToggle(
             ctx,
-            _getConfig().EnableAntiTombstone,
+            _getConfig().World.EnableAntiTombstone,
             "Anti-Tombstone Shield",
             "Usage: /qol graves [on|off]",
             s => s.BlockTombstones,
@@ -293,7 +293,7 @@ public sealed class QoLCommands
     private void HandleStations(CommandContext ctx) =>
         HandleBooleanToggle(
             ctx,
-            _getConfig().EnableStationAura,
+            _getConfig().LootAndBuffs.EnableStationAura,
             "Auto-Station Buff Aura",
             "Usage: /qol stations [on|off]",
             s => s.StationAuraEnabled,
@@ -304,7 +304,7 @@ public sealed class QoLCommands
     private void HandleKeepBuffs(CommandContext ctx) =>
         HandleBooleanToggle(
             ctx,
-            _getConfig().EnableKeepBuffsOnDeath,
+            _getConfig().LootAndBuffs.EnableKeepBuffsOnDeath,
             "Keep Buffs on Death",
             "Usage: /qol keepbuffs [on|off]",
             s => s.KeepBuffsOnDeath,
@@ -315,18 +315,18 @@ public sealed class QoLCommands
     private void HandleInfiniteBuffs(CommandContext ctx) =>
         HandleBooleanToggle(
             ctx,
-            _getConfig().EnableInfinitePotionBuffs,
+            _getConfig().LootAndBuffs.EnableInfinitePotionBuffs,
             "30-Stack Infinite Potion Buffs",
             "Usage: /qol infbuffs [on|off]",
             s => s.InfiniteBuffsEnabled,
             (s, v) => s.InfiniteBuffsEnabled = v,
-            $"[SmartQoL] Infinite Potion Buffs ({_getConfig().InfiniteBuffStackThreshold}+ stack) ENABLED.",
+            $"[SmartQoL] Infinite Potion Buffs ({_getConfig().LootAndBuffs.InfiniteBuffStackThreshold}+ stack) ENABLED.",
             "[SmartQoL] Infinite Potion Buffs DISABLED.");
 
     private void HandleTeamShare(CommandContext ctx) =>
         HandleBooleanToggle(
             ctx,
-            _getConfig().EnableTeamBuffShare,
+            _getConfig().LootAndBuffs.EnableTeamBuffShare,
             "Team Buff Sharing",
             "Usage: /qol teamshare [on|off]",
             s => s.TeamBuffShareEnabled,
@@ -337,7 +337,7 @@ public sealed class QoLCommands
     private void HandleAutoDoors(CommandContext ctx) =>
         HandleBooleanToggle(
             ctx,
-            _getConfig().EnableAutoDoors,
+            _getConfig().World.EnableAutoDoors,
             "Auto-Open/Close Doors",
             "Usage: /qol doors [on|off]",
             s => s.AutoDoorsEnabled,
@@ -348,7 +348,7 @@ public sealed class QoLCommands
     private void HandleAutoReplant(CommandContext ctx) =>
         HandleBooleanToggle(
             ctx,
-            _getConfig().EnableAutoReplant,
+            _getConfig().World.EnableAutoReplant,
             "Auto-Replant Trees & Gemtrees",
             "Usage: /qol replant [on|off]",
             s => s.AutoReplantEnabled,
@@ -359,7 +359,7 @@ public sealed class QoLCommands
     private void HandlePortableArena(CommandContext ctx) =>
         HandleBooleanToggle(
             ctx,
-            _getConfig().EnablePortableArenaBuffs,
+            _getConfig().LootAndBuffs.EnablePortableArenaBuffs,
             "Portable Arena Buffs",
             "Usage: /qol arena [on|off]",
             s => s.PortableArenaBuffsEnabled,
@@ -370,7 +370,7 @@ public sealed class QoLCommands
     private void HandleCritters(CommandContext ctx) =>
         HandleBooleanToggle(
             ctx,
-            _getConfig().EnableCritterProtection,
+            _getConfig().NpcsAndSpawns.EnableCritterProtection,
             "Critter Companionship Shield",
             "Usage: /qol critters [on|off]",
             s => s.CritterProtectionEnabled,
@@ -407,7 +407,7 @@ public sealed class QoLCommands
             return;
         }
 
-        if (!_getConfig().EnableSpawnRateControl)
+        if (!_getConfig().NpcsAndSpawns.EnableSpawnRateControl)
         {
             ctx.ReplyInfo("[SmartQoL] Spawn Rate Control is disabled in configuration.");
             return;
