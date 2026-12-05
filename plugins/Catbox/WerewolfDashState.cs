@@ -1,4 +1,4 @@
-namespace Challenger.WerewolfDash;
+namespace Catbox;
 
 /// <summary>Phases of a Werewolf's Challenger Mode dash cycle.</summary>
 public enum WerewolfDashPhase

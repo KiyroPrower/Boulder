@@ -1,4 +1,4 @@
-namespace Challenger.WerewolfDash;
+namespace Catbox;
 
 /// <summary>
 /// Runtime configuration for the Challenger Mode Werewolf Dash attack.

@@ -312,7 +312,7 @@ public sealed partial class CatalogVerificationTests
         Assert.True(projects.Count >= 28, $"Expected at least 28 catalog projects, found {projects.Count}.");
         projects.Add("WelcomePlugin");
         projects.Add("HappinessRemoval");
-        projects.Add("Challenger.WerewolfDash");
+        projects.Add("Catbox");
         return projects;
     }
 

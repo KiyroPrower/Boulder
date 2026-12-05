@@ -1,0 +1,10 @@
+{
+  "id": "boulder.catbox",
+  "name": "Catbox",
+  "version": "1.0.0",
+  "description": "First-party Boulder gameplay mechanics expansion co-authored by Boulder Team (includes Werewolf Dash & Lunar Frenzy).",
+  "author": "Boulder Team",
+  "entryAssembly": "Catbox.dll",
+  "apiVersion": "2.0",
+  "dependencies": []
+}

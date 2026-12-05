@@ -24,7 +24,7 @@
     <ProjectReference Include="..\..\plugins\HappinessRemoval\HappinessRemoval.csproj" ReferenceOutputAssembly="false" />
     <ProjectReference Include="..\..\plugins\Boulder.IntegrationProbe\Boulder.IntegrationProbe.csproj" ReferenceOutputAssembly="false" />
     <ProjectReference Include="..\..\plugins\official\WelcomePlugin\WelcomePlugin.csproj" ReferenceOutputAssembly="false" />
-    <ProjectReference Include="..\..\plugins\Challenger.WerewolfDash\Challenger.WerewolfDash.csproj" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="..\..\plugins\Catbox\Catbox.csproj" ReferenceOutputAssembly="false" />
     <ProjectReference Include="..\..\plugins\catalog\CriticalHit\CriticalHit.csproj" ReferenceOutputAssembly="false" />
   </ItemGroup>
 </Project>

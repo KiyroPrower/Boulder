@@ -33,16 +33,16 @@ public sealed class WerewolfDashTests
     {
         string temp = Path.Combine(Path.GetTempPath(), $"boulder_wdash_{Guid.NewGuid():N}");
         string pluginsDir = Path.Combine(temp, "plugins");
-        string pluginFolder = Path.Combine(pluginsDir, "Challenger.WerewolfDash");
+        string pluginFolder = Path.Combine(pluginsDir, "Catbox");
         Directory.CreateDirectory(pluginFolder);
 
-        string dllPath = FindPluginFile("Challenger.WerewolfDash", "Challenger.WerewolfDash.dll");
-        string manifestPath = FindPluginFile("Challenger.WerewolfDash", "plugin.json");
-        File.Copy(dllPath, Path.Combine(pluginFolder, "Challenger.WerewolfDash.dll"), overwrite: true);
+        string dllPath = FindPluginFile("Catbox", "Catbox.dll");
+        string manifestPath = FindPluginFile("Catbox", "plugin.json");
+        File.Copy(dllPath, Path.Combine(pluginFolder, "Catbox.dll"), overwrite: true);
         File.Copy(manifestPath, Path.Combine(pluginFolder, "plugin.json"), overwrite: true);
 
         // Speed up initial spawn cooldown in plugin config so the test exercises full cycles rapidly.
-        string dataDir = Path.Combine(Path.GetDirectoryName(pluginsDir)!, "configs", "challenger.werewolfdash");
+        string dataDir = Path.Combine(Path.GetDirectoryName(pluginsDir)!, "configs", "catbox");
         Directory.CreateDirectory(dataDir);
         await File.WriteAllTextAsync(Path.Combine(dataDir, "config.json"), """
             {
@@ -166,10 +166,10 @@ public sealed class WerewolfDashTests
             Assert.Contains(sender.Messages, m => m.Contains("Dashes=1") && m.Contains("Staggers=1") && m.Contains("Debuffs=1"));
 
             // 10. Hot-reload and unload release the collectible ALC and clean all rules/commands/events!
-            var reload = await manager.HotReloadPluginAsync("boulder.challenger.werewolfdash");
+            var reload = await manager.HotReloadPluginAsync("boulder.catbox");
             Assert.True(reload.Success, reload.Message);
 
-            var unload = await manager.UnloadPluginAsync("boulder.challenger.werewolfdash");
+            var unload = await manager.UnloadPluginAsync("boulder.catbox");
             Assert.True(unload.Success, unload.Message);
             Assert.True(unload.ContextCollected, $"Expected collectible ALC unload, got: {unload.Message}");
             Assert.False(rules.HasNpcAiProviders);

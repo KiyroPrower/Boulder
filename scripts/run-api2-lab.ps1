@@ -34,7 +34,7 @@ if ($LASTEXITCODE -ne 0) { throw 'Server publish failed.' }
 
 $projects = @(Get-Item "$repo\tests\Boulder.EventLab\Boulder.EventLab.csproj")
 if ($Suite -eq 'examples') { $projects += @(Get-ChildItem "$repo\plugins\examples" -Recurse -Filter *.csproj) }
-if ($Suite -eq 'werewolf') { $projects += @(Get-Item "$repo\plugins\Challenger.WerewolfDash\Challenger.WerewolfDash.csproj") }
+if ($Suite -eq 'werewolf') { $projects += @(Get-Item "$repo\plugins\Catbox\Catbox.csproj") }
 if ($Suite -eq 'hooks') {
     $projects += @(Get-Item "$repo\plugins\examples\Boulder.Example.AdvancedHook\Boulder.Example.AdvancedHook.csproj")
     $projects += @(Get-ChildItem "$repo\tests\Boulder.HookLab" -Recurse -Filter *.csproj -ErrorAction SilentlyContinue)

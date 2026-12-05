@@ -11,14 +11,14 @@ using Terraria;
 using Terraria.ID;
 using Terraria.Localization;
 
-namespace Challenger.WerewolfDash;
+namespace Catbox;
 
 /// <summary>
 /// Boulder API 2.0 Challenger Mode extension that gives Werewolves (<c>NPCID.Werewolf = 104</c>)
 /// a telegraphed dash/lunge attack with counter-stagger windows, mid-dash poise, lunar frenzy scaling,
 /// and Bleeding / Feral Bite debuffs on dash contact.
 /// </summary>
-public sealed class WerewolfDashPlugin : BoulderPluginBase, INpcAiProvider, ICombatRuleProvider, IWerewolfDashService
+public sealed class CatboxPlugin : BoulderPluginBase, INpcAiProvider, ICombatRuleProvider, IWerewolfDashService
 {
     private readonly ConcurrentDictionary<int, WerewolfNpcState> _states = new();
     private IPluginContext? _context;
@@ -30,11 +30,11 @@ public sealed class WerewolfDashPlugin : BoulderPluginBase, INpcAiProvider, ICom
     private long _totalAfterimageTrailsEmitted;
 
     public override PluginMetadata Metadata { get; } = new(
-        "boulder.challenger.werewolfdash",
-        "Challenger Mode: Werewolf Dash",
+        "boulder.catbox",
+        "Catbox",
         new Version(1, 0, 0),
         "Boulder Team",
-        "Adds a telegraphed dash attack, counter-stagger window, and lunar frenzy to Werewolves using Boulder API 2.0.");
+        "First-party Boulder gameplay mechanics expansion co-authored by Boulder Team (includes Werewolf Dash & Lunar Frenzy).");
 
     public bool IsEnabled
     {
@@ -61,7 +61,7 @@ public sealed class WerewolfDashPlugin : BoulderPluginBase, INpcAiProvider, ICom
         context.RegisterCommands(this);
 
         context.Logger.LogInformation(
-            "Challenger WerewolfDash enabled (enabled={Enabled}, speed={Speed}/{FrenzySpeed}, windup={Windup}t, engineAccess={HasEngine}).",
+            "[Catbox] Enabled (enabled={Enabled}, speed={Speed}/{FrenzySpeed}, windup={Windup}t, engineAccess={HasEngine}).",
             _config.Enabled, _config.DashSpeed, _config.FrenzyDashSpeed, _config.WindupTicks, _engine is not null);
         return ValueTask.CompletedTask;
     }
@@ -274,7 +274,7 @@ public sealed class WerewolfDashPlugin : BoulderPluginBase, INpcAiProvider, ICom
 
     // ---- Commands ----
 
-    [Command("wdash", Aliases = new[] { "werewolfdash" }, Description = "Inspect or control Challenger Werewolf Dash.", Usage = "/wdash <status|toggle|reload|spawn>")]
+    [Command("wdash", Aliases = new[] { "werewolfdash", "catbox" }, Description = "Inspect or control Catbox gameplay mechanics (Werewolf Dash).", Usage = "/catbox <status|toggle|reload|spawn>")]
     public void WerewolfDashCommand(CommandContext ctx)
     {
         string sub = ctx.Args.Count > 0 ? ctx.Args[0].ToLowerInvariant() : "status";

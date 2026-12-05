@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <Description>Boulder API 2.0 Challenger Mode extension: gives Werewolves (NPCID 104) a telegraphed lunge/dash attack with counter-stagger, lunar frenzy scaling, and bleeding debuff.</Description>
+    <Description>First-party Boulder gameplay mechanics expansion co-authored by Boulder Team (includes Werewolf Dash &amp; Lunar Frenzy).</Description>
   </PropertyGroup>
 
   <ItemGroup>

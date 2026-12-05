@@ -5,7 +5,7 @@
 .DESCRIPTION
     Discovers all 31 plugins under plugins/catalog/* plus the 3 first-party plugins
     (plugins/official/WelcomePlugin, plugins/HappinessRemoval,
-    plugins/Challenger.WerewolfDash), extracts verified metadata from plugin.json, CREDITS.md,
+    plugins/Catbox), extracts verified metadata from plugin.json, CREDITS.md,
     .csproj, and .cs [Command(...)] attributes, builds if requested, packages clean 3-file archives
     (<ProjectName>/<ProjectName>.dll, plugin.json, CREDITS.md) into plugins/downloads/, and writes
     plugins/downloads/SHA256SUMS.txt, plugins/catalog.json, and plugins/CATALOG.md.
@@ -71,7 +71,7 @@ function Get-PluginCategory {
     $map = @{
         'WelcomePlugin'              = 'First-Party Official & Optional'
         'HappinessRemoval'           = 'First-Party Official & Optional'
-        'Challenger.WerewolfDash'    = 'First-Party Official & Optional'
+        'Catbox'    = 'First-Party Official & Optional'
 
         'Challenger'          = 'Bosses & Difficulty'
         'EnemyPrefixes'       = 'Bosses & Difficulty'
@@ -474,7 +474,7 @@ $pluginDirs = New-Object System.Collections.Generic.List[object]
 $firstPartySpecs = @(
     @{ Path = (Join-Path (Join-Path (Join-Path $repoRoot 'plugins') 'official') 'WelcomePlugin'); Kind = 'first-party-default'; Bundled = $true },
     @{ Path = (Join-Path (Join-Path $repoRoot 'plugins') 'HappinessRemoval'); Kind = 'first-party-optional'; Bundled = $false },
-    @{ Path = (Join-Path (Join-Path $repoRoot 'plugins') 'Challenger.WerewolfDash'); Kind = 'first-party-optional-extension'; Bundled = $false }
+    @{ Path = (Join-Path (Join-Path $repoRoot 'plugins') 'Catbox'); Kind = 'first-party-optional-extension'; Bundled = $false }
 )
 foreach ($spec in $firstPartySpecs) {
     if (-not (Test-Path $spec.Path)) { throw "Missing expected first-party plugin directory: '$($spec.Path)'" }
@@ -663,7 +663,7 @@ $md.AppendLine('') | Out-Null
 $md.AppendLine('> **Default Release Policy:**') | Out-Null
 $md.AppendLine('> - Default Boulder server releases (`Boulder-v<Version>-Terraria-1.4.6.1-net10.zip`) bundle **ONLY** `WelcomePlugin` (`boulder.official.welcome`).') | Out-Null
 $md.AppendLine('> - **`HappinessRemoval` (`boulder.happiness-removal`) is explicitly excluded and removed from default server releases** and is offered below as an optional download.') | Out-Null
-$md.AppendLine('> - **`Challenger.WerewolfDash`** and all **31** community/custom ports under `plugins/catalog/` are optional downloads installed on demand.') | Out-Null
+$md.AppendLine('> - **`Catbox`** and all **31** community/custom ports under `plugins/catalog/` are optional downloads installed on demand.') | Out-Null
 $md.AppendLine('') | Out-Null
 $md.AppendLine('## Quick Install (3 Steps)') | Out-Null
 $md.AppendLine('') | Out-Null
@@ -735,7 +735,7 @@ $md.AppendLine('## Credits, Fork Disclosures & Licensing') | Out-Null
 $md.AppendLine('') | Out-Null
 $md.AppendLine('Boulder gratefully acknowledges every upstream author, maintainer, and contributor whose plugins were ported cleanly to **Boulder API 2.0**:') | Out-Null
 $md.AppendLine('') | Out-Null
-$md.AppendLine('- **First-Party Plugins (`WelcomePlugin`, `HappinessRemoval`, `Challenger.WerewolfDash`):** Authored by **Boulder Team** (`Casa` & Boulder Contributors) specifically for Boulder API 2.0.') | Out-Null
+$md.AppendLine('- **First-Party Plugins (`WelcomePlugin`, `HappinessRemoval`, `Catbox`):** Authored by **Boulder Team** (`Casa` & Boulder Contributors) specifically for Boulder API 2.0.') | Out-Null
 $md.AppendLine('- **Local Custom Ports (`EnemyPrefixes`, `InterlopersMadness`):** Originally authored by **Boulder Team** (`Casa` & Boulder Contributors) for TShock 6.2.1 and ported to native Boulder API 2.0.') | Out-Null
 $md.AppendLine('- **Community TShockPlugin Ports (28 plugins):** Ported from [**UnrealMultiple/TShockPlugin**](https://github.com/UnrealMultiple/TShockPlugin) and original upstream repositories (`skywhale-zhi/Challenger`, `QuiCM/EssentialsPlus`, `Soof4/BridgeBuilder`, `Adventure-Terraria-Server-Project/AdditionalPylons-Plugin`, `itsFrankV22/ItemsDeco-Plugin`, `UnrealMultiple/TShockPlayerSpeed`, `1242509682/RecipesBrowser`, `onusai/tshock-quest-fish-unlimited`, `onusai/tshock-onus-utility`, `yf836760/ShowArmors`, `Maxthegreat99/TSHockVeinMiner`) under **GPL-3.0**.') | Out-Null
 $md.AppendLine('') | Out-Null
