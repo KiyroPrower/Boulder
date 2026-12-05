@@ -169,13 +169,26 @@ public sealed class BoulderConfig
         }
 
         bool hadToken = !string.IsNullOrWhiteSpace(loaded.WebAdmin.ApiToken);
+        bool hasAllSections = HasAllTopLevelSections(json);
         loaded.Normalize();
-        if (!hadToken)
+        if (!hadToken || !hasAllSections)
         {
             loaded.Save(fullPath);
         }
 
         return loaded;
+    }
+
+    private static bool HasAllTopLevelSections(string json)
+    {
+        using var doc = JsonDocument.Parse(json);
+        if (doc.RootElement.ValueKind != JsonValueKind.Object)
+        {
+            return false;
+        }
+
+        return doc.RootElement.TryGetProperty(nameof(Gameplay), out _) &&
+               doc.RootElement.TryGetProperty(nameof(QoL), out _);
     }
 
     public static bool TryLoad(string filePath, out BoulderConfig? config, out string? error)
