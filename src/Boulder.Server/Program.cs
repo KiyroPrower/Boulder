@@ -14,6 +14,7 @@ using Boulder.Core.Security;
 using Boulder.Core.Services;
 using Boulder.Core.Ssc;
 using Boulder.Engine.Otapi;
+using Boulder.Engine.Otapi.Commands;
 using Boulder.Protocol;
 using Boulder.Sdk;
 using Boulder.Sdk.Commands;
@@ -253,6 +254,19 @@ public static class Program
 
         var bapiCommands = new BapiCommands(engine, eventBus, pluginManager, packetService, extensibility, profiler, () => engine.ActiveEngineDetours);
         commandRegistry.RegisterModule("boulder.core", bapiCommands);
+
+        var tshockCoreCommands = new TShockCoreCommands(
+            engine,
+            config,
+            accountsRepo,
+            permissions,
+            regionIndex,
+            eventBus,
+            pluginStorageRepo.CreateScoped("boulder.warps"));
+        commandRegistry.RegisterModule("boulder.core", tshockCoreCommands);
+
+        var otapiAdminCommands = new OtapiAdminCommands(engine);
+        commandRegistry.RegisterModule("boulder.otapi", otapiAdminCommands);
 
         // Ensure OTAPI SavePath & embedded-resource resolver are ready BEFORE any native plugin OnEnableAsync runs
         if (!headless && !selfCheck)

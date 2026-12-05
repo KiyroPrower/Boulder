@@ -88,6 +88,15 @@ public sealed class AccountRepository
         return rows > 0;
     }
 
+    public async Task<bool> SetPasswordHashAsync(string username, string passwordHash, CancellationToken ct = default)
+    {
+        await using SqliteConnection conn = await _db.OpenConnectionAsync(ct).ConfigureAwait(false);
+        await using var cmd = new SqliteCommand("UPDATE accounts SET password_hash = $h WHERE username = $u;", conn);
+        cmd.Parameters.Add("$h", SqliteType.Text).Value = passwordHash;
+        cmd.Parameters.Add("$u", SqliteType.Text).Value = username;
+        return await cmd.ExecuteNonQueryAsync(ct).ConfigureAwait(false) > 0;
+    }
+
     public async Task TouchLoginAsync(long id, string ip, string uuid, CancellationToken ct = default)
     {
         await _db.ExecuteWriteAsync(async (conn, tx, token) =>
