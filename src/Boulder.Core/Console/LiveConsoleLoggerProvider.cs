@@ -14,6 +14,7 @@ public sealed class LiveConsoleLoggerProvider : ILoggerProvider
 
     private sealed class LiveConsoleLogger : ILogger
     {
+        private static readonly object ConsoleLock = new();
         private readonly string _category;
         private readonly LiveConsoleHub _hub;
 
@@ -46,19 +47,45 @@ public sealed class LiveConsoleLoggerProvider : ILoggerProvider
                 msg = $"{msg} | {exception.GetType().Name}: {exception.Message}";
             }
 
-            string level = logLevel switch
+            (string level, ConsoleColor levelColor, ConsoleColor msgColor) = logLevel switch
             {
-                LogLevel.Trace => "TRACE",
-                LogLevel.Debug => "DEBUG",
-                LogLevel.Information => "INFO",
-                LogLevel.Warning => "WARN",
-                LogLevel.Error => "ERROR",
-                LogLevel.Critical => "CRIT",
-                _ => "INFO"
+                LogLevel.Trace => ("TRACE", ConsoleColor.DarkGray, ConsoleColor.DarkGray),
+                LogLevel.Debug => ("DEBUG", ConsoleColor.Gray, ConsoleColor.Gray),
+                LogLevel.Information => ("INFO", ConsoleColor.Cyan, ConsoleColor.Gray),
+                LogLevel.Warning => ("WARN", ConsoleColor.Yellow, ConsoleColor.Yellow),
+                LogLevel.Error => ("ERROR", ConsoleColor.Red, ConsoleColor.Red),
+                LogLevel.Critical => ("CRIT", ConsoleColor.DarkRed, ConsoleColor.Red),
+                _ => ("INFO", ConsoleColor.Cyan, ConsoleColor.Gray)
             };
 
             _hub.Publish(level, _category, msg);
-            System.Console.WriteLine($"[{DateTime.Now:HH:mm:ss} {level}] [{_category}] {msg}");
+
+            string timestamp = DateTime.Now.ToString("HH:mm:ss");
+            if (System.Console.IsOutputRedirected)
+            {
+                System.Console.WriteLine($"[{timestamp} {level}] [{_category}] {msg}");
+                return;
+            }
+
+            lock (ConsoleLock)
+            {
+                WriteColored("[", ConsoleColor.DarkGray);
+                WriteColored(timestamp, ConsoleColor.DarkGray);
+                WriteColored(" ", ConsoleColor.DarkGray);
+                WriteColored(level, levelColor);
+                WriteColored("] [", ConsoleColor.DarkGray);
+                WriteColored(_category, ConsoleColor.DarkCyan);
+                WriteColored("] ", ConsoleColor.DarkGray);
+                WriteColored(msg, msgColor);
+                System.Console.WriteLine();
+                System.Console.ResetColor();
+            }
+        }
+
+        private static void WriteColored(string text, ConsoleColor color)
+        {
+            System.Console.ForegroundColor = color;
+            System.Console.Write(text);
         }
     }
 }

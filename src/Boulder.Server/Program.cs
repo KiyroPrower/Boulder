@@ -410,16 +410,8 @@ public static class Program
         return null;
     }
 
-    private static void PrintBanner(ILogger logger, BoulderConfig config, bool headless)
-    {
-        logger.LogInformation("=================================================================");
-        logger.LogInformation("  BOULDER v0.6.0-alpha.1 (.NET {Runtime}) — Your Server. Your Rules.", Environment.Version);
-        logger.LogInformation("  Compact Tile Storage ({TileProvider}) | Collectible ALC | SQLite WAL", config.Engine.TileStorage.Provider);
-        logger.LogInformation("  Mode: {Mode} | WebAdmin: {Web}",
-            headless ? "Headless Control Plane" : "Direct OTAPI Dedicated Server",
-            config.WebAdmin.Enabled ? $"http://{config.WebAdmin.BindHost}:{config.WebAdmin.Port}" : "Disabled");
-        logger.LogInformation("=================================================================");
-    }
+    private static void PrintBanner(ILogger logger, BoulderConfig config, bool headless) =>
+        ConsoleBanner.Print(logger, config, headless, typeof(Program).Assembly);
 
     private static IReadOnlyList<PluginMetadata> GetLoadedPluginMetadata(PluginManager pluginManager) =>
         pluginManager.GetLoadedPlugins()
