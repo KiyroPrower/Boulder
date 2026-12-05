@@ -1,18 +1,18 @@
 using System.Collections.Concurrent;
 using Boulder.Engine.Api;
-using EssentialsPlus.Storage;
+using Boulder.Engine.Otapi.Essentials.Storage;
 using Boulder.Sdk;
 using Boulder.Sdk.Commands;
 using Terraria;
 
-namespace EssentialsPlus.Commands;
+namespace Boulder.Engine.Otapi.Essentials.Commands;
 
 internal sealed class NavigationCommands
 {
-    private readonly EssentialsPlusPlugin _plugin;
+    private readonly BoulderEssentialsService _plugin;
     private readonly ConcurrentDictionary<int, (int RequesterIndex, DateTimeOffset ExpiresUtc)> _tpaRequests = new();
 
-    internal NavigationCommands(EssentialsPlusPlugin plugin) => _plugin = plugin;
+    internal NavigationCommands(BoulderEssentialsService plugin) => _plugin = plugin;
 
     [Command(
         "delhome",
@@ -22,7 +22,7 @@ internal sealed class NavigationCommands
         PlayerOnly = true)]
     public async Task DeleteHomeAsync(CommandContext ctx)
     {
-        IPluginContext? context = _plugin.Context;
+        EssentialsHostContext? context = _plugin.Context;
         IBoulderPlayer? player = ctx.Player;
         if (context is null || player is null)
         {
@@ -57,7 +57,7 @@ internal sealed class NavigationCommands
         PlayerOnly = true)]
     public async Task SetHomeAsync(CommandContext ctx)
     {
-        IPluginContext? context = _plugin.Context;
+        EssentialsHostContext? context = _plugin.Context;
         IBoulderPlayer? player = ctx.Player;
         if (context is null || player is null)
         {
@@ -151,7 +151,7 @@ internal sealed class NavigationCommands
         PlayerOnly = true)]
     public async Task TpAllowAsync(CommandContext ctx)
     {
-        IPluginContext? context = _plugin.Context;
+        EssentialsHostContext? context = _plugin.Context;
         IBoulderPlayer? player = ctx.Player;
         if (context is null || player is null)
         {
@@ -314,7 +314,7 @@ internal sealed class NavigationCommands
         PlayerOnly = true)]
     public void Spawn(CommandContext ctx)
     {
-        IPluginContext? context = _plugin.Context;
+        EssentialsHostContext? context = _plugin.Context;
         IBoulderPlayer? player = ctx.Player;
         if (context is null || player is null)
         {
@@ -334,7 +334,7 @@ internal sealed class NavigationCommands
         Usage = "/tp <player> [target]")]
     public void Teleport(CommandContext ctx)
     {
-        IPluginContext? context = _plugin.Context;
+        EssentialsHostContext? context = _plugin.Context;
         if (context is null || ctx.Args.Count == 0 || ctx.Args.Count > 2)
         {
             ctx.ReplyError("Usage: /tp <player> [target]");
@@ -395,7 +395,7 @@ internal sealed class NavigationCommands
         PlayerOnly = true)]
     public void TeleportAsk(CommandContext ctx)
     {
-        IPluginContext? context = _plugin.Context;
+        EssentialsHostContext? context = _plugin.Context;
         IBoulderPlayer? requester = ctx.Player;
         if (context is null || requester is null)
         {
@@ -441,7 +441,7 @@ internal sealed class NavigationCommands
         PlayerOnly = true)]
     public void TeleportAccept(CommandContext ctx)
     {
-        IPluginContext? context = _plugin.Context;
+        EssentialsHostContext? context = _plugin.Context;
         IBoulderPlayer? target = ctx.Player;
         if (context is null || target is null)
         {
@@ -476,7 +476,7 @@ internal sealed class NavigationCommands
         PlayerOnly = true)]
     public void TeleportDeny(CommandContext ctx)
     {
-        IPluginContext? context = _plugin.Context;
+        EssentialsHostContext? context = _plugin.Context;
         IBoulderPlayer? target = ctx.Player;
         if (context is null || target is null)
         {

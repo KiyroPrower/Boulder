@@ -1,8 +1,8 @@
-using EssentialsPlus.Utilities;
+using Boulder.Engine.Otapi.Essentials.Utilities;
 using Boulder.Sdk;
 using Boulder.Sdk.Services;
 
-namespace EssentialsPlus.Storage;
+namespace Boulder.Engine.Otapi.Essentials.Storage;
 
 public sealed class HomePoint
 {

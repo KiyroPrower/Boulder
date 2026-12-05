@@ -1,6 +1,0 @@
-<Project Sdk="Microsoft.NET.Sdk">
-  <PropertyGroup>
-    <BoulderUseEngineApi>true</BoulderUseEngineApi>
-    <Description>Essential administration, teleportation, home management, mute, ruler, lookup, and command scheduling utilities for Boulder servers.</Description>
-  </PropertyGroup>
-</Project>

@@ -1,20 +1,20 @@
 using System.Reflection;
-using EssentialsPlus.Utilities;
+using Boulder.Engine.Otapi.Essentials.Utilities;
 using Boulder.Sdk;
 using Boulder.Sdk.Commands;
 using ReLogic.Reflection;
 using Terraria;
 using Terraria.ID;
 
-namespace EssentialsPlus.Commands;
+namespace Boulder.Engine.Otapi.Essentials.Commands;
 
 internal sealed class FindCommands
 {
     private static readonly Lazy<IReadOnlyDictionary<int, string>> PrefixNamesById = new(BuildPrefixNameMap);
 
-    private readonly EssentialsPlusPlugin _plugin;
+    private readonly BoulderEssentialsService _plugin;
 
-    internal FindCommands(EssentialsPlusPlugin plugin) => _plugin = plugin;
+    internal FindCommands(BoulderEssentialsService plugin) => _plugin = plugin;
 
     [Command(
         "find",
@@ -24,7 +24,7 @@ internal sealed class FindCommands
         Usage = "/find <-command|-item|-npc|-tile|-wall|-buff|-prefix> <search...> [page]")]
     public void Find(CommandContext ctx)
     {
-        IPluginContext? context = _plugin.Context;
+        EssentialsHostContext? context = _plugin.Context;
         if (context is null || !TryParseArguments(ctx, out string switchName, out string query, out int page))
         {
             return;
@@ -40,7 +40,7 @@ internal sealed class FindCommands
     }
 
     private static bool TryExecuteSearch(
-        IPluginContext context,
+        EssentialsHostContext context,
         string switchName,
         string query,
         out List<string> results,
@@ -144,7 +144,7 @@ internal sealed class FindCommands
         ctx.ReplyInfo("-prefix (-p): Finds an item prefix.");
     }
 
-    private static List<string> SearchCommands(IPluginContext context, string query)
+    private static List<string> SearchCommands(EssentialsHostContext context, string query)
     {
         var results = new List<string>();
         foreach (RegisteredCommandInfo cmd in context.Commands.GetAllCommands().OrderBy(c => c.Name, StringComparer.OrdinalIgnoreCase))

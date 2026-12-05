@@ -103,8 +103,6 @@ function Get-PluginCategory {
         'DwTP'                = 'Teleportation & Homes'
         'MapTp'               = 'Teleportation & Homes'
 
-        'EssentialsPlus'      = 'Admin, Social & Utilities'
-        'HelpPlus'            = 'Admin, Social & Utilities'
         'ItemDecoration'      = 'Admin, Social & Utilities'
         'ListPlugins'         = 'Admin, Social & Utilities'
         'ShowArmors'          = 'Admin, Social & Utilities'
@@ -489,8 +487,8 @@ foreach ($d in $catalogSubDirs) {
     $pluginDirs.Add(@{ Path = $d.FullName; Kind = 'catalog-port'; Bundled = $false })
 }
 
-if ($pluginDirs.Count -lt 33) {
-    throw "Expected at least 33 total plugins (3 first-party + 30 catalog), discovered $($pluginDirs.Count)."
+if ($pluginDirs.Count -lt 31) {
+    throw "Expected at least 31 total plugins (3 first-party + 28 catalog), discovered $($pluginDirs.Count)."
 }
 
 $resolvedDownloadsDir = Resolve-RepoRelativePath -BaseDir $repoRoot -InputPath $DownloadsDir

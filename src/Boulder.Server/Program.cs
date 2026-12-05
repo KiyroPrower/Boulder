@@ -266,8 +266,30 @@ public static class Program
             pluginStorageRepo.CreateScoped("boulder.warps"));
         commandRegistry.RegisterModule("boulder.core", tshockCoreCommands);
 
+        var helpCommands = new HelpCommands(
+            engine,
+            commandRegistry,
+            config,
+            configPath,
+            loggerFactory.CreateLogger<HelpCommands>());
+        commandRegistry.RegisterModule("boulder.core", helpCommands);
+
         var otapiAdminCommands = new OtapiAdminCommands(engine);
         commandRegistry.RegisterModule("boulder.otapi", otapiAdminCommands);
+
+        await using var essentialsService = new Boulder.Engine.Otapi.Essentials.BoulderEssentialsService(
+            engine,
+            engineAccess,
+            commandRegistry,
+            eventBus,
+            pluginStorageRepo.CreateScoped("boulder.essentials"),
+            dispatcher,
+            packetService,
+            config,
+            configPath,
+            loggerFactory.CreateLogger<Boulder.Engine.Otapi.Essentials.BoulderEssentialsService>());
+        await essentialsService.StartAsync().ConfigureAwait(false);
+        pluginManager.AddHostService<Boulder.Engine.Otapi.Essentials.Storage.IEssentialsTpAllowService>(essentialsService.TpAllowService);
 
         using var qolService = new Boulder.Engine.Otapi.QoL.BoulderQoLService(
             engine,

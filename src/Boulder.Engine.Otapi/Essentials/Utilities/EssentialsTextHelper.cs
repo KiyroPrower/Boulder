@@ -4,7 +4,7 @@ using Boulder.Sdk.Commands;
 using Boulder.Sdk.Engine;
 using Boulder.Sdk.Models;
 
-namespace EssentialsPlus.Utilities;
+namespace Boulder.Engine.Otapi.Essentials.Utilities;
 
 internal readonly record struct PageDisplayOptions(
     string HeaderTitle,

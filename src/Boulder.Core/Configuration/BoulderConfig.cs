@@ -13,6 +13,8 @@ public sealed class BoulderConfig
     public WebAdminSettings WebAdmin { get; set; } = new();
     public CompatSettings Compat { get; set; } = new();
     public EngineSettings Engine { get; set; } = new();
+    public HelpSettings Help { get; set; } = new();
+    public EssentialsSettings Essentials { get; set; } = new();
     public QoLSettings QoL { get; set; } = new();
 
     public sealed class EngineSettings
@@ -116,6 +118,10 @@ public sealed class BoulderConfig
         Engine.TileStorage ??= new TileStorageSettings();
         QoL ??= new QoLSettings();
         QoL.Normalize();
+        Help ??= new HelpSettings();
+        Help.Sanitize();
+        Essentials ??= new EssentialsSettings();
+        Essentials.EnsureDefaults();
         if (string.IsNullOrWhiteSpace(Engine.TileStorage.Provider))
         {
             Engine.TileStorage.Provider = "compact";
@@ -188,6 +194,8 @@ public sealed class BoulderConfig
         }
 
         return doc.RootElement.TryGetProperty(nameof(Gameplay), out _) &&
+               doc.RootElement.TryGetProperty(nameof(Help), out _) &&
+               doc.RootElement.TryGetProperty(nameof(Essentials), out _) &&
                doc.RootElement.TryGetProperty(nameof(QoL), out _);
     }
 

@@ -1,23 +1,32 @@
 using System.Collections.Concurrent;
 using System.Globalization;
+using Boulder.Core.Configuration;
 using Boulder.Engine.Api;
-using EssentialsPlus.Commands;
-using EssentialsPlus.Storage;
-using EssentialsPlus.Utilities;
+using Boulder.Engine.Otapi.Essentials.Commands;
+using Boulder.Engine.Otapi.Essentials.Storage;
+using Boulder.Engine.Otapi.Essentials.Utilities;
 using Boulder.Protocol;
 using Boulder.Sdk;
 using Boulder.Sdk.Commands;
 using Boulder.Sdk.Events;
 using Boulder.Sdk.Models;
-using Microsoft.Extensions.DependencyInjection;
+using Boulder.Sdk.Networking;
+using Boulder.Sdk.Services;
+using Boulder.Sdk.Threading;
 using Microsoft.Extensions.Logging;
 using Microsoft.Xna.Framework;
 using Terraria;
 
-namespace EssentialsPlus;
+namespace Boulder.Engine.Otapi.Essentials;
 
-public sealed class EssentialsPlusPlugin : BoulderPluginBase
+/// <summary>
+/// Built-in core Essentials service (teleportation, homes, mutes, ruler, lookup, and command scheduling)
+/// backed by <see cref="BoulderConfig.Essentials"/>.
+/// </summary>
+public sealed class BoulderEssentialsService : IAsyncDisposable
 {
+    public const string OwnerId = "boulder.essentials";
+
     private static readonly HashSet<string> TeleportCommandNames = new(StringComparer.OrdinalIgnoreCase)
     {
         "tp", "tppos", "tpnpc", "warp", "spawn", "home", "myhome"
@@ -26,57 +35,96 @@ public sealed class EssentialsPlusPlugin : BoulderPluginBase
     private readonly ConcurrentDictionary<int, PlayerSessionState> _playerSessions = new();
     private readonly PlayerSessionState _consoleSession = new();
     private readonly object _freezeLock = new();
+    private readonly CancellationTokenSource _shutdownCts = new();
+
+    private readonly IEventBus _events;
+    private readonly BoulderConfig _rootConfig;
+    private readonly string _configPath;
 
     private IDisposable? _freezeTimer;
     private bool _frozenDayTime;
     private double _frozenTime;
+    private bool _started;
 
-    internal IPluginContext? Context { get; private set; }
+    internal EssentialsHostContext? Context { get; private set; }
     internal IBoulderEngineAccess? Engine { get; private set; }
-    internal EssentialsPlusConfig Config { get; private set; } = new();
+    internal EssentialsSettings Config { get; private set; }
     internal HomeManager Homes { get; } = new();
     internal MuteManager Mutes { get; } = new();
     internal TpAllowManager TpAllows { get; } = new();
+
+    public IEssentialsTpAllowService TpAllowService => TpAllows;
 
     internal bool IsTimeFrozen
     {
         get { lock (_freezeLock) return _freezeTimer is not null; }
     }
 
-    public override PluginMetadata Metadata { get; } = new(
-        "boulder.catalog.essentialsplus",
-        "EssentialsPlus",
-        new Version(1, 1, 0, 1),
-        "WhiteX, Average, Cjx, GanDiXiEn (肝帝熙恩), Cai",
-        "Essential administration, teleportation, home management, mute, ruler, lookup, and command scheduling utilities for Boulder servers.");
-
-    public override async ValueTask OnEnableAsync(IPluginContext context, CancellationToken cancellationToken = default)
+    public BoulderEssentialsService(
+        IBoulderServer server,
+        IBoulderEngineAccess? engine,
+        ICommandRegistry commands,
+        IEventBus events,
+        IPluginStorage storage,
+        IGameThreadDispatcher? dispatcher,
+        IPacketService? packetService,
+        BoulderConfig config,
+        string configPath,
+        ILogger<BoulderEssentialsService> logger)
     {
-        Context = context;
-        Engine = context.Services.GetService<IBoulderEngineAccess>();
+        _events = events;
+        _rootConfig = config;
+        _configPath = configPath;
+        config.Essentials ??= new EssentialsSettings();
+        config.Essentials.EnsureDefaults();
+        Config = config.Essentials;
+        Engine = engine;
+        Context = new EssentialsHostContext(
+            server,
+            commands,
+            storage,
+            dispatcher,
+            packetService,
+            logger,
+            _shutdownCts.Token);
+    }
 
-        LoadConfiguration(context);
-        await LoadAllStorageAsync(context, cancellationToken).ConfigureAwait(false);
-        context.ExposeService<IEssentialsTpAllowService>(TpAllows);
+    public async Task StartAsync(CancellationToken cancellationToken = default)
+    {
+        if (_started || Context is null)
+        {
+            return;
+        }
 
-        InitializeOnlinePlayers(context);
-        SubscribeEvents(context);
+        _started = true;
+        await LoadAllStorageAsync(Context, cancellationToken).ConfigureAwait(false);
+        InitializeOnlinePlayers(Context);
+        SubscribeEvents();
 
-        context.RegisterCommands(new FindCommands(this));
-        context.RegisterCommands(new NavigationCommands(this));
-        context.RegisterCommands(new ModerationCommands(this));
+        Context.Commands.RegisterModule(OwnerId, new FindCommands(this));
+        Context.Commands.RegisterModule(OwnerId, new NavigationCommands(this));
+        Context.Commands.RegisterModule(OwnerId, new ModerationCommands(this));
 
-        context.Logger.LogInformation(
-            "[EssentialsPlus] Enabled (Homes={Homes}, ActiveMutes={Mutes}, TpAllows={TpAllows}, BackHistory={BackHistory}).",
+        Context.Logger.LogInformation(
+            "[Essentials] Built-in Essentials initialized (Homes={Homes}, ActiveMutes={Mutes}, TpAllows={TpAllows}, BackHistory={BackHistory}).",
             Homes.TotalHomeCount,
             Mutes.ActiveCount,
             TpAllows.Count,
             Config.BackPositionHistory);
     }
 
-    public override ValueTask OnDisableAsync(CancellationToken cancellationToken = default)
+    public ValueTask DisposeAsync()
     {
+        if (!_started)
+        {
+            return ValueTask.CompletedTask;
+        }
+
+        _started = false;
+        _shutdownCts.Cancel();
         StopFreezeTime();
+        _events.UnsubscribeOwner(OwnerId);
+        Context?.Commands.UnregisterOwner(OwnerId);
 
         foreach (PlayerSessionState session in _playerSessions.Values)
         {
@@ -88,6 +136,7 @@ public sealed class EssentialsPlusPlugin : BoulderPluginBase
         Homes.ClearCache();
         Mutes.ClearCache();
         TpAllows.ClearCache();
+        _shutdownCts.Dispose();
         Engine = null;
         Context = null;
         return ValueTask.CompletedTask;
@@ -95,17 +144,19 @@ public sealed class EssentialsPlusPlugin : BoulderPluginBase
 
     internal async Task ReloadAllAsync(CancellationToken cancellationToken)
     {
-        IPluginContext? context = Context;
+        EssentialsHostContext? context = Context;
         if (context is null)
         {
             return;
         }
 
-        LoadConfiguration(context);
+        BoulderConfig reloaded = BoulderConfig.LoadOrCreate(_configPath);
+        _rootConfig.Essentials = reloaded.Essentials;
+        Config = reloaded.Essentials;
         await LoadAllStorageAsync(context, cancellationToken).ConfigureAwait(false);
 
         context.Logger.LogInformation(
-            "[EssentialsPlus] Reloaded (Homes={Homes}, ActiveMutes={Mutes}, TpAllows={TpAllows}).",
+            "[Essentials] Reloaded (Homes={Homes}, ActiveMutes={Mutes}, TpAllows={TpAllows}).",
             Homes.TotalHomeCount,
             Mutes.ActiveCount,
             TpAllows.Count);
@@ -169,7 +220,7 @@ public sealed class EssentialsPlusPlugin : BoulderPluginBase
         }
 
         IBoulderEngineAccess? engine = Engine;
-        IPluginContext? context = Context;
+        EssentialsHostContext? context = Context;
         if (engine is null || context is null)
         {
             player.Teleport((int)MathF.Floor(worldX / 16f), (int)MathF.Floor(worldY / 16f));
@@ -202,7 +253,7 @@ public sealed class EssentialsPlusPlugin : BoulderPluginBase
 
     internal Task<T> InvokeOnMainThreadAsync<T>(Func<T> func, CancellationToken cancellationToken)
     {
-        IPluginContext? context = Context;
+        EssentialsHostContext? context = Context;
         if (context?.Dispatcher is { } dispatcher)
         {
             return dispatcher.InvokeOnMainThreadAsync(func, cancellationToken);
@@ -213,7 +264,7 @@ public sealed class EssentialsPlusPlugin : BoulderPluginBase
 
     internal void ToggleFreezeTime(ICommandSender sender)
     {
-        IPluginContext? context = Context;
+        EssentialsHostContext? context = Context;
         if (context is null)
         {
             return;
@@ -245,7 +296,7 @@ public sealed class EssentialsPlusPlugin : BoulderPluginBase
 
     internal void ScheduleMuteAutoUnmute(IBoulderPlayer player, DateTime expirationUtc)
     {
-        IPluginContext? context = Context;
+        EssentialsHostContext? context = Context;
         if (context is null)
         {
             return;
@@ -282,7 +333,7 @@ public sealed class EssentialsPlusPlugin : BoulderPluginBase
             return false;
         }
 
-        IPluginContext? context = Context;
+        EssentialsHostContext? context = Context;
         HashSet<string> candidateNames = new(StringComparer.OrdinalIgnoreCase) { commandName };
 
         if (context is not null)
@@ -308,7 +359,7 @@ public sealed class EssentialsPlusPlugin : BoulderPluginBase
 
     internal void RunScheduledCommandBackground(ICommandSender sender, string commandText)
     {
-        IPluginContext? context = Context;
+        EssentialsHostContext? context = Context;
         if (context is null)
         {
             return;
@@ -323,27 +374,27 @@ public sealed class EssentialsPlusPlugin : BoulderPluginBase
             }
             catch (OperationCanceledException) when (unloadToken.IsCancellationRequested)
             {
-                context.Logger.LogDebug("[EssentialsPlus] Cancelled scheduled /timecmd '/{Command}' during plugin unload.", commandText);
+                context.Logger.LogDebug("[Essentials] Cancelled scheduled /timecmd '/{Command}' during shutdown.", commandText);
             }
             catch (Exception ex)
             {
-                context.Logger.LogWarning(ex, "[EssentialsPlus] Scheduled /timecmd '/{Command}' failed for '{Sender}'.", commandText, sender.Name);
+                context.Logger.LogWarning(ex, "[Essentials] Scheduled /timecmd '/{Command}' failed for '{Sender}'.", commandText, sender.Name);
             }
         }, CancellationToken.None);
     }
 
-    private void SubscribeEvents(IPluginContext context)
+    private void SubscribeEvents()
     {
-        context.Subscribe<PlayerCommandEvent>(OnPlayerCommand, EventPriority.High);
-        context.Subscribe<PlayerChatEvent>(OnPlayerChat, EventPriority.High);
-        context.Subscribe<PlayerDeathEvent>(OnPlayerDeath);
-        context.Subscribe<PlayerTeleportEvent>(OnPlayerTeleport);
-        context.Subscribe<TileEditEvent>(OnTileEdit, EventPriority.High);
-        context.Subscribe<PlayerJoinedEvent>(OnPlayerJoined);
-        context.Subscribe<PlayerLeftEvent>(OnPlayerLeft);
+        _events.Subscribe<PlayerCommandEvent>(OwnerId, OnPlayerCommand, EventPriority.High);
+        _events.Subscribe<PlayerChatEvent>(OwnerId, OnPlayerChat, EventPriority.High);
+        _events.Subscribe<PlayerDeathEvent>(OwnerId, OnPlayerDeath);
+        _events.Subscribe<PlayerTeleportEvent>(OwnerId, OnPlayerTeleport);
+        _events.Subscribe<TileEditEvent>(OwnerId, OnTileEdit, EventPriority.High);
+        _events.Subscribe<PlayerJoinedEvent>(OwnerId, OnPlayerJoined);
+        _events.Subscribe<PlayerLeftEvent>(OwnerId, OnPlayerLeft);
     }
 
-    private void InitializeOnlinePlayers(IPluginContext context)
+    private void InitializeOnlinePlayers(EssentialsHostContext context)
     {
         foreach (IBoulderPlayer player in context.Server.OnlinePlayers)
         {
@@ -497,15 +548,7 @@ public sealed class EssentialsPlusPlugin : BoulderPluginBase
         }
     }
 
-    private void LoadConfiguration(IPluginContext context)
-    {
-        EssentialsPlusConfig loaded = context.LoadConfig<EssentialsPlusConfig>();
-        loaded.EnsureDefaults();
-        context.SaveConfig(loaded);
-        Config = loaded;
-    }
-
-    private async Task LoadAllStorageAsync(IPluginContext context, CancellationToken cancellationToken)
+    private async Task LoadAllStorageAsync(EssentialsHostContext context, CancellationToken cancellationToken)
     {
         string worldKey = GetWorldKey();
         await Homes.LoadAllAsync(context.Storage, worldKey, cancellationToken).ConfigureAwait(false);

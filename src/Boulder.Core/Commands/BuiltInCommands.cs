@@ -55,22 +55,6 @@ public sealed class BuiltInCommands
         _ssc = ssc;
     }
 
-    [Command("help", Aliases = new[] { "h", "?" }, Permission = "boulder.help", Description = "Lists available commands.", Usage = "/help [filter]")]
-    public void Help(CommandContext ctx)
-    {
-        string filter = ctx.ArgOrDefault(0).ToLowerInvariant();
-        var allowed = _commands.GetAllCommands()
-            .Where(c => string.IsNullOrEmpty(c.Permission) || ctx.Sender.HasPermission(c.Permission))
-            .Where(c => string.IsNullOrEmpty(filter) || c.Name.Contains(filter) || c.Description.Contains(filter, StringComparison.OrdinalIgnoreCase))
-            .ToArray();
-
-        ctx.Reply($"=== Boulder Commands ({allowed.Length}) ===", RgbaColor.Accent);
-        foreach (RegisteredCommandInfo cmd in allowed)
-        {
-            ctx.ReplyInfo($"  {cmd.Usage} — {cmd.Description}");
-        }
-    }
-
     [Command("status", Aliases = new[] { "boulder", "bstatus", "info" }, Permission = "boulder.status", Description = "Shows Boulder status or reloads boulder.json (/boulder reload).", Usage = "/boulder [reload]")]
     public async ValueTask StatusAsync(CommandContext ctx)
     {

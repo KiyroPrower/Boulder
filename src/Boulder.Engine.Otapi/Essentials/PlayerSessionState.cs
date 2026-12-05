@@ -1,4 +1,4 @@
-namespace EssentialsPlus;
+namespace Boulder.Engine.Otapi.Essentials;
 
 public readonly record struct WorldPoint(float X, float Y);
 

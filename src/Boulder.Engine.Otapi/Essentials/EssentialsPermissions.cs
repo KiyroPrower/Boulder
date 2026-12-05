@@ -1,6 +1,6 @@
 using Boulder.Sdk;
 
-namespace EssentialsPlus;
+namespace Boulder.Engine.Otapi.Essentials;
 
 public static class EssentialsPermissions
 {

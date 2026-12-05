@@ -8,7 +8,7 @@
     "excludedFromDefaultRelease":  [
                                        "boulder.happiness-removal"
                                    ],
-    "pluginCount":  33,
+    "pluginCount":  31,
     "plugins":  [
                     {
                         "id":  "boulder.official.welcome",
@@ -73,8 +73,8 @@
                         "sourcePath":  "plugins/official/WelcomePlugin",
                         "downloadPath":  "plugins/downloads/WelcomePlugin-v1.0.0.zip",
                         "zipName":  "WelcomePlugin-v1.0.0.zip",
-                        "sha256":  "34b67bb8d69f04a852b6aec516f8299296802649a32565933fdc67eb592e7633",
-                        "sizeBytes":  6428
+                        "sha256":  "cde42dde583c0208412d7fb0df8de288afc39c410e0f841446a1744ba4804aaf",
+                        "sizeBytes":  6426
                     },
                     {
                         "id":  "boulder.happiness-removal",
@@ -138,8 +138,8 @@
                         "sourcePath":  "plugins/HappinessRemoval",
                         "downloadPath":  "plugins/downloads/HappinessRemoval-v1.0.0.zip",
                         "zipName":  "HappinessRemoval-v1.0.0.zip",
-                        "sha256":  "cca90e3b4ba5afcd1ebb2bc494abb7ca32280c200cf50ad66a56b2aa5ecd2e46",
-                        "sizeBytes":  7153
+                        "sha256":  "58391bc47e99751e2eb418dcec95b1ec9a8cfe149dda2f6295d20bd2d6eb19fd",
+                        "sizeBytes":  7151
                     },
                     {
                         "id":  "boulder.challenger.werewolfdash",
@@ -205,8 +205,8 @@
                         "sourcePath":  "plugins/Challenger.WerewolfDash",
                         "downloadPath":  "plugins/downloads/Challenger.WerewolfDash-v1.0.0.zip",
                         "zipName":  "Challenger.WerewolfDash-v1.0.0.zip",
-                        "sha256":  "063830e588529924398c72bd40fc70d7f1ffd4e670f0bcbc0a0790f54103d0a8",
-                        "sizeBytes":  18378
+                        "sha256":  "fe63fb4176f3a89993940f6144a0078b1a22b5f681c40bd69b37fca65d7214aa",
+                        "sizeBytes":  18374
                     },
                     {
                         "id":  "boulder.catalog.additionalpylons",
@@ -273,8 +273,8 @@
                         "sourcePath":  "plugins/catalog/AdditionalPylons",
                         "downloadPath":  "plugins/downloads/AdditionalPylons-v1.2.1-boulder.1.zip",
                         "zipName":  "AdditionalPylons-v1.2.1-boulder.1.zip",
-                        "sha256":  "dd116916f817e36dc7b57353a48902ac33d1a73a033a9c13d0fedbabd993a563",
-                        "sizeBytes":  13296
+                        "sha256":  "ac0dfeebd89cafe2c30f605f737cd575765f6425334e923a4e48e95bcbf9a5bb",
+                        "sizeBytes":  13289
                     },
                     {
                         "id":  "boulder.catalog.autoteam",
@@ -338,8 +338,8 @@
                         "sourcePath":  "plugins/catalog/AutoTeam",
                         "downloadPath":  "plugins/downloads/AutoTeam-v2.4.9.1-boulder.1.zip",
                         "zipName":  "AutoTeam-v2.4.9.1-boulder.1.zip",
-                        "sha256":  "26807e018b0436411309778faad2e7963cb254b9c987fddac75a62e1de70fc1c",
-                        "sizeBytes":  6393
+                        "sha256":  "70a233416b80d93f62e7db39731fa5412c70f485063631b1f76d8b66602927a8",
+                        "sizeBytes":  6391
                     },
                     {
                         "id":  "boulder.catalog.back",
@@ -402,8 +402,8 @@
                         "sourcePath":  "plugins/catalog/Back",
                         "downloadPath":  "plugins/downloads/Back-v1.0.0.11-boulder.1.zip",
                         "zipName":  "Back-v1.0.0.11-boulder.1.zip",
-                        "sha256":  "9c01b195802168944bdb8d231c97a83c09fa46c1bd90b35454e2a8856d20b9fa",
-                        "sizeBytes":  6051
+                        "sha256":  "d0788a1e3fed66185af64c64938a3dbe414f2b24b1470cec573deaf9131e2e80",
+                        "sizeBytes":  6045
                     },
                     {
                         "id":  "boulder.catalog.bannpc",
@@ -467,8 +467,8 @@
                         "sourcePath":  "plugins/catalog/BanNpc",
                         "downloadPath":  "plugins/downloads/BanNpc-v1.0.0.8-boulder.1.zip",
                         "zipName":  "BanNpc-v1.0.0.8-boulder.1.zip",
-                        "sha256":  "a81f95cf8083f8721b31001496ee351a8198d41031cc15baca6c38762b11feb9",
-                        "sizeBytes":  10472
+                        "sha256":  "f67da305af62883fd0932c545e8459f57278acff0b8ebbb42a28315643b99c09",
+                        "sizeBytes":  10465
                     },
                     {
                         "id":  "boulder.catalog.bedset",
@@ -531,8 +531,8 @@
                         "sourcePath":  "plugins/catalog/BedSet",
                         "downloadPath":  "plugins/downloads/BedSet-v1.0.0.8-boulder.1.zip",
                         "zipName":  "BedSet-v1.0.0.8-boulder.1.zip",
-                        "sha256":  "f372f3289a18b8357c825c4cad13ad5e658046f181c8ce8c19e5921e7573cf51",
-                        "sizeBytes":  8077
+                        "sha256":  "d12b61764cb498caa168bd3c2beda9b2704cea3b7d84e688918b4c6a3b92558e",
+                        "sizeBytes":  8073
                     },
                     {
                         "id":  "boulder.catalog.bottlerefund",
@@ -596,8 +596,8 @@
                         "sourcePath":  "plugins/catalog/BottleRefund",
                         "downloadPath":  "plugins/downloads/BottleRefund-v1.0.0-boulder.1.zip",
                         "zipName":  "BottleRefund-v1.0.0-boulder.1.zip",
-                        "sha256":  "cfa688aae4c958edf47dd58f32159b5b4498bafd3c0eeddd3a186738d3027ca6",
-                        "sizeBytes":  13811
+                        "sha256":  "fee94c57891d5c8db2b7942deed75d9974bef3597b5eb1af3f7e6198f5ca76a4",
+                        "sizeBytes":  13805
                     },
                     {
                         "id":  "boulder.catalog.bridgebuilder",
@@ -663,8 +663,8 @@
                         "sourcePath":  "plugins/catalog/BridgeBuilder",
                         "downloadPath":  "plugins/downloads/BridgeBuilder-v1.1.4.1-boulder.1.zip",
                         "zipName":  "BridgeBuilder-v1.1.4.1-boulder.1.zip",
-                        "sha256":  "00188bfba67e7daf79eefd5efdb116316bd1207b299617b6bf2c5843b833d565",
-                        "sizeBytes":  10100
+                        "sha256":  "61af73750feb6e24ff440fb346b80319e2575352fb7c48410c4f2c2db17953dc",
+                        "sizeBytes":  10097
                     },
                     {
                         "id":  "boulder.catalog.challenger",
@@ -787,8 +787,8 @@
                         "sourcePath":  "plugins/catalog/Challenger",
                         "downloadPath":  "plugins/downloads/Challenger-v1.3.0.0-boulder.1.zip",
                         "zipName":  "Challenger-v1.3.0.0-boulder.1.zip",
-                        "sha256":  "f4902176717917ce88cefc605ea3e3aac83139862fc0c3926c555f2ce9439b24",
-                        "sizeBytes":  73322
+                        "sha256":  "c43adc657091f7fa8cef95beb171eff8d9a2b953bda3187cfc75f68977c02e07",
+                        "sizeBytes":  73314
                     },
                     {
                         "id":  "boulder.catalog.criticalhit",
@@ -853,8 +853,8 @@
                         "sourcePath":  "plugins/catalog/CriticalHit",
                         "downloadPath":  "plugins/downloads/CriticalHit-v1.3.0.0-boulder.1.zip",
                         "zipName":  "CriticalHit-v1.3.0.0-boulder.1.zip",
-                        "sha256":  "796aa3faca3b1eadda742192384c650c846176da04fc4d5c26648b1b6a1190c1",
-                        "sizeBytes":  9443
+                        "sha256":  "f7622e334422098813bad51a4c089bf682bcba92e1545e58e00607d837223e54",
+                        "sizeBytes":  9436
                     },
                     {
                         "id":  "boulder.catalog.dailymerchant",
@@ -917,8 +917,8 @@
                         "sourcePath":  "plugins/catalog/DailyMerchant",
                         "downloadPath":  "plugins/downloads/DailyMerchant-v1.1.0-boulder.1.zip",
                         "zipName":  "DailyMerchant-v1.1.0-boulder.1.zip",
-                        "sha256":  "4d02e254b1387ed9d90a557ec1250d0e62f2001db87b594101e1eda48b725b66",
-                        "sizeBytes":  9170
+                        "sha256":  "685ed71c0a6b8d2827c15b3e00c40509f788b43ad31532f70c39d59459d5e33f",
+                        "sizeBytes":  9162
                     },
                     {
                         "id":  "boulder.catalog.dwtp",
@@ -981,8 +981,8 @@
                         "sourcePath":  "plugins/catalog/DwTP",
                         "downloadPath":  "plugins/downloads/DwTP-v1.0.3.1-boulder.1.zip",
                         "zipName":  "DwTP-v1.0.3.1-boulder.1.zip",
-                        "sha256":  "7d3ecd9756d788170a3049bde41ecc85c5ac1dd469a4e64ed2f041ec77c4ef54",
-                        "sizeBytes":  9903
+                        "sha256":  "36f3077c56d48074a2907f34a14801929acf12c2b68ef61087281bb040725b6c",
+                        "sizeBytes":  9900
                     },
                     {
                         "id":  "boulder.catalog.enemyprefixes",
@@ -1047,340 +1047,8 @@
                         "sourcePath":  "plugins/catalog/EnemyPrefixes",
                         "downloadPath":  "plugins/downloads/EnemyPrefixes-v1.0.1-boulder.1.zip",
                         "zipName":  "EnemyPrefixes-v1.0.1-boulder.1.zip",
-                        "sha256":  "c40b5710935a98bf8cdb7d3d559c8e6bc78a27d0991c682e82d2261e977821cb",
-                        "sizeBytes":  21035
-                    },
-                    {
-                        "id":  "boulder.catalog.essentialsplus",
-                        "name":  "EssentialsPlus",
-                        "projectName":  "EssentialsPlus",
-                        "version":  "1.1.0.1-boulder.1",
-                        "apiVersion":  "2.0",
-                        "category":  "Admin, Social & Utilities",
-                        "kind":  "catalog-port",
-                        "bundledInDefaultRelease":  false,
-                        "description":  "Essential administration, teleportation, home management, mute, ruler, lookup, and command scheduling utilities for Boulder servers.",
-                        "author":  "WhiteX, Average, Cjx, GanDiXiEn (肝帝熙恩), Cai; Boulder port by Boulder Contributors",
-                        "originalAuthors":  [
-                                                "WhiteX",
-                                                "Average",
-                                                "Cjx",
-                                                "GanDiXiEn (肝帝熙恩)",
-                                                "Cai"
-                                            ],
-                        "originalRepository":  "https://github.com/QuiCM/EssentialsPlus; https://github.com/UnrealMultiple/TShockPlugin (src/EssentialsPlus)",
-                        "originalLicense":  "GPL-3.0",
-                        "forkModifications":  [
-                                                  "Ported from TShock / `TerrariaApi.Server` / `LazyAPI` / `Newtonsoft.Json` / `Microsoft.Data.Sqlite` / `MySql.Data.MySqlClient` to native **Boulder API 2.0** (`BoulderPluginBase`, `IBoulderEngineAccess`, `IPluginStorage`, and `System.Text.Json`) with zero external database or serialization NuGet packages.",
-                                                  "Standardized all user-facing messages, help text, and configuration keys in English and stripped Chinese-specific command aliases.",
-                                                  "Replaced SQLite/MySQL tables (`Homes`, `Mutes`, `TpAllows`) with Boulder's isolated async SQLite WAL key-value store (`IPluginStorage`) backed by thread-safe in-memory caches (`homes:<worldId>:<playerKey>`, `mutes`, `tpallow:<playerKey>`).",
-                                                  "Migrated all hooks to Boulder API 2.0 events and timers: `PlayerCommandEvent`, `PlayerChatEvent`, `PlayerDeathEvent`, `PlayerTeleportEvent`, `TileEditEvent`, `PlayerJoinedEvent`, `PlayerLeftEvent`, `RunEvery`, and `RunAfter`.",
-                                                  "Updated Terraria 1.4.6.1 (`OTAPI 3.3.15`) engine integration to use `Item.type` (instead of removed `Item.netID`), `IGuardedTileAccess` (preserving `CompactTileStorage`), and `PacketId.TimeSet` / `PacketId.Teleport`.",
-                                                  "Fixed the upstream permission typo where `Permissions.HomeSet` pointed to `\"essentials.home.delete\"`: `/sethome` now uses `\"essentials.home.set\"` as its canonical permission while also honoring legacy `\"essentials.home.delete\"` grants for seamless permission migration.",
-                                                  "Added `/efind` as an alias for `/find` (and expanded `/find` with `-buff` and `-prefix` alongside `-command`, `-item`, `-npc`, `-tile`, and `-wall`): if `RecipesBrowser` is loaded alongside `EssentialsPlus`, use `/efind` to invoke EssentialsPlus lookup cleanly without conflicting with RecipesBrowser's `/find`.",
-                                                  "Added `/essentialsplus reload` (`/eplus reload`) under `essentials.admin` for runtime config and storage cache reload, and `/cancel` / `/timecmd cancel` for cancelling scheduled `/timecmd` tasks.",
-                                                  "Note on `/kickall -nosave`: the `-nosave` switch is preserved for syntax compatibility; Boulder manages Server-Side Character snapshots through its core `SscService`."
-                                              ],
-                        "commands":  [
-                                         {
-                                             "name":  "find",
-                                             "aliases":  [
-                                                             "efind"
-                                                         ],
-                                             "permission":  "essentials.find",
-                                             "description":  "Finds commands, items, NPCs, tiles, walls, buffs, or prefixes by name.",
-                                             "usage":  "/find <-command|-item|-npc|-tile|-wall|-buff|-prefix> <search...> [page]"
-                                         },
-                                         {
-                                             "name":  "freezetime",
-                                             "aliases":  [
-
-                                                         ],
-                                             "permission":  "essentials.freezetime",
-                                             "description":  "Toggles freezing the world time.",
-                                             "usage":  "/freezetime"
-                                         },
-                                         {
-                                             "name":  "kickall",
-                                             "aliases":  [
-
-                                                         ],
-                                             "permission":  "essentials.kickall",
-                                             "description":  "Kicks everyone on the server with lower kickall permission.",
-                                             "usage":  "/kickall [-nosave] [reason]"
-                                         },
-                                         {
-                                             "name":  "=",
-                                             "aliases":  [
-
-                                                         ],
-                                             "permission":  "essentials.lastcommand",
-                                             "description":  "Repeats your last executed command.",
-                                             "usage":  "/="
-                                         },
-                                         {
-                                             "name":  "more",
-                                             "aliases":  [
-                                                             "stack"
-                                                         ],
-                                             "permission":  "essentials.more",
-                                             "description":  "Maximizes stack size of your held item (or 'all'/'fall' for full inventory).",
-                                             "usage":  "/more [all|fall]"
-                                         },
-                                         {
-                                             "name":  "mute",
-                                             "aliases":  [
-
-                                                         ],
-                                             "permission":  "essentials.mute",
-                                             "description":  "Manages persistent player mutes.",
-                                             "usage":  "/mute <add <name> [time]|del <name>|list|help>"
-                                         },
-                                         {
-                                             "name":  "pvpget",
-                                             "aliases":  [
-
-                                                         ],
-                                             "permission":  "essentials.pvp",
-                                             "description":  "Toggles your PvP status.",
-                                             "usage":  "/pvpget"
-                                         },
-                                         {
-                                             "name":  "send",
-                                             "aliases":  [
-
-                                                         ],
-                                             "permission":  "essentials.send",
-                                             "description":  "Broadcasts a message in a custom RGB color.",
-                                             "usage":  "/send [r,g,b] <text...>"
-                                         },
-                                         {
-                                             "name":  "sudo",
-                                             "aliases":  [
-
-                                                         ],
-                                             "permission":  "essentials.sudo",
-                                             "description":  "Executes a command as another online player.",
-                                             "usage":  "/sudo [-f|-force] <player> <command...>"
-                                         },
-                                         {
-                                             "name":  "timecmd",
-                                             "aliases":  [
-
-                                                         ],
-                                             "permission":  "essentials.timecmd",
-                                             "description":  "Executes a command after a given time interval (or repeats with -repeat).",
-                                             "usage":  "/timecmd [-r|-repeat] <time> <command...> | /timecmd cancel"
-                                         },
-                                         {
-                                             "name":  "cancel",
-                                             "aliases":  [
-
-                                                         ],
-                                             "permission":  null,
-                                             "description":  "Cancels all pending /timecmd commands you scheduled.",
-                                             "usage":  "/cancel"
-                                         },
-                                         {
-                                             "name":  "essentialsplus",
-                                             "aliases":  [
-                                                             "eplus"
-                                                         ],
-                                             "permission":  "essentials.admin",
-                                             "description":  "Shows EssentialsPlus status or reloads config and storage caches.",
-                                             "usage":  "/essentialsplus [reload|status]"
-                                         },
-                                         {
-                                             "name":  "delhome",
-                                             "aliases":  [
-
-                                                         ],
-                                             "permission":  "essentials.home.delete",
-                                             "description":  "Deletes one of your home points.",
-                                             "usage":  "/delhome [home name]"
-                                         },
-                                         {
-                                             "name":  "sethome",
-                                             "aliases":  [
-
-                                                         ],
-                                             "permission":  null,
-                                             "description":  "Sets or updates one of your home points.",
-                                             "usage":  "/sethome [home name]"
-                                         },
-                                         {
-                                             "name":  "myhome",
-                                             "aliases":  [
-
-                                                         ],
-                                             "permission":  "essentials.home.tp",
-                                             "description":  "Teleports you to one of your home points or lists them with -list.",
-                                             "usage":  "/myhome [home name|-list]"
-                                         },
-                                         {
-                                             "name":  "tpallow",
-                                             "aliases":  [
-
-                                                         ],
-                                             "permission":  "essentials.tpallow",
-                                             "description":  "Manages whether others can teleport to you.",
-                                             "usage":  "/tpallow [on|off]"
-                                         },
-                                         {
-                                             "name":  "ruler",
-                                             "aliases":  [
-
-                                                         ],
-                                             "permission":  "essentials.ruler",
-                                             "description":  "Measures the distance between two blocks.",
-                                             "usage":  "/ruler [1|2]"
-                                         },
-                                         {
-                                             "name":  "eback",
-                                             "aliases":  [
-                                                             "b"
-                                                         ],
-                                             "permission":  "essentials.tp.eback",
-                                             "description":  "Teleports you back to your previous position after dying or teleporting.",
-                                             "usage":  "/eback [steps]"
-                                         },
-                                         {
-                                             "name":  "down",
-                                             "aliases":  [
-
-                                                         ],
-                                             "permission":  "essentials.tp.down",
-                                             "description":  "Teleports you down through a layer of blocks.",
-                                             "usage":  "/down [levels]"
-                                         },
-                                         {
-                                             "name":  "left",
-                                             "aliases":  [
-
-                                                         ],
-                                             "permission":  "essentials.tp.left",
-                                             "description":  "Teleports you left through a layer of blocks.",
-                                             "usage":  "/left [levels]"
-                                         },
-                                         {
-                                             "name":  "right",
-                                             "aliases":  [
-
-                                                         ],
-                                             "permission":  "essentials.tp.right",
-                                             "description":  "Teleports you right through a layer of blocks.",
-                                             "usage":  "/right [levels]"
-                                         },
-                                         {
-                                             "name":  "up",
-                                             "aliases":  [
-
-                                                         ],
-                                             "permission":  "essentials.tp.up",
-                                             "description":  "Teleports you up through a layer of blocks.",
-                                             "usage":  "/up [levels]"
-                                         },
-                                         {
-                                             "name":  "spawn",
-                                             "aliases":  [
-
-                                                         ],
-                                             "permission":  "essentials.tp.spawn",
-                                             "description":  "Teleports you to the world spawn point.",
-                                             "usage":  "/spawn"
-                                         },
-                                         {
-                                             "name":  "tp",
-                                             "aliases":  [
-
-                                                         ],
-                                             "permission":  "essentials.tp.self",
-                                             "description":  "Teleports you to another player, or one player to another.",
-                                             "usage":  "/tp <player> [target]"
-                                         },
-                                         {
-                                             "name":  "tpa",
-                                             "aliases":  [
-
-                                                         ],
-                                             "permission":  "essentials.tp.tpa",
-                                             "description":  "Sends a teleport request to another player.",
-                                             "usage":  "/tpa <player>"
-                                         },
-                                         {
-                                             "name":  "tpaccept",
-                                             "aliases":  [
-                                                             "tpyes"
-                                                         ],
-                                             "permission":  "essentials.tp.tpa",
-                                             "description":  "Accepts a pending /tpa request.",
-                                             "usage":  "/tpaccept"
-                                         },
-                                         {
-                                             "name":  "tpdeny",
-                                             "aliases":  [
-                                                             "tpno"
-                                                         ],
-                                             "permission":  "essentials.tp.tpa",
-                                             "description":  "Declines a pending /tpa request.",
-                                             "usage":  "/tpdeny"
-                                         }
-                                     ],
-                        "permissions":  [
-                                            "essentials.admin",
-                                            "essentials.find",
-                                            "essentials.freezetime",
-                                            "essentials.home.delete",
-                                            "essentials.home.set",
-                                            "essentials.home.tp",
-                                            "essentials.kickall",
-                                            "essentials.lastcommand",
-                                            "essentials.more",
-                                            "essentials.mute",
-                                            "essentials.tpallow",
-                                            "essentials.pvp",
-                                            "essentials.ruler",
-                                            "essentials.send",
-                                            "essentials.sudo",
-                                            "essentials.sudo.force",
-                                            "essentials.sudo.super",
-                                            "essentials.sudo.invisible",
-                                            "essentials.timecmd",
-                                            "essentials.tp.eback",
-                                            "essentials.tp.down",
-                                            "essentials.tp.left",
-                                            "essentials.tp.right",
-                                            "essentials.tp.up"
-                                        ],
-                        "capabilities":  [
-                                             "Layer 2: Boulder.Sdk + IBoulderEngineAccess",
-                                             "packets.filter",
-                                             "storage.sqlite-kv",
-                                             "services.shared"
-                                         ],
-                        "requiredCapabilities":  [
-
-                                                 ],
-                        "supportedTerrariaVersions":  [
-                                                          "1.4.6.1"
-                                                      ],
-                        "dependencies":  [
-
-                                         ],
-                        "optionalDependencies":  [
-
-                                                 ],
-                        "conflicts":  [
-
-                                      ],
-                        "loadOrder":  100,
-                        "entryAssembly":  "EssentialsPlus.dll",
-                        "entryType":  "EssentialsPlus.EssentialsPlusPlugin",
-                        "sourcePath":  "plugins/catalog/EssentialsPlus",
-                        "downloadPath":  "plugins/downloads/EssentialsPlus-v1.1.0.1-boulder.1.zip",
-                        "zipName":  "EssentialsPlus-v1.1.0.1-boulder.1.zip",
-                        "sha256":  "fb5746985b1c88204a8ab92a044de06c48a82b9eeb5c126c8cf4a8e4541c5c4f",
-                        "sizeBytes":  48088
+                        "sha256":  "7837b08158b7d28191a6374dcbbccf0fb686cec18f4975b46796b335bd48c025",
+                        "sizeBytes":  21032
                     },
                     {
                         "id":  "boulder.catalog.fullhealthrespawn",
@@ -1435,8 +1103,8 @@
                         "sourcePath":  "plugins/catalog/FullHealthRespawn",
                         "downloadPath":  "plugins/downloads/FullHealthRespawn-v1.2.1-boulder.1.zip",
                         "zipName":  "FullHealthRespawn-v1.2.1-boulder.1.zip",
-                        "sha256":  "76f98629e38be45f25dc789219ee479cac7c2256eb2701e947416298681bd26a",
-                        "sizeBytes":  5171
+                        "sha256":  "f93c477a77070d2dd00cb299478841d3827e92c2a61792856029e7b3195702b3",
+                        "sizeBytes":  5168
                     },
                     {
                         "id":  "boulder.catalog.ghostview",
@@ -1499,83 +1167,8 @@
                         "sourcePath":  "plugins/catalog/GhostView",
                         "downloadPath":  "plugins/downloads/GhostView-v1.0.0.1-boulder.1.zip",
                         "zipName":  "GhostView-v1.0.0.1-boulder.1.zip",
-                        "sha256":  "17ce5fca1df8d33a23beaa15ad3348e85b16f0d006fb75eea32158d542f770bd",
+                        "sha256":  "0bc485340458389ef52f94ef84a5de15b432b47a4e7a706bd32c69ea1618d958",
                         "sizeBytes":  9702
-                    },
-                    {
-                        "id":  "boulder.catalog.helpplus",
-                        "name":  "HelpPlus",
-                        "projectName":  "HelpPlus",
-                        "version":  "2026.9.28.0-boulder.1",
-                        "apiVersion":  "2.0",
-                        "category":  "Admin, Social & Utilities",
-                        "kind":  "catalog-port",
-                        "bundledInDefaultRelease":  false,
-                        "description":  "Enhanced paginated /help command with inline short command hints, line-width wrapping, and detailed command inspection.",
-                        "author":  "Cai, YuXue (羽学); Boulder port by Boulder Contributors",
-                        "originalAuthors":  [
-                                                "Cai",
-                                                "YuXue (羽学)"
-                                            ],
-                        "originalRepository":  "https://github.com/UnrealMultiple/TShockPlugin (src/HelpPlus)",
-                        "originalLicense":  "GPL-3.0",
-                        "forkModifications":  [
-                                                  "Ported from TShock / TerrariaApi.Server (`TShockAPI.Commands.ChatCommands`, `PaginationTools`, `Newtonsoft.Json`) to pure Layer 1 **Boulder API 2.0** (`BoulderPluginBase`, `ICommandRegistry.GetAllCommands()`) with zero Engine API or OTAPI dependency.",
-                                                  "Overrides `/help` (plus `/h` and `/?` aliases) cleanly via `[Command(\"help\", ...)]`; Boulder's `CommandRegistry` automatically restores the built-in `/help` handler on plugin unload or hot-reload.",
-                                                  "Deduplicates overridden command names and filters listed/inspected commands via `ICommandSender.HasPermission(cmd.Permission)`, while rendering clean plain-text output for console senders and Terraria color-tagged output for in-game players.",
-                                                  "Preserved all `HelpPlus.json` configuration keys (`CommandsPerPage`, `CharsPerLine`, `SortAlphabetically`, `DisplayShortHints`, `ShortCommandHints`) and all 178 English short command hints via `System.Text.Json` (`IPluginContext.LoadConfig<HelpPlusConfig>()`).",
-                                                  "Added `/helpplus reload` (`helpplus.admin`) for live configuration reloading and English messages."
-                                              ],
-                        "commands":  [
-                                         {
-                                             "name":  "helpplus",
-                                             "aliases":  [
-
-                                                         ],
-                                             "permission":  "helpplus.admin",
-                                             "description":  "Shows HelpPlus status or reloads configuration with '/helpplus reload'.",
-                                             "usage":  "/helpplus [reload]"
-                                         },
-                                         {
-                                             "name":  "help",
-                                             "aliases":  [
-                                                             "h",
-                                                             "?"
-                                                         ],
-                                             "permission":  null,
-                                             "description":  "Displays a paginated command list or detailed help for a specific command.",
-                                             "usage":  "/help [command|page]"
-                                         }
-                                     ],
-                        "permissions":  [
-                                            "helpplus.admin"
-                                        ],
-                        "capabilities":  [
-                                             "Layer 1: Pure Boulder.Sdk"
-                                         ],
-                        "requiredCapabilities":  [
-
-                                                 ],
-                        "supportedTerrariaVersions":  [
-                                                          "1.4.6.1"
-                                                      ],
-                        "dependencies":  [
-
-                                         ],
-                        "optionalDependencies":  [
-
-                                                 ],
-                        "conflicts":  [
-
-                                      ],
-                        "loadOrder":  100,
-                        "entryAssembly":  "HelpPlus.dll",
-                        "entryType":  "HelpPlus.HelpPlusPlugin",
-                        "sourcePath":  "plugins/catalog/HelpPlus",
-                        "downloadPath":  "plugins/downloads/HelpPlus-v2026.9.28.0-boulder.1.zip",
-                        "zipName":  "HelpPlus-v2026.9.28.0-boulder.1.zip",
-                        "sha256":  "d856b03c517c2ffbb0644dd4c733d0878923edbebbe24666b433eeae7eb2b5cf",
-                        "sizeBytes":  12578
                     },
                     {
                         "id":  "boulder.catalog.herbbloom",
@@ -1638,8 +1231,8 @@
                         "sourcePath":  "plugins/catalog/HerbBloom",
                         "downloadPath":  "plugins/downloads/HerbBloom-v1.0.0-boulder.1.zip",
                         "zipName":  "HerbBloom-v1.0.0-boulder.1.zip",
-                        "sha256":  "0e2c238b8381536e4257c4891560f14e98eac1a1c888f0907ec703793b12594b",
-                        "sizeBytes":  10269
+                        "sha256":  "57cafb1305dcf9a1db8b246faf320c42a8ad4a278d0c15542ba8b7141fd55512",
+                        "sizeBytes":  10268
                     },
                     {
                         "id":  "boulder.catalog.interlopersmadness",
@@ -1715,8 +1308,8 @@
                         "sourcePath":  "plugins/catalog/InterlopersMadness",
                         "downloadPath":  "plugins/downloads/InterlopersMadness-v1.2.1-boulder.1.zip",
                         "zipName":  "InterlopersMadness-v1.2.1-boulder.1.zip",
-                        "sha256":  "50ebe3fb6c5b061eb60328829781d16c4dd954f3a699d2242990f3531bafeac2",
-                        "sizeBytes":  39946
+                        "sha256":  "cebe5602cf2b245c5abacf75b4c03106d2f08926759a8a807b41d04b8a7ca49d",
+                        "sizeBytes":  39942
                     },
                     {
                         "id":  "boulder.catalog.itemdecoration",
@@ -1782,8 +1375,8 @@
                         "sourcePath":  "plugins/catalog/ItemDecoration",
                         "downloadPath":  "plugins/downloads/ItemDecoration-v3.0.2.1-boulder.1.zip",
                         "zipName":  "ItemDecoration-v3.0.2.1-boulder.1.zip",
-                        "sha256":  "732bfe0d69c51dd07b50e690cad740a1b23ed03a302b5e2f588a0d5554b5f54c",
-                        "sizeBytes":  9842
+                        "sha256":  "1a326864734f14e5dc05e199fae3154179e1ef04faa81b1b63e7858a8a066a4d",
+                        "sizeBytes":  9835
                     },
                     {
                         "id":  "boulder.catalog.listplugins",
@@ -1847,8 +1440,8 @@
                         "sourcePath":  "plugins/catalog/ListPlugins",
                         "downloadPath":  "plugins/downloads/ListPlugins-v1.0.9.1-boulder.1.zip",
                         "zipName":  "ListPlugins-v1.0.9.1-boulder.1.zip",
-                        "sha256":  "ee7fb68465093193d15734ffe18dbc16ec14de9883ba1df52c7ea53f2f388d69",
-                        "sizeBytes":  5272
+                        "sha256":  "ae70e08982946c9a078c598cbce0906026e5f3e0f70e32215b5fcbf96547aba7",
+                        "sizeBytes":  5267
                     },
                     {
                         "id":  "boulder.catalog.maptp",
@@ -1904,7 +1497,7 @@
                         "sourcePath":  "plugins/catalog/MapTp",
                         "downloadPath":  "plugins/downloads/MapTp-v1.0.5.1-boulder.1.zip",
                         "zipName":  "MapTp-v1.0.5.1-boulder.1.zip",
-                        "sha256":  "f043a41d27947bf752c38b635b41ed9b2144f2e1d91018bec5de6d6eec5b1a7d",
+                        "sha256":  "f97e9aeb6da4b134572a0234b8ff6d16142f806c71639927fa949ddb379ad352",
                         "sizeBytes":  5660
                     },
                     {
@@ -1991,8 +1584,8 @@
                         "sourcePath":  "plugins/catalog/PermaBuff",
                         "downloadPath":  "plugins/downloads/PermaBuff-v1.0.8.1-boulder.1.zip",
                         "zipName":  "PermaBuff-v1.0.8.1-boulder.1.zip",
-                        "sha256":  "5359fbd1125d895ecf7dd94fdb942c5c5cd4e565996535a9f4c3ee697c434790",
-                        "sizeBytes":  14253
+                        "sha256":  "905a1766138268b64c56c8d1d4e5479b9c9bcc0d21d0e28b78c9434fe4d67995",
+                        "sizeBytes":  14240
                     },
                     {
                         "id":  "boulder.catalog.playerspeed",
@@ -2060,8 +1653,8 @@
                         "sourcePath":  "plugins/catalog/PlayerSpeed",
                         "downloadPath":  "plugins/downloads/PlayerSpeed-v1.2.6.1-boulder.1.zip",
                         "zipName":  "PlayerSpeed-v1.2.6.1-boulder.1.zip",
-                        "sha256":  "905167483213049ef7538abf662c9e86c3133d79962866fe03f0cbd9135bdfd5",
-                        "sizeBytes":  22553
+                        "sha256":  "9ea1402320809b1ee198069bf960dc7eb447934be2eb5929d2f1779c52131384",
+                        "sizeBytes":  22543
                     },
                     {
                         "id":  "boulder.catalog.randomfishingloot",
@@ -2126,8 +1719,8 @@
                         "sourcePath":  "plugins/catalog/RandomFishingLoot",
                         "downloadPath":  "plugins/downloads/RandomFishingLoot-v2.5.0.1-boulder.1.zip",
                         "zipName":  "RandomFishingLoot-v2.5.0.1-boulder.1.zip",
-                        "sha256":  "d67fa73c6bbcd905f540b4b1138b318b3d42bfead9f29b6735e70835d5d7d599",
-                        "sizeBytes":  33695
+                        "sha256":  "33694a9a5b8f443a3b3a0e23868aafbd5ae284728be1ad0ba60b436e90d83b39",
+                        "sizeBytes":  33685
                     },
                     {
                         "id":  "boulder.catalog.recipesbrowser",
@@ -2193,8 +1786,8 @@
                         "sourcePath":  "plugins/catalog/RecipesBrowser",
                         "downloadPath":  "plugins/downloads/RecipesBrowser-v1.1.3.1-boulder.1.zip",
                         "zipName":  "RecipesBrowser-v1.1.3.1-boulder.1.zip",
-                        "sha256":  "0439317f02e68211ff99923c99b045bc5db42149b6b173d00ca3498b34cd49f4",
-                        "sizeBytes":  12277
+                        "sha256":  "990ce5442e65d0a434bfd2fc061bc3cdc86e789dfbc1440e744b6e42cf7e5605",
+                        "sizeBytes":  12272
                     },
                     {
                         "id":  "boulder.catalog.refishtask",
@@ -2257,8 +1850,8 @@
                         "sourcePath":  "plugins/catalog/ReFishTask",
                         "downloadPath":  "plugins/downloads/ReFishTask-v1.4.5.1-boulder.1.zip",
                         "zipName":  "ReFishTask-v1.4.5.1-boulder.1.zip",
-                        "sha256":  "15cbcf4a680f24844340ec0b26d0fc59987ea5237c1f6b917e33152e2e0f2763",
-                        "sizeBytes":  6795
+                        "sha256":  "adbb226cf422f0295bae52dbfea68d8c55e1650f0d55f0460570048a58c6eedd",
+                        "sizeBytes":  6789
                     },
                     {
                         "id":  "boulder.catalog.sandstorm",
@@ -2322,8 +1915,8 @@
                         "sourcePath":  "plugins/catalog/Sandstorm",
                         "downloadPath":  "plugins/downloads/Sandstorm-v1.0.5.1-boulder.1.zip",
                         "zipName":  "Sandstorm-v1.0.5.1-boulder.1.zip",
-                        "sha256":  "659bf95c9752d94e3486c2acd525d6a20c7b68accfe8883ae0f1c5473d19455f",
-                        "sizeBytes":  7363
+                        "sha256":  "31ee0a4210f9945b4097cf8146c3e5c2b94de8f5f3bcd58d0de46430f01f3a88",
+                        "sizeBytes":  7359
                     },
                     {
                         "id":  "boulder.catalog.showarmors",
@@ -2387,8 +1980,8 @@
                         "sourcePath":  "plugins/catalog/ShowArmors",
                         "downloadPath":  "plugins/downloads/ShowArmors-v1.0.6.1-boulder.1.zip",
                         "zipName":  "ShowArmors-v1.0.6.1-boulder.1.zip",
-                        "sha256":  "d4d88a814b6b135aa175d610b4fd3356a11abc72467de716003c2fec00e15c61",
-                        "sizeBytes":  7586
+                        "sha256":  "d2b16fb2beb563e4bba4e9e15c5f20c8f6894ab69d61bf290f67f7ff8bc0eeb6",
+                        "sizeBytes":  7582
                     },
                     {
                         "id":  "boulder.catalog.townnpchomes",
@@ -2451,8 +2044,8 @@
                         "sourcePath":  "plugins/catalog/TownNPCHomes",
                         "downloadPath":  "plugins/downloads/TownNPCHomes-v1.2.0.0-boulder.1.zip",
                         "zipName":  "TownNPCHomes-v1.2.0.0-boulder.1.zip",
-                        "sha256":  "1e14b6c09b8a36bc34b8e1ccfc8581d24558c189cbc4e2232c4e9e9e0172fd68",
-                        "sizeBytes":  7252
+                        "sha256":  "e2e50d776c18cda5629145da9a268e354c4bb35a119ae52c6c9b01172f445354",
+                        "sizeBytes":  7246
                     },
                     {
                         "id":  "boulder.catalog.veinminer",
@@ -2521,8 +2114,8 @@
                         "sourcePath":  "plugins/catalog/VeinMiner",
                         "downloadPath":  "plugins/downloads/VeinMiner-v1.6.1.2-boulder.1.zip",
                         "zipName":  "VeinMiner-v1.6.1.2-boulder.1.zip",
-                        "sha256":  "6e8b392303cfbb24cd954fd00c041bed3d24fdcbbe1ff842c1558ab454566042",
-                        "sizeBytes":  15477
+                        "sha256":  "30184c04e108038e51fa6178d93a08ee049780d808a69fdf2e3bd9a4093ad020",
+                        "sizeBytes":  15473
                     }
                 ]
 }

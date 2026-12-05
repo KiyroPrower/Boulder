@@ -1,8 +1,8 @@
 using System.Text.Json.Serialization;
 
-namespace HelpPlus;
+namespace Boulder.Core.Configuration;
 
-public sealed class HelpPlusConfig
+public sealed class HelpSettings
 {
     [JsonPropertyName("CommandsPerPage")]
     public int CommandsPerPage { get; set; } = 30;

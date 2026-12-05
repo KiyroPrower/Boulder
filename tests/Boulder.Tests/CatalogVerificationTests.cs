@@ -71,8 +71,8 @@ public sealed partial class CatalogVerificationTests
         string repoRoot = FindRepoRoot();
         CatalogDocument catalog = ReadCatalogDocument(repoRoot);
 
-        Assert.Equal(33, catalog.PluginCount);
-        Assert.Equal(33, catalog.Plugins.Count);
+        Assert.Equal(31, catalog.PluginCount);
+        Assert.Equal(31, catalog.Plugins.Count);
         Assert.Equal(new[] { "boulder.official.welcome" }, catalog.DefaultReleasePlugins);
         Assert.Contains("boulder.happiness-removal", catalog.ExcludedFromDefaultRelease);
 
@@ -84,7 +84,7 @@ public sealed partial class CatalogVerificationTests
         Assert.Equal(expectedProjects, actualProjects);
 
         Dictionary<string, string> checksums = ReadSha256Sums(repoRoot);
-        Assert.Equal(33, checksums.Count);
+        Assert.Equal(31, checksums.Count);
 
         foreach (CatalogPluginEntry entry in catalog.Plugins)
         {
@@ -128,7 +128,6 @@ public sealed partial class CatalogVerificationTests
     [InlineData("Back", "boulder.catalog.back")]
     [InlineData("AutoTeam", "boulder.catalog.autoteam")]
     [InlineData("ListPlugins", "boulder.catalog.listplugins")]
-    [InlineData("HelpPlus", "boulder.catalog.helpplus")]
     public async Task PureSdkCatalogPlugins_LoadHotReloadAndUnloadCleanly(string project, string expectedId)
     {
         string repoRoot = FindRepoRoot();
@@ -253,9 +252,8 @@ public sealed partial class CatalogVerificationTests
             string unexpectedFailures = string.Join("; ", diags
                 .Where(d => d.State != PluginLifecycleState.Enabled && !(d.ErrorMessage?.Contains("'Terraria.Main'", StringComparison.Ordinal) ?? false))
                 .Select(d => $"{d.Id}:{d.State}({d.ErrorMessage})"));
-            Assert.True(loaded >= 31 && string.IsNullOrEmpty(unexpectedFailures), $"Loaded={loaded}/33 UnexpectedFailures=[{unexpectedFailures}]");
-            AssertEssentialsCommandsRegistered(commands);
-            Assert.True(commands.GetAllCommands().Count >= 55, $"Expected >= 55 commands, got {commands.GetAllCommands().Count}");
+            Assert.True(loaded >= 29 && string.IsNullOrEmpty(unexpectedFailures), $"Loaded={loaded}/31 UnexpectedFailures=[{unexpectedFailures}]");
+            Assert.True(commands.GetAllCommands().Count >= 25, $"Expected >= 25 commands, got {commands.GetAllCommands().Count}");
         }
         finally
         {
@@ -263,21 +261,6 @@ public sealed partial class CatalogVerificationTests
             {
                 Directory.Delete(tempRoot, recursive: true);
             }
-        }
-    }
-
-    private static void AssertEssentialsCommandsRegistered(CommandRegistry commands)
-    {
-        string[] expected =
-        [
-            "efind", "delhome", "sethome", "myhome", "tpallow", "ruler", "eback", "b",
-            "down", "left", "right", "up", "spawn", "tp", "tpa", "tpaccept", "tpyes", "tpdeny", "tpno",
-            "freezetime", "kickall", "=", "more", "stack",
-            "mute", "pvpget", "send", "sudo", "timecmd", "cancel", "essentialsplus", "eplus"
-        ];
-        foreach (string cmd in expected)
-        {
-            Assert.True(commands.HasCommand(cmd), $"Missing EssentialsPlus command '/{cmd}'");
         }
     }
 
@@ -326,7 +309,7 @@ public sealed partial class CatalogVerificationTests
             .Select(name => name!)
             .ToHashSet(StringComparer.Ordinal);
 
-        Assert.True(projects.Count >= 30, $"Expected at least 30 catalog projects, found {projects.Count}.");
+        Assert.True(projects.Count >= 28, $"Expected at least 28 catalog projects, found {projects.Count}.");
         projects.Add("WelcomePlugin");
         projects.Add("HappinessRemoval");
         projects.Add("Challenger.WerewolfDash");

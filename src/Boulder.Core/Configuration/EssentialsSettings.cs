@@ -1,8 +1,11 @@
 using System.Text.Json.Serialization;
 
-namespace EssentialsPlus;
+namespace Boulder.Core.Configuration;
 
-public sealed class EssentialsPlusConfig
+/// <summary>
+/// Extra built-in Essentials settings stored in boulder.json under "Essentials".
+/// </summary>
+public sealed class EssentialsSettings
 {
     [JsonPropertyName("Disabled Commands in Pvp")]
     public List<string> DisabledCommandsInPvp { get; set; } = ["eback"];

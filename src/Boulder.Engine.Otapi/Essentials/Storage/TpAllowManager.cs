@@ -1,9 +1,9 @@
 using System.Collections.Concurrent;
-using EssentialsPlus.Utilities;
+using Boulder.Engine.Otapi.Essentials.Utilities;
 using Boulder.Sdk;
 using Boulder.Sdk.Services;
 
-namespace EssentialsPlus.Storage;
+namespace Boulder.Engine.Otapi.Essentials.Storage;
 
 /// <summary>
 /// Shared service exposed by EssentialsPlus so other plugins can query a player's <c>/tpallow</c> preference.

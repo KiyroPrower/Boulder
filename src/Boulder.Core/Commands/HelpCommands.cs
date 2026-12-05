@@ -1,101 +1,85 @@
 using System.Text;
+using Boulder.Core.Configuration;
 using Boulder.Sdk;
 using Boulder.Sdk.Commands;
 using Boulder.Sdk.Models;
 using Microsoft.Extensions.Logging;
 
-namespace HelpPlus;
+namespace Boulder.Core.Commands;
 
-public sealed class HelpPlusPlugin : BoulderPluginBase
+/// <summary>
+/// Built-in paginated /help command with inline short hints, line-width wrapping, and command inspection.
+/// </summary>
+public sealed class HelpCommands(
+    IBoulderServer server,
+    ICommandRegistry commands,
+    BoulderConfig rootConfig,
+    string configPath,
+    ILogger<HelpCommands> logger)
 {
     private static readonly RgbaColor HelpListColor = new(255, 244, 150);
 
-    private IPluginContext? _context;
-    private HelpPlusConfig _config = new();
-    private Dictionary<string, string> _hintLookup = new(StringComparer.OrdinalIgnoreCase);
+    private readonly IBoulderServer _server = server;
+    private readonly ICommandRegistry _commands = commands;
+    private readonly BoulderConfig _rootConfig = rootConfig;
+    private readonly string _configPath = configPath;
+    private readonly ILogger<HelpCommands> _logger = logger;
+    private Dictionary<string, string> _hintLookup = BuildSanitizedHints(rootConfig);
 
-    public override PluginMetadata Metadata { get; } = new(
-        "boulder.catalog.helpplus",
-        "HelpPlus",
-        new Version(2026, 9, 28, 0),
-        "Cai, YuXue (羽学)",
-        "Enhanced paginated /help command with inline short command hints, line-width wrapping, and detailed command inspection.");
-
-    public override ValueTask OnEnableAsync(IPluginContext context, CancellationToken cancellationToken = default)
+    private static Dictionary<string, string> BuildSanitizedHints(BoulderConfig cfg)
     {
-        _context = context;
-        LoadConfiguration(context);
-        context.RegisterCommands(this);
-
-        context.Logger.LogInformation(
-            "HelpPlus enabled (commandsPerPage={PageSize}, charsPerLine={LineWidth}, hints={HintCount}).",
-            _config.CommandsPerPage,
-            _config.CharsPerLine,
-            _hintLookup.Count);
-        return ValueTask.CompletedTask;
+        cfg.Help ??= new HelpSettings();
+        cfg.Help.Sanitize();
+        return cfg.Help.BuildHintLookup();
     }
 
-    public override ValueTask OnDisableAsync(CancellationToken cancellationToken = default)
-    {
-        _hintLookup = new(StringComparer.OrdinalIgnoreCase);
-        _context = null;
-        return ValueTask.CompletedTask;
-    }
+    public void RefreshHints() => _hintLookup = BuildSanitizedHints(_rootConfig);
 
     [Command(
         "helpplus",
-        Permission = "helpplus.admin",
-        Description = "Shows HelpPlus status or reloads configuration with '/helpplus reload'.",
+        Permission = "boulder.admin.reload",
+        Description = "Shows Help settings or reloads boulder.json Help configuration with '/helpplus reload'.",
         Usage = "/helpplus [reload]")]
     public void HelpPlusCommand(CommandContext ctx)
     {
-        IPluginContext? context = _context;
-        if (context is null)
-        {
-            return;
-        }
-
         if (ctx.Args.Count > 0 && string.Equals(ctx.Args[0], "reload", StringComparison.OrdinalIgnoreCase))
         {
             try
             {
-                LoadConfiguration(context);
-                ctx.ReplySuccess("[HelpPlus] Plugin configuration reloaded!");
+                BoulderConfig reloaded = BoulderConfig.LoadOrCreate(_configPath);
+                _rootConfig.Help = reloaded.Help;
+                RefreshHints();
+                ctx.ReplySuccess("[Help] Help configuration reloaded from boulder.json.");
             }
             catch (Exception ex)
             {
-                context.Logger.LogError(ex, "[HelpPlus] Failed to reload configuration.");
-                ctx.ReplyError("[HelpPlus] Failed to reload configuration.");
+                _logger.LogError(ex, "[Help] Failed to reload Help configuration from '{Path}'.", _configPath);
+                ctx.ReplyError("[Help] Failed to reload configuration.");
             }
 
             return;
         }
 
+        HelpSettings cfg = _rootConfig.Help;
         ctx.ReplyInfo(
-            $"[HelpPlus] CommandsPerPage: {_config.CommandsPerPage} | CharsPerLine: {_config.CharsPerLine} | DisplayShortHints: {_config.DisplayShortHints} ({_hintLookup.Count} hints). Use '/helpplus reload' to reload.");
+            $"[Help] CommandsPerPage: {cfg.CommandsPerPage} | CharsPerLine: {cfg.CharsPerLine} | DisplayShortHints: {cfg.DisplayShortHints} ({_hintLookup.Count} hints). Use '/helpplus reload' to reload.");
     }
 
     [Command(
         "help",
         Aliases = ["h", "?"],
-        Permission = "",
+        Permission = "boulder.help",
         Description = "Displays a paginated command list or detailed help for a specific command.",
         Usage = "/help [command|page]")]
     public void HelpCommand(CommandContext ctx)
     {
-        IPluginContext? context = _context;
-        if (context is null)
-        {
-            return;
-        }
-
         if (ctx.Args.Count > 1)
         {
             ctx.ReplyError("Invalid syntax! Proper syntax: /help <command/page>");
             return;
         }
 
-        List<RegisteredCommandInfo> commands = GetDeduplicatedCommands(context);
+        List<RegisteredCommandInfo> commands = GetDeduplicatedCommands();
         int requestedPage = 1;
         if (ctx.Args.Count == 0 || int.TryParse(ctx.Args[0], out requestedPage))
         {
@@ -109,20 +93,12 @@ public sealed class HelpPlusPlugin : BoulderPluginBase
             return;
         }
 
-        SendCommandDetails(context, ctx, commands, ctx.Args[0]);
+        SendCommandDetails(ctx, commands, ctx.Args[0]);
     }
 
-    private void LoadConfiguration(IPluginContext context)
+    private List<RegisteredCommandInfo> GetDeduplicatedCommands()
     {
-        HelpPlusConfig loaded = context.LoadConfig<HelpPlusConfig>();
-        loaded.Sanitize();
-        _config = loaded;
-        _hintLookup = loaded.BuildHintLookup();
-    }
-
-    private List<RegisteredCommandInfo> GetDeduplicatedCommands(IPluginContext context)
-    {
-        IReadOnlyList<RegisteredCommandInfo> raw = context.Commands.GetAllCommands();
+        IReadOnlyList<RegisteredCommandInfo> raw = _commands.GetAllCommands();
         var byName = new Dictionary<string, RegisteredCommandInfo>(StringComparer.OrdinalIgnoreCase);
 
         foreach (RegisteredCommandInfo cmd in raw)
@@ -137,26 +113,16 @@ public sealed class HelpPlusPlugin : BoulderPluginBase
         return [.. byName.Values];
     }
 
-    private bool ShouldPreferCommand(RegisteredCommandInfo candidate, RegisteredCommandInfo existing)
+    private static bool ShouldPreferCommand(RegisteredCommandInfo candidate, RegisteredCommandInfo existing)
     {
-        if (string.Equals(candidate.OwnerId, Metadata.Id, StringComparison.OrdinalIgnoreCase))
-        {
-            return true;
-        }
-
-        if (string.Equals(existing.OwnerId, Metadata.Id, StringComparison.OrdinalIgnoreCase))
-        {
-            return false;
-        }
-
-        bool existingIsCore = existing.OwnerId.StartsWith("boulder.core", StringComparison.OrdinalIgnoreCase);
-        bool candidateIsCore = candidate.OwnerId.StartsWith("boulder.core", StringComparison.OrdinalIgnoreCase);
+        bool existingIsCore = existing.OwnerId.StartsWith("boulder.", StringComparison.OrdinalIgnoreCase);
+        bool candidateIsCore = candidate.OwnerId.StartsWith("boulder.", StringComparison.OrdinalIgnoreCase);
         return existingIsCore && !candidateIsCore;
     }
 
     private void SendCommandPage(CommandContext ctx, List<RegisteredCommandInfo> allCommands, int requestedPage)
     {
-        HelpPlusConfig config = _config;
+        HelpSettings config = _rootConfig.Help;
         List<RegisteredCommandInfo> allowed = allCommands
             .Where(cmd => CanRunCommand(ctx.Sender, cmd))
             .ToList();
@@ -231,7 +197,7 @@ public sealed class HelpPlusPlugin : BoulderPluginBase
 
     private string FormatShortHint(string commandName, bool plainText)
     {
-        if (!_config.DisplayShortHints || !_hintLookup.TryGetValue(commandName, out string? hint))
+        if (!_rootConfig.Help.DisplayShortHints || !_hintLookup.TryGetValue(commandName, out string? hint))
         {
             return string.Empty;
         }
@@ -241,8 +207,7 @@ public sealed class HelpPlusPlugin : BoulderPluginBase
             : $"[c/FF5260:@][c/FFD700:{hint}]";
     }
 
-    private static void SendCommandDetails(
-        IPluginContext context,
+    private void SendCommandDetails(
         CommandContext ctx,
         List<RegisteredCommandInfo> allCommands,
         string rawQuery)
@@ -281,8 +246,8 @@ public sealed class HelpPlusPlugin : BoulderPluginBase
         string permissionText = FormatPermissionText(cmd.Permission, plainText);
         ctx.ReplyInfo($"Permission: {permissionText}");
 
-        string sourcePlugin = ResolveSourcePluginName(context, cmd.OwnerId);
-        ctx.ReplyInfo(plainText ? $"Source Plugin: {sourcePlugin}" : $"Source Plugin: [c/8500FF:{sourcePlugin}]");
+        string sourcePlugin = ResolveSourcePluginName(cmd.OwnerId);
+        ctx.ReplyInfo(plainText ? $"Source: {sourcePlugin}" : $"Source: [c/8500FF:{sourcePlugin}]");
 
         if (cmd.PlayerOnly)
         {
@@ -303,9 +268,9 @@ public sealed class HelpPlusPlugin : BoulderPluginBase
         return plainText ? permission : $"[c/BF0705:{permission}]";
     }
 
-    private static string ResolveSourcePluginName(IPluginContext context, string ownerId)
+    private string ResolveSourcePluginName(string ownerId)
     {
-        foreach (PluginMetadata plugin in context.Server.GetLoadedPlugins())
+        foreach (PluginMetadata plugin in _server.GetLoadedPlugins())
         {
             if (string.Equals(plugin.Id, ownerId, StringComparison.OrdinalIgnoreCase))
             {

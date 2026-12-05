@@ -1,6 +1,6 @@
 using Boulder.Engine.Api;
-using EssentialsPlus.Storage;
-using EssentialsPlus.Utilities;
+using Boulder.Engine.Otapi.Essentials.Storage;
+using Boulder.Engine.Otapi.Essentials.Utilities;
 using Boulder.Sdk;
 using Boulder.Sdk.Commands;
 using Boulder.Sdk.Models;
@@ -8,13 +8,13 @@ using Microsoft.Xna.Framework;
 using Terraria;
 using Terraria.Localization;
 
-namespace EssentialsPlus.Commands;
+namespace Boulder.Engine.Otapi.Essentials.Commands;
 
 internal sealed class ModerationCommands
 {
-    private readonly EssentialsPlusPlugin _plugin;
+    private readonly BoulderEssentialsService _plugin;
 
-    internal ModerationCommands(EssentialsPlusPlugin plugin) => _plugin = plugin;
+    internal ModerationCommands(BoulderEssentialsService plugin) => _plugin = plugin;
 
     [Command(
         "freezetime",
@@ -30,7 +30,7 @@ internal sealed class ModerationCommands
         Usage = "/kickall [-nosave] [reason]")]
     public void KickAll(CommandContext ctx)
     {
-        IPluginContext? context = _plugin.Context;
+        EssentialsHostContext? context = _plugin.Context;
         if (context is null)
         {
             return;
@@ -77,7 +77,7 @@ internal sealed class ModerationCommands
         Usage = "/=")]
     public async Task RepeatLastAsync(CommandContext ctx)
     {
-        IPluginContext? context = _plugin.Context;
+        EssentialsHostContext? context = _plugin.Context;
         if (context is null)
         {
             return;
@@ -187,7 +187,7 @@ internal sealed class ModerationCommands
         PlayerOnly = true)]
     public void PvP(CommandContext ctx)
     {
-        IPluginContext? context = _plugin.Context;
+        EssentialsHostContext? context = _plugin.Context;
         IBoulderPlayer? player = ctx.Player;
         if (context is null || player is null)
         {
@@ -217,7 +217,7 @@ internal sealed class ModerationCommands
         Usage = "/send [r,g,b] <text...>")]
     public void Send(CommandContext ctx)
     {
-        IPluginContext? context = _plugin.Context;
+        EssentialsHostContext? context = _plugin.Context;
         if (context is null)
         {
             return;
@@ -263,7 +263,7 @@ internal sealed class ModerationCommands
         Usage = "/sudo [-f|-force] <player> <command...>")]
     public async Task SudoAsync(CommandContext ctx)
     {
-        IPluginContext? context = _plugin.Context;
+        EssentialsHostContext? context = _plugin.Context;
         if (context is null)
         {
             return;
@@ -325,7 +325,7 @@ internal sealed class ModerationCommands
         Usage = "/timecmd [-r|-repeat] <time> <command...> | /timecmd cancel")]
     public void TimeCmd(CommandContext ctx)
     {
-        IPluginContext? context = _plugin.Context;
+        EssentialsHostContext? context = _plugin.Context;
         if (context is null)
         {
             return;
@@ -390,7 +390,7 @@ internal sealed class ModerationCommands
             return;
         }
 
-        ctx.ReplySuccess($"=== EssentialsPlus v{_plugin.Metadata.Version} ===");
+        ctx.ReplySuccess("=== Boulder Essentials (Built-in) ===");
         ctx.ReplyInfo(
             $"Homes: {_plugin.Homes.TotalHomeCount} | Active Mutes: {_plugin.Mutes.ActiveCount} | " +
             $"TpAllow Records: {_plugin.TpAllows.Count} | Time Frozen: {(_plugin.IsTimeFrozen ? "Yes" : "No")}");
@@ -401,7 +401,7 @@ internal sealed class ModerationCommands
 
     private async Task MuteAddAsync(CommandContext ctx)
     {
-        IPluginContext? context = _plugin.Context;
+        EssentialsHostContext? context = _plugin.Context;
         if (context is null)
         {
             return;
@@ -452,7 +452,7 @@ internal sealed class ModerationCommands
 
     private async Task MuteDeleteAsync(CommandContext ctx)
     {
-        IPluginContext? context = _plugin.Context;
+        EssentialsHostContext? context = _plugin.Context;
         if (context is null)
         {
             return;
@@ -535,7 +535,7 @@ internal sealed class ModerationCommands
     }
 
     private void ScheduleTimeCommand(
-        IPluginContext context,
+        EssentialsHostContext context,
         ICommandSender sender,
         TimeSpan interval,
         bool repeat,
