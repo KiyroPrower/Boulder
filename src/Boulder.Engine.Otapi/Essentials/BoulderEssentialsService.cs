@@ -164,12 +164,13 @@ public sealed class BoulderEssentialsService : IAsyncDisposable
 
     internal string GetWorldKey()
     {
-        if (Engine?.GameInstance is not null && Main.worldID != 0)
+        WorldSummary? summary = Context?.Server.GetWorldSummary();
+        if (summary is { Width: > 0 } && Engine?.GameInstance is not null && Main.worldID != 0)
         {
             return Main.worldID.ToString(CultureInfo.InvariantCulture);
         }
 
-        string worldName = Context?.Server.GetWorldSummary().Name ?? "default";
+        string worldName = summary?.Name ?? "default";
         string cleaned = EssentialsTextHelper.NormalizeKey(worldName).Replace(':', '_');
         return string.IsNullOrEmpty(cleaned) ? "default" : cleaned;
     }

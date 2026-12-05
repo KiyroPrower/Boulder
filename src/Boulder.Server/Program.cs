@@ -277,6 +277,12 @@ public static class Program
         var otapiAdminCommands = new OtapiAdminCommands(engine);
         commandRegistry.RegisterModule("boulder.otapi", otapiAdminCommands);
 
+        // Ensure OTAPI SavePath & embedded-resource resolver are ready BEFORE built-in OTAPI services & plugins run
+        if (!headless && !selfCheck)
+        {
+            engine.PrepareEnvironment(StripBoulderArgs(args));
+        }
+
         await using var essentialsService = new Boulder.Engine.Otapi.Essentials.BoulderEssentialsService(
             engine,
             engineAccess,
@@ -303,12 +309,6 @@ public static class Program
             configPath,
             loggerFactory.CreateLogger<Boulder.Engine.Otapi.QoL.BoulderQoLService>());
         qolService.Start();
-
-        // Ensure OTAPI SavePath & embedded-resource resolver are ready BEFORE any native plugin OnEnableAsync runs
-        if (!headless && !selfCheck)
-        {
-            engine.PrepareEnvironment(StripBoulderArgs(args));
-        }
 
         // 4. Load all hot-reloadable plugins from plugins/
         int pluginCount = await pluginManager.LoadAllFromDirectoryAsync().ConfigureAwait(false);
