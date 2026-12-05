@@ -149,7 +149,7 @@ try {
     }
 
     $welcomeFiles = @(Get-ChildItem -Path $welcomeDest -Force | Sort-Object Name)
-    $expectedSorted = @('WelcomePlugin.dll', 'CREDITS.md', 'plugin.json')
+    $expectedSorted = @('CREDITS.md', 'plugin.json', 'WelcomePlugin.dll')
     $actualNames = @($welcomeFiles | ForEach-Object { $_.Name })
     if (($actualNames -join '|') -ne ($expectedSorted -join '|')) {
         throw "GUARDRAIL VIOLATION: '$welcomeDest' must contain strictly [$($expectedSorted -join ', ')], found: [$($actualNames -join ', ')]"
@@ -172,9 +172,9 @@ try {
         }
         $pluginZipEntries = @($entryNames | Where-Object { $_ -like 'plugins/*' } | Sort-Object)
         $expectedZipPlugins = @(
-            'plugins/WelcomePlugin/WelcomePlugin.dll',
             'plugins/WelcomePlugin/CREDITS.md',
-            'plugins/WelcomePlugin/plugin.json'
+            'plugins/WelcomePlugin/plugin.json',
+            'plugins/WelcomePlugin/WelcomePlugin.dll'
         )
         if (($pluginZipEntries -join '|') -ne ($expectedZipPlugins -join '|')) {
             throw "ZIP GUARDRAIL VIOLATION: Unexpected plugin entries in '$zipPath': [$($pluginZipEntries -join ', ')]"
