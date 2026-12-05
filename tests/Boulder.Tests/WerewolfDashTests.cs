@@ -42,7 +42,7 @@ public sealed class WerewolfDashTests
         File.Copy(manifestPath, Path.Combine(pluginFolder, "plugin.json"), overwrite: true);
 
         // Speed up initial spawn cooldown in plugin config so the test exercises full cycles rapidly.
-        string dataDir = Path.Combine(pluginsDir, "data", "boulder.challenger.werewolfdash");
+        string dataDir = Path.Combine(Path.GetDirectoryName(pluginsDir)!, "configs", "challenger.werewolfdash");
         Directory.CreateDirectory(dataDir);
         await File.WriteAllTextAsync(Path.Combine(dataDir, "config.json"), """
             {

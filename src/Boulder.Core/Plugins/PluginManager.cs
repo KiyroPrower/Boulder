@@ -576,7 +576,10 @@ public sealed class PluginManager : IAsyncDisposable
         instance.ConfigureServices(services);
         ServiceProvider provider = services.BuildServiceProvider();
 
-        string dataDir = Path.Combine(_pluginsDirectory, "data", meta.Id);
+        string configsRoot = Path.Combine(
+            Path.GetDirectoryName(Path.GetFullPath(_pluginsDirectory.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar))) ?? _pluginsDirectory,
+            "configs");
+        string dataDir = Path.Combine(configsRoot, ResolveConfigFolderName(meta.Id));
         Directory.CreateDirectory(dataDir);
         IPluginStorage storage = _storageRepo is not null
             ? _storageRepo.CreateScoped(meta.Id)
@@ -618,6 +621,23 @@ public sealed class PluginManager : IAsyncDisposable
         _logger.LogInformation("Loaded plugin '{Name}' ({Id}) v{Version} by {Author}.",
             meta.Name, meta.Id, meta.Version, meta.Author);
         return ToInfo(slot);
+    }
+
+    internal static string ResolveConfigFolderName(string pluginId)
+    {
+        if (pluginId.StartsWith("boulder.catalog.", StringComparison.OrdinalIgnoreCase))
+        {
+            return pluginId["boulder.catalog.".Length..];
+        }
+
+        if (pluginId.StartsWith("boulder.official.", StringComparison.OrdinalIgnoreCase))
+        {
+            return pluginId["boulder.official.".Length..];
+        }
+
+        return pluginId.StartsWith("boulder.", StringComparison.OrdinalIgnoreCase)
+            ? pluginId["boulder.".Length..]
+            : pluginId;
     }
 
     [MethodImpl(MethodImplOptions.NoInlining)]

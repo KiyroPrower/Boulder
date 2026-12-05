@@ -326,7 +326,7 @@ public sealed class WerewolfDashTrailTests
             dir = Directory.GetParent(dir)?.FullName;
         }
 
-        string dataDir = Path.Combine(pluginsDir, "data", "boulder.challenger.werewolfdash");
+        string dataDir = Path.Combine(Path.GetDirectoryName(pluginsDir)!, "configs", "challenger.werewolfdash");
         Directory.CreateDirectory(dataDir);
         File.WriteAllText(Path.Combine(dataDir, "config.json"), $$"""
             {
