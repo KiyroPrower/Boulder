@@ -319,13 +319,14 @@ public sealed partial class CatalogVerificationTests
     private static HashSet<string> DiscoverExpectedCatalogProjects(string repoRoot)
     {
         string catalogDir = Path.Combine(repoRoot, "plugins", "catalog");
-        var projects = Directory.EnumerateDirectories(catalogDir, "Boulder.Plugin.*")
+        var projects = Directory.EnumerateDirectories(catalogDir)
+            .Where(d => Directory.EnumerateFiles(d, "*.csproj").Any())
             .Select(Path.GetFileName)
             .Where(name => !string.IsNullOrEmpty(name))
             .Select(name => name!)
             .ToHashSet(StringComparer.Ordinal);
 
-        Assert.Equal(31, projects.Count);
+        Assert.True(projects.Count >= 31, $"Expected at least 31 catalog projects, found {projects.Count}.");
         projects.Add("Boulder.WelcomePlugin");
         projects.Add("Boulder.HappinessRemoval");
         projects.Add("Boulder.Challenger.WerewolfDash");

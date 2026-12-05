@@ -111,7 +111,7 @@ function Get-PluginCategory {
         'Boulder.Plugin.ShowArmors'          = 'Admin, Social & Utilities'
     }
     if (-not $map.ContainsKey($ProjectName)) {
-        throw "No category mapping configured for plugin '$ProjectName'."
+        return 'Community & Custom'
     }
     return $map[$ProjectName]
 }
@@ -485,13 +485,13 @@ foreach ($spec in $firstPartySpecs) {
 }
 
 $catalogRoot = Join-Path (Join-Path $repoRoot 'plugins') 'catalog'
-$catalogSubDirs = @(Get-ChildItem -Path $catalogRoot -Directory | Where-Object { $_.Name -like 'Boulder.Plugin.*' } | Sort-Object Name)
+$catalogSubDirs = @(Get-ChildItem -Path $catalogRoot -Directory | Where-Object { @(Get-ChildItem -Path $_.FullName -Filter '*.csproj' -File).Count -gt 0 } | Sort-Object Name)
 foreach ($d in $catalogSubDirs) {
     $pluginDirs.Add(@{ Path = $d.FullName; Kind = 'catalog-port'; Bundled = $false })
 }
 
-if ($pluginDirs.Count -ne 34) {
-    throw "Expected 34 total plugins (3 first-party + 31 catalog), discovered $($pluginDirs.Count)."
+if ($pluginDirs.Count -lt 34) {
+    throw "Expected at least 34 total plugins (3 first-party + 31 catalog), discovered $($pluginDirs.Count)."
 }
 
 $resolvedDownloadsDir = Resolve-RepoRelativePath -BaseDir $repoRoot -InputPath $DownloadsDir
