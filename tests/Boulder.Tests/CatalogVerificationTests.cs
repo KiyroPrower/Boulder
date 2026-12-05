@@ -71,8 +71,8 @@ public sealed partial class CatalogVerificationTests
         string repoRoot = FindRepoRoot();
         CatalogDocument catalog = ReadCatalogDocument(repoRoot);
 
-        Assert.Equal(34, catalog.PluginCount);
-        Assert.Equal(34, catalog.Plugins.Count);
+        Assert.Equal(33, catalog.PluginCount);
+        Assert.Equal(33, catalog.Plugins.Count);
         Assert.Equal(new[] { "boulder.official.welcome" }, catalog.DefaultReleasePlugins);
         Assert.Contains("boulder.happiness-removal", catalog.ExcludedFromDefaultRelease);
 
@@ -84,7 +84,7 @@ public sealed partial class CatalogVerificationTests
         Assert.Equal(expectedProjects, actualProjects);
 
         Dictionary<string, string> checksums = ReadSha256Sums(repoRoot);
-        Assert.Equal(34, checksums.Count);
+        Assert.Equal(33, checksums.Count);
 
         foreach (CatalogPluginEntry entry in catalog.Plugins)
         {
@@ -253,7 +253,7 @@ public sealed partial class CatalogVerificationTests
             string unexpectedFailures = string.Join("; ", diags
                 .Where(d => d.State != PluginLifecycleState.Enabled && !(d.ErrorMessage?.Contains("'Terraria.Main'", StringComparison.Ordinal) ?? false))
                 .Select(d => $"{d.Id}:{d.State}({d.ErrorMessage})"));
-            Assert.True(loaded >= 32 && string.IsNullOrEmpty(unexpectedFailures), $"Loaded={loaded}/34 UnexpectedFailures=[{unexpectedFailures}]");
+            Assert.True(loaded >= 31 && string.IsNullOrEmpty(unexpectedFailures), $"Loaded={loaded}/33 UnexpectedFailures=[{unexpectedFailures}]");
             AssertEssentialsCommandsRegistered(commands);
             Assert.True(commands.GetAllCommands().Count >= 55, $"Expected >= 55 commands, got {commands.GetAllCommands().Count}");
         }
@@ -326,7 +326,7 @@ public sealed partial class CatalogVerificationTests
             .Select(name => name!)
             .ToHashSet(StringComparer.Ordinal);
 
-        Assert.True(projects.Count >= 31, $"Expected at least 31 catalog projects, found {projects.Count}.");
+        Assert.True(projects.Count >= 30, $"Expected at least 30 catalog projects, found {projects.Count}.");
         projects.Add("WelcomePlugin");
         projects.Add("HappinessRemoval");
         projects.Add("Challenger.WerewolfDash");

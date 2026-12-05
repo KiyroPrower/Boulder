@@ -13,6 +13,7 @@ public sealed class BoulderConfig
     public WebAdminSettings WebAdmin { get; set; } = new();
     public CompatSettings Compat { get; set; } = new();
     public EngineSettings Engine { get; set; } = new();
+    public QoLSettings QoL { get; set; } = new();
 
     public sealed class EngineSettings
     {
@@ -113,6 +114,8 @@ public sealed class BoulderConfig
         WebAdmin.Port = Math.Clamp(WebAdmin.Port, 1, 65535);
         Engine ??= new EngineSettings();
         Engine.TileStorage ??= new TileStorageSettings();
+        QoL ??= new QoLSettings();
+        QoL.Normalize();
         if (string.IsNullOrWhiteSpace(Engine.TileStorage.Provider))
         {
             Engine.TileStorage.Provider = "compact";

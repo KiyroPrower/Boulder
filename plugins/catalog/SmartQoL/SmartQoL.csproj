@@ -1,7 +1,0 @@
-<Project Sdk="Microsoft.NET.Sdk">
-  <PropertyGroup>
-    <BoulderUseEngineApi>true</BoulderUseEngineApi>
-    <BoulderUseHooking>true</BoulderUseHooking>
-    <Description>Comprehensive vanilla-compatible QoL suite (27 modules) inspired by top Steam Workshop tModLoader QoL mods.</Description>
-  </PropertyGroup>
-</Project>

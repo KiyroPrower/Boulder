@@ -230,8 +230,9 @@ public static class Program
         pluginManager.Capabilities = capabilities;
         pluginManager.AddHostService<Boulder.Hooking.IHookManager>(hookManager);
         pluginManager.AddHostService<Boulder.Hooking.IReflectionService>(reflection);
-        pluginManager.AddHostService<Boulder.Engine.Api.IBoulderEngineAccess>(new Boulder.Engine.Api.BoulderEngineAccess(
-            dispatcher, () => engine.ActiveTileStorageProvider, capabilities, hookManager, reflection));
+        var engineAccess = new Boulder.Engine.Api.BoulderEngineAccess(
+            dispatcher, () => engine.ActiveTileStorageProvider, capabilities, hookManager, reflection);
+        pluginManager.AddHostService<Boulder.Engine.Api.IBoulderEngineAccess>(engineAccess);
         pluginManager.RegisterCleaner(packetService);
         pluginManager.RegisterCleaner(hookManager);
         pluginManager.RegisterCleaner(rulesEngine);
@@ -267,6 +268,19 @@ public static class Program
 
         var otapiAdminCommands = new OtapiAdminCommands(engine);
         commandRegistry.RegisterModule("boulder.otapi", otapiAdminCommands);
+
+        using var qolService = new Boulder.Engine.Otapi.QoL.BoulderQoLService(
+            engine,
+            engineAccess,
+            hookManager,
+            eventBus,
+            regionIndex,
+            commandRegistry,
+            dispatcher,
+            config,
+            configPath,
+            loggerFactory.CreateLogger<Boulder.Engine.Otapi.QoL.BoulderQoLService>());
+        qolService.Start();
 
         // Ensure OTAPI SavePath & embedded-resource resolver are ready BEFORE any native plugin OnEnableAsync runs
         if (!headless && !selfCheck)

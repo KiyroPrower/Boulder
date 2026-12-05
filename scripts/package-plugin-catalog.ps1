@@ -89,7 +89,6 @@ function Get-PluginCategory {
         'GhostView'           = 'Quality of Life'
         'HerbBloom'           = 'Quality of Life'
         'RecipesBrowser'      = 'Quality of Life'
-        'SmartQoL'            = 'Quality of Life'
         'VeinMiner'           = 'Quality of Life'
 
         'AdditionalPylons'    = 'World & Building'
@@ -490,8 +489,8 @@ foreach ($d in $catalogSubDirs) {
     $pluginDirs.Add(@{ Path = $d.FullName; Kind = 'catalog-port'; Bundled = $false })
 }
 
-if ($pluginDirs.Count -lt 34) {
-    throw "Expected at least 34 total plugins (3 first-party + 31 catalog), discovered $($pluginDirs.Count)."
+if ($pluginDirs.Count -lt 33) {
+    throw "Expected at least 33 total plugins (3 first-party + 30 catalog), discovered $($pluginDirs.Count)."
 }
 
 $resolvedDownloadsDir = Resolve-RepoRelativePath -BaseDir $repoRoot -InputPath $DownloadsDir
@@ -739,7 +738,7 @@ $md.AppendLine('') | Out-Null
 $md.AppendLine('Boulder gratefully acknowledges every upstream author, maintainer, and contributor whose plugins were ported cleanly to **Boulder API 2.0**:') | Out-Null
 $md.AppendLine('') | Out-Null
 $md.AppendLine('- **First-Party Plugins (`WelcomePlugin`, `HappinessRemoval`, `Challenger.WerewolfDash`):** Authored by **Boulder Team** (`Casa` & Boulder Contributors) specifically for Boulder API 2.0.') | Out-Null
-$md.AppendLine('- **Local Custom Ports (`EnemyPrefixes`, `InterlopersMadness`, `SmartQoL`):** Originally authored by **Casa** for TShock 6.2.1 and ported to native Boulder API 2.0 by **Boulder Contributors**.') | Out-Null
+$md.AppendLine('- **Local Custom Ports (`EnemyPrefixes`, `InterlopersMadness`):** Originally authored by **Boulder Team** (`Casa` & Boulder Contributors) for TShock 6.2.1 and ported to native Boulder API 2.0.') | Out-Null
 $md.AppendLine('- **Community TShockPlugin Ports (28 plugins):** Ported from [**UnrealMultiple/TShockPlugin**](https://github.com/UnrealMultiple/TShockPlugin) and original upstream repositories (`skywhale-zhi/Challenger`, `QuiCM/EssentialsPlus`, `Soof4/BridgeBuilder`, `Adventure-Terraria-Server-Project/AdditionalPylons-Plugin`, `itsFrankV22/ItemsDeco-Plugin`, `UnrealMultiple/TShockPlayerSpeed`, `1242509682/RecipesBrowser`, `onusai/tshock-quest-fish-unlimited`, `onusai/tshock-onus-utility`, `yf836760/ShowArmors`, `Maxthegreat99/TSHockVeinMiner`) under **GPL-3.0**.') | Out-Null
 $md.AppendLine('') | Out-Null
 $md.AppendLine('### Full Upstream Attribution Index') | Out-Null
