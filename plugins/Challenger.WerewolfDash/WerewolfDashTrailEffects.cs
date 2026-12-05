@@ -9,7 +9,7 @@ using Terraria.GameContent.NetModules;
 using Terraria.ID;
 using Terraria.Net;
 
-namespace Boulder.Challenger.WerewolfDash;
+namespace Challenger.WerewolfDash;
 
 /// <summary>
 /// Emits vanilla-client-compatible shadow afterimage bursts, continuous Shadowflame streak dust,

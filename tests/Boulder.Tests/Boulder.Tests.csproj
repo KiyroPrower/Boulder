@@ -21,10 +21,10 @@
     <ProjectReference Include="..\..\src\Boulder.Engine.Otapi\Boulder.Engine.Otapi.csproj" />
     <!-- Reference native plugins as build dependencies for real Hot-Reload ALC tests -->
     <ProjectReference Include="..\..\plugins\Boulder.SamplePlugin\Boulder.SamplePlugin.csproj" ReferenceOutputAssembly="false" />
-    <ProjectReference Include="..\..\plugins\Boulder.HappinessRemoval\Boulder.HappinessRemoval.csproj" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="..\..\plugins\HappinessRemoval\HappinessRemoval.csproj" ReferenceOutputAssembly="false" />
     <ProjectReference Include="..\..\plugins\Boulder.IntegrationProbe\Boulder.IntegrationProbe.csproj" ReferenceOutputAssembly="false" />
-    <ProjectReference Include="..\..\plugins\official\Boulder.WelcomePlugin\Boulder.WelcomePlugin.csproj" ReferenceOutputAssembly="false" />
-    <ProjectReference Include="..\..\plugins\Boulder.Challenger.WerewolfDash\Boulder.Challenger.WerewolfDash.csproj" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="..\..\plugins\official\WelcomePlugin\WelcomePlugin.csproj" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="..\..\plugins\Challenger.WerewolfDash\Challenger.WerewolfDash.csproj" ReferenceOutputAssembly="false" />
     <ProjectReference Include="..\..\plugins\catalog\CriticalHit\CriticalHit.csproj" ReferenceOutputAssembly="false" />
   </ItemGroup>
 </Project>

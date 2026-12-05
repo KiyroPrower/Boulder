@@ -4,7 +4,7 @@ using Boulder.Sdk.Events;
 using Boulder.Sdk.Models;
 using Microsoft.Extensions.Logging;
 
-namespace Boulder.WelcomePlugin;
+namespace WelcomePlugin;
 
 public sealed class WelcomeConfig
 {
@@ -44,7 +44,7 @@ public sealed class WelcomePlugin : BoulderPluginBase, IWelcomeService
         context.RegisterCommands(this);
         context.Subscribe<PlayerJoinedEvent>(evt => _ = HandleJoinAsync(evt.Player), EventPriority.Normal);
 
-        context.Logger.LogInformation("Boulder.WelcomePlugin enabled (service IWelcomeService exposed).");
+        context.Logger.LogInformation("WelcomePlugin enabled (service IWelcomeService exposed).");
         return ValueTask.CompletedTask;
     }
 
@@ -74,7 +74,7 @@ public sealed class WelcomePlugin : BoulderPluginBase, IWelcomeService
         }
     }
 
-    [Command("welcome", Description = "Shows welcome greeting stats from Boulder.WelcomePlugin.", Usage = "/welcome")]
+    [Command("welcome", Description = "Shows welcome greeting stats from WelcomePlugin.", Usage = "/welcome")]
     public async ValueTask WelcomeCommandAsync(CommandContext ctx)
     {
         long total = await GetTotalJoinsAsync(ctx.CancellationToken).ConfigureAwait(false);

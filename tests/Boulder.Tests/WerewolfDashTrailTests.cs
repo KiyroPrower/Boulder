@@ -307,19 +307,19 @@ public sealed class WerewolfDashTrailTests
     private static string StagePluginAndConfig(string tempRoot, bool enabledTrail)
     {
         string pluginsDir = Path.Combine(tempRoot, "plugins");
-        string pluginFolder = Path.Combine(pluginsDir, "Boulder.Challenger.WerewolfDash");
+        string pluginFolder = Path.Combine(pluginsDir, "Challenger.WerewolfDash");
         Directory.CreateDirectory(pluginFolder);
 
         string? dir = AppContext.BaseDirectory;
         while (dir is not null)
         {
-            string binDir = Path.Combine(dir, "plugins", "Boulder.Challenger.WerewolfDash", "bin");
+            string binDir = Path.Combine(dir, "plugins", "Challenger.WerewolfDash", "bin");
             if (Directory.Exists(binDir))
             {
-                string dll = Directory.EnumerateFiles(binDir, "Boulder.Challenger.WerewolfDash.dll", SearchOption.AllDirectories)
+                string dll = Directory.EnumerateFiles(binDir, "Challenger.WerewolfDash.dll", SearchOption.AllDirectories)
                     .OrderByDescending(File.GetLastWriteTimeUtc).First();
-                string manifest = Path.Combine(dir, "plugins", "Boulder.Challenger.WerewolfDash", "plugin.json");
-                File.Copy(dll, Path.Combine(pluginFolder, "Boulder.Challenger.WerewolfDash.dll"), overwrite: true);
+                string manifest = Path.Combine(dir, "plugins", "Challenger.WerewolfDash", "plugin.json");
+                File.Copy(dll, Path.Combine(pluginFolder, "Challenger.WerewolfDash.dll"), overwrite: true);
                 File.Copy(manifest, Path.Combine(pluginFolder, "plugin.json"), overwrite: true);
                 break;
             }

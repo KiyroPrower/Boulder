@@ -1,9 +1,9 @@
-# Credits & Attribution — Boulder.Challenger.WerewolfDash
+# Credits & Attribution — Challenger.WerewolfDash
 
 ## Original Work
-- **Plugin Name:** Challenger Mode: Werewolf Dash (`Boulder.Challenger.WerewolfDash`)
+- **Plugin Name:** Challenger Mode: Werewolf Dash (`Challenger.WerewolfDash`)
 - **Original Creator(s):** Boulder Team
-- **Upstream Repository:** [KiyroPrower/Boulder](https://github.com/KiyroPrower/Boulder) (`plugins/Boulder.Challenger.WerewolfDash`)
+- **Upstream Repository:** [KiyroPrower/Boulder](https://github.com/KiyroPrower/Boulder) (`plugins/Challenger.WerewolfDash`)
 - **Version:** `1.0.0`
 - **License:** First-party Boulder plugin (see `docs/architecture/LICENSES.md` for Boulder distribution and GPL-3.0 compatibility terms)
 

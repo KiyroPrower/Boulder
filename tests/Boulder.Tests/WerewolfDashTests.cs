@@ -33,12 +33,12 @@ public sealed class WerewolfDashTests
     {
         string temp = Path.Combine(Path.GetTempPath(), $"boulder_wdash_{Guid.NewGuid():N}");
         string pluginsDir = Path.Combine(temp, "plugins");
-        string pluginFolder = Path.Combine(pluginsDir, "Boulder.Challenger.WerewolfDash");
+        string pluginFolder = Path.Combine(pluginsDir, "Challenger.WerewolfDash");
         Directory.CreateDirectory(pluginFolder);
 
-        string dllPath = FindPluginFile("Boulder.Challenger.WerewolfDash", "Boulder.Challenger.WerewolfDash.dll");
-        string manifestPath = FindPluginFile("Boulder.Challenger.WerewolfDash", "plugin.json");
-        File.Copy(dllPath, Path.Combine(pluginFolder, "Boulder.Challenger.WerewolfDash.dll"), overwrite: true);
+        string dllPath = FindPluginFile("Challenger.WerewolfDash", "Challenger.WerewolfDash.dll");
+        string manifestPath = FindPluginFile("Challenger.WerewolfDash", "plugin.json");
+        File.Copy(dllPath, Path.Combine(pluginFolder, "Challenger.WerewolfDash.dll"), overwrite: true);
         File.Copy(manifestPath, Path.Combine(pluginFolder, "plugin.json"), overwrite: true);
 
         // Speed up initial spawn cooldown in plugin config so the test exercises full cycles rapidly.

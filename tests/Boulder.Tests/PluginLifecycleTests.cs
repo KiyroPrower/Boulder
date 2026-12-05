@@ -77,12 +77,12 @@ public sealed class PluginLifecycleTests
     {
         string tempDir = Path.Combine(Path.GetTempPath(), $"boulder_welcome_{Guid.NewGuid():N}");
         string pluginsDir = Path.Combine(tempDir, "plugins");
-        string welcomeDir = Path.Combine(pluginsDir, "Boulder.WelcomePlugin");
+        string welcomeDir = Path.Combine(pluginsDir, "WelcomePlugin");
         Directory.CreateDirectory(welcomeDir);
 
-        string dll = FindBuiltFile("Boulder.WelcomePlugin", "Boulder.WelcomePlugin.dll");
-        string manifest = FindBuiltFile("Boulder.WelcomePlugin", "plugin.json");
-        File.Copy(dll, Path.Combine(welcomeDir, "Boulder.WelcomePlugin.dll"), overwrite: true);
+        string dll = FindBuiltFile("WelcomePlugin", "WelcomePlugin.dll");
+        string manifest = FindBuiltFile("WelcomePlugin", "plugin.json");
+        File.Copy(dll, Path.Combine(welcomeDir, "WelcomePlugin.dll"), overwrite: true);
         File.Copy(manifest, Path.Combine(welcomeDir, "plugin.json"), overwrite: true);
 
         // Also drop an invalid manifest plugin in plugins/broken to prove isolated failure containment!

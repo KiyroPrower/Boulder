@@ -1,9 +1,9 @@
-# Credits & Attribution — Boulder.HappinessRemoval
+# Credits & Attribution — HappinessRemoval
 
 ## Original Work
-- **Plugin Name:** HappinessRemoval (`Boulder.HappinessRemoval`)
+- **Plugin Name:** HappinessRemoval (`HappinessRemoval`)
 - **Original Creator(s):** Boulder Team
-- **Upstream Repository:** [KiyroPrower/Boulder](https://github.com/KiyroPrower/Boulder) (`plugins/Boulder.HappinessRemoval`)
+- **Upstream Repository:** [KiyroPrower/Boulder](https://github.com/KiyroPrower/Boulder) (`plugins/HappinessRemoval`)
 - **Version:** `1.0.0`
 - **License:** First-party Boulder plugin (see `docs/architecture/LICENSES.md` for Boulder distribution and GPL-3.0 compatibility terms)
 

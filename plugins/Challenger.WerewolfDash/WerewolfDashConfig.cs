@@ -1,4 +1,4 @@
-namespace Boulder.Challenger.WerewolfDash;
+namespace Challenger.WerewolfDash;
 
 /// <summary>
 /// Runtime configuration for the Challenger Mode Werewolf Dash attack.

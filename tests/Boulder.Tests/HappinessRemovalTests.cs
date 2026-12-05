@@ -138,8 +138,8 @@ public sealed class HappinessRemovalTests
         string tempDir = Path.Combine(Path.GetTempPath(), $"boulder_happy_{Guid.NewGuid():N}");
         string pluginsDir = Path.Combine(tempDir, "plugins");
         Directory.CreateDirectory(pluginsDir);
-        string dll = FindPluginDll("Boulder.HappinessRemoval");
-        File.Copy(dll, Path.Combine(pluginsDir, "Boulder.HappinessRemoval.dll"), overwrite: true);
+        string dll = FindPluginDll("HappinessRemoval");
+        File.Copy(dll, Path.Combine(pluginsDir, "HappinessRemoval.dll"), overwrite: true);
 
         try
         {

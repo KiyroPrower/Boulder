@@ -11,7 +11,7 @@ using Terraria;
 using Terraria.ID;
 using Terraria.Localization;
 
-namespace Boulder.Challenger.WerewolfDash;
+namespace Challenger.WerewolfDash;
 
 /// <summary>
 /// Boulder API 2.0 Challenger Mode extension that gives Werewolves (<c>NPCID.Werewolf = 104</c>)

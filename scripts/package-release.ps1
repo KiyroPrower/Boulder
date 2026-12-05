@@ -4,8 +4,8 @@
 
 .DESCRIPTION
     Publishes Boulder.Server (Terraria 1.4.6.1 / OTAPI 3.3.15) into a temporary staging folder,
-    builds Boulder.WelcomePlugin, copies ONLY Boulder.WelcomePlugin.dll, plugin.json, and CREDITS.md
-    into plugins/Boulder.WelcomePlugin/, enforces hard guardrails excluding HappinessRemoval and any
+    builds WelcomePlugin, copies ONLY WelcomePlugin.dll, plugin.json, and CREDITS.md
+    into plugins/WelcomePlugin/, enforces hard guardrails excluding HappinessRemoval and any
     unapproved plugins, and outputs Boulder-v<Version>-Terraria-1.4.6.1-net10.zip + .sha256.
 #>
 param(
@@ -115,18 +115,18 @@ try {
         }
     }
 
-    Write-Host "Building default bundled plugin Boulder.WelcomePlugin..." -ForegroundColor Cyan
-    $welcomeProj = Join-Path (Join-Path (Join-Path (Join-Path $repoRoot 'plugins') 'official') 'Boulder.WelcomePlugin') 'Boulder.WelcomePlugin.csproj'
+    Write-Host "Building default bundled plugin WelcomePlugin..." -ForegroundColor Cyan
+    $welcomeProj = Join-Path (Join-Path (Join-Path (Join-Path $repoRoot 'plugins') 'official') 'WelcomePlugin') 'WelcomePlugin.csproj'
     & $dotnet build $welcomeProj -c Release -o $welcomeTmp --nologo
     if ($LASTEXITCODE -ne 0) {
         throw "dotnet build failed for '$welcomeProj'."
     }
 
     $pluginsStage = Join-Path $serverStage 'plugins'
-    $welcomeDest = Join-Path $pluginsStage 'Boulder.WelcomePlugin'
+    $welcomeDest = Join-Path $pluginsStage 'WelcomePlugin'
     New-Item -ItemType Directory -Path $welcomeDest -Force | Out-Null
 
-    $allowedWelcomeFiles = @('Boulder.WelcomePlugin.dll', 'plugin.json', 'CREDITS.md')
+    $allowedWelcomeFiles = @('WelcomePlugin.dll', 'plugin.json', 'CREDITS.md')
     foreach ($fileName in $allowedWelcomeFiles) {
         $srcFile = Join-Path $welcomeTmp $fileName
         if (-not (Test-Path $srcFile)) {
@@ -143,13 +143,13 @@ try {
     }
 
     $pluginEntries = @(Get-ChildItem -Path $pluginsStage -Force)
-    if ($pluginEntries.Count -ne 1 -or -not $pluginEntries[0].PSIsContainer -or $pluginEntries[0].Name -ne 'Boulder.WelcomePlugin') {
+    if ($pluginEntries.Count -ne 1 -or -not $pluginEntries[0].PSIsContainer -or $pluginEntries[0].Name -ne 'WelcomePlugin') {
         $foundNames = ($pluginEntries | ForEach-Object { $_.Name }) -join ', '
-        throw "GUARDRAIL VIOLATION: '$pluginsStage' must contain ONLY 'Boulder.WelcomePlugin', found: [$foundNames]"
+        throw "GUARDRAIL VIOLATION: '$pluginsStage' must contain ONLY 'WelcomePlugin', found: [$foundNames]"
     }
 
     $welcomeFiles = @(Get-ChildItem -Path $welcomeDest -Force | Sort-Object Name)
-    $expectedSorted = @('Boulder.WelcomePlugin.dll', 'CREDITS.md', 'plugin.json')
+    $expectedSorted = @('WelcomePlugin.dll', 'CREDITS.md', 'plugin.json')
     $actualNames = @($welcomeFiles | ForEach-Object { $_.Name })
     if (($actualNames -join '|') -ne ($expectedSorted -join '|')) {
         throw "GUARDRAIL VIOLATION: '$welcomeDest' must contain strictly [$($expectedSorted -join ', ')], found: [$($actualNames -join ', ')]"
@@ -172,9 +172,9 @@ try {
         }
         $pluginZipEntries = @($entryNames | Where-Object { $_ -like 'plugins/*' } | Sort-Object)
         $expectedZipPlugins = @(
-            'plugins/Boulder.WelcomePlugin/Boulder.WelcomePlugin.dll',
-            'plugins/Boulder.WelcomePlugin/CREDITS.md',
-            'plugins/Boulder.WelcomePlugin/plugin.json'
+            'plugins/WelcomePlugin/WelcomePlugin.dll',
+            'plugins/WelcomePlugin/CREDITS.md',
+            'plugins/WelcomePlugin/plugin.json'
         )
         if (($pluginZipEntries -join '|') -ne ($expectedZipPlugins -join '|')) {
             throw "ZIP GUARDRAIL VIOLATION: Unexpected plugin entries in '$zipPath': [$($pluginZipEntries -join ', ')]"
@@ -194,7 +194,7 @@ try {
     Write-Host "Release packaged successfully:" -ForegroundColor Green
     Write-Host "  Archive : $zipPath ($zipMb MB, $totalEntries entries)"
     Write-Host "  SHA-256 : $hash ($shaPath)"
-    Write-Host "  Plugins : Boulder.WelcomePlugin ONLY (HappinessRemoval excluded)"
+    Write-Host "  Plugins : WelcomePlugin ONLY (HappinessRemoval excluded)"
 }
 finally {
     if (Test-Path $stageRoot) {

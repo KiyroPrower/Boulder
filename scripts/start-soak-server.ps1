@@ -56,7 +56,7 @@ if ($PluginProfile -in 'examples', 'all') {
     $projects += @(Get-ChildItem "$repo\plugins\examples" -Recurse -Filter *.csproj)
 }
 if ($PluginProfile -eq 'all') {
-    $projects += @(Get-Item "$repo\plugins\Boulder.Challenger.WerewolfDash\Boulder.Challenger.WerewolfDash.csproj")
+    $projects += @(Get-Item "$repo\plugins\Challenger.WerewolfDash\Challenger.WerewolfDash.csproj")
 }
 foreach ($proj in $projects) {
     $outDir = Join-Path $server "plugins\$($proj.BaseName)"

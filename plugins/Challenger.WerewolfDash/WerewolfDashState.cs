@@ -1,4 +1,4 @@
-namespace Boulder.Challenger.WerewolfDash;
+namespace Challenger.WerewolfDash;
 
 /// <summary>Phases of a Werewolf's Challenger Mode dash cycle.</summary>
 public enum WerewolfDashPhase

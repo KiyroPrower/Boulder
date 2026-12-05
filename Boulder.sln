@@ -29,11 +29,11 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Boulder.Tests", "tests\Boul
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Boulder.Launcher", "src\Boulder.Launcher\Boulder.Launcher.csproj", "{031AB9E0-DF67-4554-8110-11BF8E9729AC}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Boulder.HappinessRemoval", "plugins\Boulder.HappinessRemoval\Boulder.HappinessRemoval.csproj", "{08E9AB22-6FE0-4F87-B819-76CAF864EB37}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "HappinessRemoval", "plugins\HappinessRemoval\HappinessRemoval.csproj", "{08E9AB22-6FE0-4F87-B819-76CAF864EB37}"
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "official", "official", "{25A0C304-0547-72AC-466B-D9F00817E096}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Boulder.WelcomePlugin", "plugins\official\Boulder.WelcomePlugin\Boulder.WelcomePlugin.csproj", "{80A76AB9-A7C9-45BC-9178-4976EB6A8A1C}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "WelcomePlugin", "plugins\official\WelcomePlugin\WelcomePlugin.csproj", "{80A76AB9-A7C9-45BC-9178-4976EB6A8A1C}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Boulder.IntegrationProbe", "plugins\Boulder.IntegrationProbe\Boulder.IntegrationProbe.csproj", "{5AD65E59-83B7-4091-9CA9-F54F22A3738E}"
 EndProject
@@ -65,7 +65,7 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Boulder.Benchmarks", "tests
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Boulder.AcceptanceRecorder", "tests\Boulder.AcceptanceRecorder\Boulder.AcceptanceRecorder.csproj", "{506E4023-139E-4FB0-8B94-7E99766FABEE}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Boulder.Challenger.WerewolfDash", "plugins\Boulder.Challenger.WerewolfDash\Boulder.Challenger.WerewolfDash.csproj", "{7EF89A76-7B03-4835-9B62-BED8BA469E36}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Challenger.WerewolfDash", "plugins\Challenger.WerewolfDash\Challenger.WerewolfDash.csproj", "{7EF89A76-7B03-4835-9B62-BED8BA469E36}"
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "catalog", "catalog", "{992D28A8-5FBC-AF47-E969-3F7F37A1B8B2}"
 EndProject

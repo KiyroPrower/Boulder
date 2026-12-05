@@ -327,9 +327,9 @@ public sealed partial class CatalogVerificationTests
             .ToHashSet(StringComparer.Ordinal);
 
         Assert.True(projects.Count >= 31, $"Expected at least 31 catalog projects, found {projects.Count}.");
-        projects.Add("Boulder.WelcomePlugin");
-        projects.Add("Boulder.HappinessRemoval");
-        projects.Add("Boulder.Challenger.WerewolfDash");
+        projects.Add("WelcomePlugin");
+        projects.Add("HappinessRemoval");
+        projects.Add("Challenger.WerewolfDash");
         return projects;
     }
 

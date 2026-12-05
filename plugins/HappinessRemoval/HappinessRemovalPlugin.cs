@@ -6,7 +6,7 @@ using Boulder.Sdk.Engine;
 using Boulder.Sdk.Events;
 using Microsoft.Extensions.Logging;
 
-namespace Boulder.HappinessRemoval;
+namespace HappinessRemoval;
 
 public sealed class HappinessConfig
 {

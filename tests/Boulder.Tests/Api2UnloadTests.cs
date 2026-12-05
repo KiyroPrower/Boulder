@@ -19,7 +19,7 @@ public sealed class Api2UnloadTests
 {
     [Theory]
     [InlineData("Boulder.SamplePlugin", "boulder.sample")]
-    [InlineData("Boulder.HappinessRemoval", "boulder.happiness-removal")]
+    [InlineData("HappinessRemoval", "boulder.happiness-removal")]
     public async Task UnloadAndHotReload_ReleaseTheLoadContext(string project, string id)
     {
         string temp = Path.Combine(Path.GetTempPath(), $"boulder_alc_{Guid.NewGuid():N}");

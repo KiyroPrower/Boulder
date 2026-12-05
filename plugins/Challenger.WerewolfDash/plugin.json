@@ -4,7 +4,7 @@
   "version": "1.0.0",
   "description": "Boulder API 2.0 Challenger extension adding a telegraphed lunge/dash attack, counter-stagger window, and lunar frenzy to Werewolves.",
   "author": "Boulder Team",
-  "entryAssembly": "Boulder.Challenger.WerewolfDash.dll",
+  "entryAssembly": "Challenger.WerewolfDash.dll",
   "apiVersion": "2.0",
   "dependencies": []
 }

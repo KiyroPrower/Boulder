@@ -1,9 +1,9 @@
-# Credits & Attribution — Boulder.WelcomePlugin
+# Credits & Attribution — WelcomePlugin
 
 ## Original Work
-- **Plugin Name:** Boulder Welcome (`Boulder.WelcomePlugin`)
+- **Plugin Name:** Boulder Welcome (`WelcomePlugin`)
 - **Original Creator(s):** Boulder Team
-- **Upstream Repository:** [KiyroPrower/Boulder](https://github.com/KiyroPrower/Boulder) (`plugins/official/Boulder.WelcomePlugin`)
+- **Upstream Repository:** [KiyroPrower/Boulder](https://github.com/KiyroPrower/Boulder) (`plugins/official/WelcomePlugin`)
 - **Version:** `1.0.0`
 - **License:** First-party Boulder plugin (see `docs/architecture/LICENSES.md` for Boulder distribution and GPL-3.0 compatibility terms)
 
