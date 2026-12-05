@@ -1,3 +1,4 @@
+using System.Runtime.CompilerServices;
 using Boulder.Core.Commands;
 using Boulder.Core.Diagnostics;
 using Boulder.Core.Configuration;
@@ -28,7 +29,14 @@ namespace Boulder.Server;
 
 public static class Program
 {
-    public static async Task<int> Main(string[] args)
+    public static Task<int> Main(string[] args)
+    {
+        ServerAssemblyResolver.Register();
+        return RunMainAsync(args);
+    }
+
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private static async Task<int> RunMainAsync(string[] args)
     {
         try { Console.Title = "Boulder v0.6.0-alpha.1 — Next-Gen Terraria Server (.NET 10 LTS)"; } catch { }
 

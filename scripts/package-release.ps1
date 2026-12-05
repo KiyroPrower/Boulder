@@ -101,6 +101,20 @@ try {
         throw "dotnet publish failed for '$serverProj'."
     }
 
+    $libStage = Join-Path $serverStage 'lib'
+    New-Item -ItemType Directory -Path $libStage -Force | Out-Null
+    foreach ($file in Get-ChildItem -Path $serverStage -File) {
+        if ($file.Name -eq 'Boulder.Server.dll') {
+            continue
+        }
+        if ($file.Extension -in @('.dll', '.pdb')) {
+            Move-Item -Path $file.FullName -Destination (Join-Path $libStage $file.Name) -Force
+        }
+        elseif ($file.Extension -eq '.xml') {
+            Remove-Item -Path $file.FullName -Force
+        }
+    }
+
     Write-Host "Building default bundled plugin Boulder.WelcomePlugin..." -ForegroundColor Cyan
     $welcomeProj = Join-Path (Join-Path (Join-Path (Join-Path $repoRoot 'plugins') 'official') 'Boulder.WelcomePlugin') 'Boulder.WelcomePlugin.csproj'
     & $dotnet build $welcomeProj -c Release -o $welcomeTmp --nologo
