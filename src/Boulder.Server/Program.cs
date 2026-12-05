@@ -30,10 +30,35 @@ namespace Boulder.Server;
 
 public static class Program
 {
-    public static Task<int> Main(string[] args)
+    public static async Task<int> Main(string[] args)
     {
         ServerAssemblyResolver.Register();
-        return RunMainAsync(args);
+        int exitCode = await RunMainAsync(args).ConfigureAwait(false);
+        if (ShouldWaitForEnter(args))
+        {
+            ConsoleBanner.WaitForEnter();
+        }
+
+        return exitCode;
+    }
+
+    private static bool ShouldWaitForEnter(string[] args)
+    {
+        if (Console.IsInputRedirected || Console.IsOutputRedirected)
+        {
+            return false;
+        }
+
+        return !args.Any(a =>
+            a.Equals("--self-check", StringComparison.OrdinalIgnoreCase) ||
+            a.Equals("doctor", StringComparison.OrdinalIgnoreCase) ||
+            a.Equals("config", StringComparison.OrdinalIgnoreCase) ||
+            a.Equals("plugins", StringComparison.OrdinalIgnoreCase) ||
+            a.Equals("migrate", StringComparison.OrdinalIgnoreCase) ||
+            a.Equals("version", StringComparison.OrdinalIgnoreCase) ||
+            a.Equals("help", StringComparison.OrdinalIgnoreCase) ||
+            a.Equals("--help", StringComparison.OrdinalIgnoreCase) ||
+            a.Equals("-h", StringComparison.OrdinalIgnoreCase));
     }
 
     [MethodImpl(MethodImplOptions.NoInlining)]

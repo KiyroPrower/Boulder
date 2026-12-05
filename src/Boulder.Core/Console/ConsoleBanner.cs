@@ -8,6 +8,8 @@ namespace Boulder.Core.Console;
 
 public static class ConsoleBanner
 {
+    private static bool _cancelHooked;
+
     private static readonly string[] LogoLines =
     [
         "\x1b[0;97m█▀\x1b[0;96m▀\x1b[0;36m▀\x1b[0;96m▀\x1b[0;36m▀\x1b[0;94m▀\x1b[0;36m▀\x1b[0;94m▀▀▄\x1b[0;37m   \x1b[0;97m▄\x1b[0;96m▀\x1b[0;36m▀\x1b[0;96m▀\x1b[0;36m▀\x1b[0;94m▀\x1b[0;36m▀\x1b[0;94m▀▀▄\x1b[0;37m  \x1b[0;97m█▀\x1b[0;96m▀\x1b[0;36m▀\x1b[0;96m▀\x1b[0;94m█\x1b[0;37m \x1b[0;94m▓▀▀▀█\x1b[0;37m \x1b[0;94m█\x1b[0;36m▀\x1b[0;96m▀\x1b[0;36m▀\x1b[0;96m▀█\x1b[0;37m       \x1b[0;97m█▀\x1b[0;96m▀\x1b[0;36m▀\x1b[0;96m▀\x1b[0;36m▀\x1b[0;94m▀\x1b[0;36m▀\x1b[0;94m▀▀▄\x1b[0;37m   \x1b[0;94m▄▀▀▀\x1b[0;36m▀\x1b[0;94m▀\x1b[0;36m▀\x1b[0;96m▀\x1b[0;36m▀\x1b[0;96m▀█\x1b[0;37m \x1b[0;97m█▀\x1b[0;96m▀\x1b[0;36m▀\x1b[0;96m▀\x1b[0;94m▀▀▀▀▀▄\x1b[0;37m \x1b[0m",
@@ -28,10 +30,25 @@ public static class ConsoleBanner
             System.Console.InputEncoding = utf8;
         }
 
+        if (!_cancelHooked)
+        {
+            _cancelHooked = true;
+            System.Console.CancelKeyPress += (_, e) => e.Cancel = true;
+        }
+
         if (OperatingSystem.IsWindows())
         {
             NativeConsole.ConfigureUtf8AndSelection();
         }
+    }
+
+    public static void WaitForEnter()
+    {
+        System.Console.WriteLine();
+        System.Console.ForegroundColor = ConsoleColor.DarkCyan;
+        System.Console.Write("Press Enter to close...");
+        System.Console.ResetColor();
+        System.Console.ReadLine();
     }
 
     public static void Print(ILogger logger, BoulderConfig config, bool headless, Assembly entryAssembly)
